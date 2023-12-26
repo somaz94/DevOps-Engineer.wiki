@@ -2,13 +2,18 @@
 
 Welcome to the DevOps Engineer's Wiki. This Wiki serves as a central repository for technical documentation in both Korean and English.
 
+<br/>
+
 ## Korean Version (한국어 버전)
 - [KR_리눅스](https://github.com/somaz94/DevOps-Engineer/wiki/KR_%EB%A6%AC%EB%88%85%EC%8A%A4)
-- [KR_CS지식](https://github.com/somaz94/DevOps-Engineer/wiki/KR_CS%EC%A7%80%EC%8B%9D)
 - [KR_네트워크](https://github.com/somaz94/DevOps-Engineer/wiki/KR_%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC)
+- [KR_CS지식](https://github.com/somaz94/DevOps-Engineer/wiki/KR_CS%EC%A7%80%EC%8B%9D)
+
+<br/>
 
 ## English Version
 - [EN_Linux](https://github.com/somaz94/DevOps-Engineer/wiki/EN_Linux)
+- [EN_Network]
 - [EN_CS_Knowledge](https://github.com/somaz94/DevOps-Engineer/wiki/EN_CS_Knowledge)
 
 

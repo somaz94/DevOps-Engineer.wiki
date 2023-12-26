@@ -1,4 +1,4 @@
-1. HTTP vs HTTPS
+### 1. HTTP vs HTTPS
 
 #### HTTP
 HTTP (Hypertext Transfer Protocol) is the protocol used for transmitting data over the web, including HTML, images, and multimedia content. Data transferred via HTTP is unencrypted, making it susceptible to security threats.
