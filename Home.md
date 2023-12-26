@@ -6,6 +6,6 @@ Welcome to the DevOps Engineer's Wiki. This Wiki serves as a central repository 
 - [KR_리눅스(Linux)](https://github.com/somaz94/DevOps-Engineer/wiki/KR_%EB%A6%AC%EB%88%85%EC%8A%A4(Linux))
 
 ## English Version
-- EN_Linux
+- [EN_Linux](https://github.com/somaz94/DevOps-Engineer/wiki/EN_Linux)
 
 
