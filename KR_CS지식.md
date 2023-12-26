@@ -16,6 +16,7 @@
 14. 여기까지의 과정을 Operation이라고 한다.
 15. 마지막으로 웹 사용자에게 결과화면을 출력(Display)
 
-- 출처: (웹 브라우저의 동작원리)[https://somaz.tistory.com/162]
+#### Reference
+- [웹 브라우저의 동작원리](https://somaz.tistory.com/162)
 
 <br/> 
