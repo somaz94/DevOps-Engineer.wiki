@@ -22,3 +22,5 @@ The HTTPS process goes as follows:
 - The server decrypts the session key with its private key.
 - Encrypted HTTPS communication is now established, securing the data exchange.
 - Using HTTPS ensures data privacy and security, protecting against eavesdropping and man-in-the-middle attacks.
+
+<br/>
