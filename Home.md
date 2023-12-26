@@ -13,7 +13,7 @@ Welcome to the DevOps Engineer's Wiki. This Wiki serves as a central repository 
 
 ## English Version
 - [EN_Linux](https://github.com/somaz94/DevOps-Engineer/wiki/EN_Linux)
-- [EN_Network]
+- [EN_Network](https://github.com/somaz94/DevOps-Engineer/wiki/EN_Network)
 - [EN_CS_Knowledge](https://github.com/somaz94/DevOps-Engineer/wiki/EN_CS_Knowledge)
 
 
