@@ -2,7 +2,7 @@
 
 | 특징 | 레드햇 | 데비안 |
 |------------------------|-------------------------------------------|-------------------------------------------|
-| **Package Manager** | 'yum' / 'dnf' | 'apt' |
+| **Package Manager** | `yum` / `dnf` | `apt` |
 | **Package Format** | RPM | DEB |
 | **Release Cycle** | RHEL로 고정, 페도라로 롤링 | 테스트 & 불안정 분기로 안정적인 릴리스 사이클 |
 | **Default Init System** | 'systemd' | 'systemd' (데비안 8 제시 이후) |
