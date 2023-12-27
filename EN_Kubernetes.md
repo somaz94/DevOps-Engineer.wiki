@@ -66,14 +66,14 @@ Container runtime is software responsible for running containers. Supports conta
 ### 3. Kubernetes Pod creation method
 
 1. The user asks Kubernetes to create a deployment using kubectl as shown below. The process works as follows:
-  - `kubectl apply -f k8s-deployment.yml`
+    - `kubectl apply -f k8s-deployment.yml`
 2. kubectl converts the yaml resource to JSON and sends it to the master node or API server in the control plane.
 3. The API Server receives the request and maintains the deployment details or Object definition in the database.
 4. etcd is a highly available key-value store used to store data in Kubernetes, and is an important component of Kubernetes by storing configuration specifications and the overall state of running workloads.
 5. Once the deployment resources are stored in the etcd repository, the Controller Manager is notified and creates enough Pod resources to match the replica.
-  - At that point, the deployment status of etcd is pending.
+    - At that point, the deployment status of etcd is pending.
 6. Scheduler checks queue status, checks infrastructure status, and performs node filtering and ranking. Then, it determines where to reserve the Pod and executes the business logic. The nodeName field of the Pod specification contains the name of the node that can be reserved, and maintains the reserved Pod object in etcd in a reserved state.
-  - At that point, the Pod has not yet been created and the object has been created, updated, and stored in etcd.
+    - At that point, the Pod has not yet been created and the object has been created, updated, and stored in etcd.
 
 7. Each worker node has a kubelet that is responsible for communicating with the master node or control plane. Provides an interface between the Kubernetes control plane and the container runtime on each server in the cluster. Therefore, the kubelet checks whether the container is running in the Pod, and when the control plane needs to do something on the node, the kubelet executes the task.
 8. If the deployment is instructed to create three replicas, each task will be marked as scheduled in etcd.
