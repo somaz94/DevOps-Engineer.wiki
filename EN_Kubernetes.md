@@ -24,3 +24,60 @@ The main advantages are as follows:
 
 ---
 
+### 2. What are Kubernetes components?
+
+Kubernetes is a system for managing containerized applications across clusters of machines.
+It uses a variety of resources and components to handle various aspects of application deployment and management.
+Within Kubernetes, the `kube-system` namespace contains several important system Pods that play important roles in a Kubernetes cluster.
+
+#### Control Plane Components
+
+**kube-apiserver**
+Responsible for central control of the entire Kubernetes cluster. It provides Kubernetes APIs for use by internal system components as well as external users. When a Pod is created, `kube-apiserver` processes requests and stores Pod information in the etcd database.
+
+**etcd**
+A consistent, highly available key-value store that serves as Kubernetes' backing store for all cluster data. When a Pod is created, its configuration and state are stored in `etcd`, so the cluster state is maintained and can be recovered in the event of a failure.
+
+**kube-scheduler**
+It watches for newly created Pods that do not have assigned nodes and selects which nodes to run based on various scheduling criteria, including resource requirements, affinity specifications, data locality, and workload-to-workload. After a Pod is created, `kube-scheduler` assigns it to the appropriate node.
+
+**kube-controller-manager**
+Runs a controller process with background threads that handle routine tasks in the cluster. When creating a Pod, the relevant controller in `kube-controller-manager` checks whether the actual state of the Pod matches the desired state specified by the user.
+
+#### Node component
+
+**kubelet**
+The kubelet running on each node in the cluster is responsible for ensuring that containers are running in Pods. When a Pod is scheduled on a node, the kubelet on that node receives a request from `kube-apiserver` and starts the container specified in the Pod.
+
+**kube-proxy**
+It runs on each node and is a network proxy, maintaining network rules that allow network communication to Pods from network sessions inside or outside the cluster. When a Pod is created, `kube-proxy` updates the node's network rules to allow IP forwarding to the Pod's IP address.
+
+**DNS service (ex: CoreDNS)**
+Provides a DNS service for your Kubernetes cluster, translating service and pod names into IP addresses. When a Pod is created, it gets an IP address and DNS name. `CoreDNS` updates records to make Pods accessible via their DNS names within the cluster.
+
+**Container Runtime**
+Container runtime is software responsible for running containers. Supports container runtimes such as Containerd and CRI.
+
+**Addon**
+`Addon` implements cluster functions using Kubernetes resources (daemonset, deployment, etc.). Because it provides cluster-level functionality, the namespace resource for the add-on belongs to the kube-system namespace.
+
+---
+
+### 3. Kubernetes Pod creation method
+
+1. The user asks Kubernetes to create a deployment using kubectl as shown below. The process works as follows:
+  - `kubectl apply -f k8s-deployment.yml`
+2. kubectl converts the yaml resource to JSON and sends it to the master node or API server in the control plane.
+3. The API Server receives the request and maintains the deployment details or Object definition in the database.
+4. etcd is a highly available key-value store used to store data in Kubernetes, and is an important component of Kubernetes by storing configuration specifications and the overall state of running workloads.
+5. Once the deployment resources are stored in the etcd repository, the Controller Manager is notified and creates enough Pod resources to match the replica.
+  - At that point, the deployment status of etcd is pending.
+6. Scheduler checks queue status, checks infrastructure status, and performs node filtering and ranking. Then, it determines where to reserve the Pod and executes the business logic. The nodeName field of the Pod specification contains the name of the node that can be reserved, and maintains the reserved Pod object in etcd in a reserved state.
+  - At that point, the Pod has not yet been created and the object has been created, updated, and stored in etcd.
+
+7. Each worker node has a kubelet that is responsible for communicating with the master node or control plane. Provides an interface between the Kubernetes control plane and the container runtime on each server in the cluster. Therefore, the kubelet checks whether the container is running in the Pod, and when the control plane needs to do something on the node, the kubelet executes the task.
+8. If the deployment is instructed to create three replicas, each task will be marked as scheduled in etcd.
+9. The kubelet searches for templates for Pods and delegates container creation to the CRI Daemon.
+10. Once the CRI Daemon completes its work, the kubelet checks the readiness and active probes, and the pod is finally marked as running.
+
+---

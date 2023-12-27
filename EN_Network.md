@@ -187,4 +187,3 @@ This code consists of three digits, and what each means is as follows.
 
 ---
 
-Please change it to English.
