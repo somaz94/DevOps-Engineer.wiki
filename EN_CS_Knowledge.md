@@ -17,3 +17,24 @@
 15. Finally, the web browser displays the fully rendered page to the user.
 
 ---
+
+### 2. What is Microservice Architecture (MSA)?
+
+Microservice architecture (MSA) is an architectural style that organizes applications as a collection of loosely coupled services that implement business functions. Each microservice is independent and implements a single business function.
+```bash
+What is a loosely coupled service?
+
+In the context of services such as software architecture and system design, “loosely coupled” means
+A component or service with little or no knowledge of the definitions of other individual components.
+Simply put, this means that each component or service operates independently of one another, minimizing direct interaction and dependencies.
+```
+
+#### Key concepts and principles
+**Modularity**: Applications are divided into smaller, independent modules (microservices). Each microservice focuses on a specific functionality and operates independently of other microservices.
+**Scalability**: Microservices can scale independently, making it easier to manage resource allocation for the various components of your application.
+**Decentralized Control**: Microservices embrace distributed data management and control, where each service manages its own data and logic.
+**Flexibility of technology stack**: Different microservices can use different technologies and frameworks, so you can use the right tool for the right job.
+**Resiliency**: If one microservice fails, other microservices continue to operate, reducing the risk of system-wide failure.
+**Continuous delivery and deployment**: Microservices support agile development practices, allowing individual services to be updated frequently and deployed quickly without impacting the entire application.
+
+---
