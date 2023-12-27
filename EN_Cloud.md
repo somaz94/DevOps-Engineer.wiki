@@ -1,0 +1,31 @@
+### 1. What is cloud computing?
+
+Cloud computing is a technology that allows users to access and use computing resources (e.g. servers, storage, databases, networking, software, etc.) through the Internet. Instead of owning and maintaining physical servers and data centers, businesses and individuals can lease access to these resources from cloud service providers. This approach offers several advantages:
+
+#### Key Benefits
+- **Scalability**: Can be easily expanded or contracted depending on demand.
+- **Cost-Efficiency**: Reduce initial investment by paying only for the resources you use.
+- **Accessibility**: You can access the service from anywhere as long as you have an Internet connection.
+- **Flexibility**: You can choose from a variety of services to meet your specific needs.
+- **Maintenance**: The cloud provider is responsible for hardware maintenance and updates.
+
+---
+
+#### Public Cloud vs. Private Cloud
+Both public and private clouds offer cloud computing capabilities, but the main differences lie in accessibility and tenancy. Public clouds are shared by a variety of users and can be accessed over the Internet, while private clouds are dedicated to a single organization and provide more control and privacy.
+
+##### Public Cloud
+Public cloud is a cloud computing model in which services are provided over the public Internet and shared among multiple customers. These services are provided by third-party providers and are highly scalable and flexible.
+
+Public cloud examples include:
+- **Amazon Web Services (AWS)**: Provides a wide range of cloud services such as computing performance (EC2), storage (S3), and database (RDS).
+- **Microsoft Azure:** Provides various services such as virtual machines, app services, and Azure SQL database.
+- **Google Cloud Platform (GCP)**: Well known for services such as Google Compute Engine, Google Cloud Storage, and BigQuery.
+
+##### Private Cloud
+Private cloud refers to cloud computing resources used exclusively by one company or organization. Services and infrastructure are maintained on a private network, and hardware and software are dedicated to the organization. This model provides greater control and security.
+
+Private cloud examples include:
+- **VMware vSphere**: Often used to create and manage private clouds in enterprise environments.
+- **OpenStack**: An open source platform used to control pools of compute, storage, and networking resources in a private cloud.
+- **Microsoft Azure Stack**: Companies can run Azure cloud services in their own data centers, creating a private version of Azure.
