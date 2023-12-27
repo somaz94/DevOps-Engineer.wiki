@@ -13,6 +13,7 @@
 | **Enterprise Focus** | Red Hat Enterprise Linux로 강력함 | Debian stable을 통해 제공 |
 
 <br/>
+---
 
 ### 2. RedHat vs Debian (명령어 및 패키지 관리)
 | 작업                             | Debian (APT 사용)                          | Red Hat (YUM/DNF 사용)                       |
