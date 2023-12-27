@@ -172,10 +172,6 @@ Each method is designed to perform a specific kind of task.
 - Mainly used to create network tunnels. The most common example is an SSL tunnel for HTTPS communication.
 - When the client uses the CONNECT method, the web server establishes a network connection with the destination server and relays data between the client and the destination server.
 
-
-#### Reference
-- [What is HTTP Method? / HTTP Status Code](https://somaz.tistory.com/236)
-
 ---
 
 ### 6. What is HTTP Status Code?
@@ -188,9 +184,6 @@ This code consists of three digits, and what each means is as follows.
 **3xx (Redirection)**: Indicates that the client must take additional action to complete the request. For example, `301 Moved Permanently` indicates that the URI of the requested resource has changed, and a new URI is provided to the client.
 **4xx (Client Error)**: Indicates that the client's request is incorrect or cannot be completed. The most commonly seen code is `404 Not Found`, which is returned when the requested resource cannot be found on the server.
 **5xx (Server Error)**: Indicates that the server failed to process a valid request. `500 Internal Server Error` is the most common code indicating a problem with the server.
-
-#### Reference
-- [What is HTTP Method? / HTTP Status Code](https://somaz.tistory.com/236)
 
 ---
 
