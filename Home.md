@@ -9,7 +9,7 @@ Welcome to the DevOps Engineer's Wiki. This Wiki serves as a central repository 
 - [KR_네트워크](https://github.com/somaz94/DevOps-Engineer/wiki/KR_%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC)
 - [KR_CS지식](https://github.com/somaz94/DevOps-Engineer/wiki/KR_CS%EC%A7%80%EC%8B%9D)
 - [KR_쿠버네티스](https://github.com/somaz94/DevOps-Engineer/wiki/KR_%EC%BF%A0%EB%B2%84%EB%84%A4%ED%8B%B0%EC%8A%A4)
-- [KR_가상화]
+- [KR_가상화](https://github.com/somaz94/DevOps-Engineer/wiki/KR_%EA%B0%80%EC%83%81%ED%99%94)
 
 <br/>
 
@@ -18,6 +18,6 @@ Welcome to the DevOps Engineer's Wiki. This Wiki serves as a central repository 
 - [EN_Network](https://github.com/somaz94/DevOps-Engineer/wiki/EN_Network)
 - [EN_CS_Knowledge](https://github.com/somaz94/DevOps-Engineer/wiki/EN_CS_Knowledge)
 - [EN_Kubernetes](https://github.com/somaz94/DevOps-Engineer/wiki/EN_Kubernetes)
-- [EN_Virtualization]
+- [EN_Virtualization](https://github.com/somaz94/DevOps-Engineer/wiki/EN_Virtualization)
 
 
