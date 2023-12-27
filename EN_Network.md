@@ -101,6 +101,8 @@ BGP is responsible for connecting border gateways on the same AS.
 #### eBGP
 BGP, inter-AS routing, is responsible for connecting border gateways on different AS.
 
+<br/>
+
 Additionally, the BGP router uses the decision-making algorithm and policy set in the AS peering contract to analyze the data it collects through prefix declarations and select the optimal peer to send each packet stream to at that point.
 In most cases, the path with the fewest number of network hops is chosen, but longer paths may be faster due to congestion and delay.
 As traffic travels through an AS and reaches another BGP router connected to another AS, this process repeats until the data reaches the AS where the destination site is located.
