@@ -1,6 +1,6 @@
 ### 1. Why should I use Kubernetes?
 
-While using Kubernetes, you might be wondering, “Why should I use Kubernetes?” I've never thought much about the question. So, let’s find out why you should use Kubernetes.
+While using Kubernetes, you might be wondering, **“Why should I use Kubernetes?”** I've never thought much about the question. So, let’s find out why you should use Kubernetes.
 
 Kubernetes is an open source platform designed to automate the deployment, scaling, and operation of application containers. It was developed by Google and is currently maintained by the Cloud Native Computing Foundation.
 
