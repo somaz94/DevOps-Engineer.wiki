@@ -29,3 +29,5 @@ Private cloud examples include:
 - **VMware vSphere**: Often used to create and manage private clouds in enterprise environments.
 - **OpenStack**: An open source platform used to control pools of compute, storage, and networking resources in a private cloud.
 - **Microsoft Azure Stack**: Companies can run Azure cloud services in their own data centers, creating a private version of Azure.
+
+<br/>
