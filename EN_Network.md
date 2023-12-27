@@ -1,6 +1,6 @@
 ### 1. HTTP vs HTTPS
 
-#### HTTP
+#### 1) HTTP
 HTTP (Hypertext Transfer Protocol) is the protocol used for transmitting data over the web, including HTML, images, and multimedia content. Data transferred via HTTP is unencrypted, making it susceptible to security threats.
 
 Here's how HTTP works:
@@ -10,7 +10,7 @@ Here's how HTTP works:
 - The server responds with an HTTP message that has a status code (like 200 for success) and the requested content.
 - The client processes this content, rendering web pages from files like `HTML, CSS, and JavaScript`.
 
-#### HTTPS
+#### 2) HTTPS
 HTTPS (HTTP Secure) encrypts data transfers using SSL (Secure Sockets Layer) or TLS (Transport Layer Security) and verifies server identities with certificates.
 
 The HTTPS process goes as follows:

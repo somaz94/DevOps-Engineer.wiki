@@ -4,8 +4,6 @@ While using Kubernetes, you might be wondering, â€œWhy should I use Kubernetes?â
 
 Kubernetes is an open source platform designed to automate the deployment, scaling, and operation of application containers. It was developed by Google and is currently maintained by the Cloud Native Computing Foundation.
 
----
-
 The main advantages are as follows:
 - **Container Orchestration**
   - Kubernetes efficiently manages the lifecycle of containers, handling deployment, scaling, and termination across machine clusters. This simplifies the process of running applications in containers that are isolated and bundle their own dependencies.

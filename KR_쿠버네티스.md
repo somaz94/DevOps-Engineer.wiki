@@ -4,8 +4,6 @@ Kubernetes를 사용하면서도 “왜 Kubernetes를 사용해야 할까?” �
  
 Kubernetes는 애플리케이션 컨테이너 배포, 확장 및 운영을 자동화하도록 설계된 오픈 소스 플랫폼이다. Google에서 개발했으며 현재 Cloud Native Computing Foundation에서 유지관리 하고 있다.
 
----
-
 주요 이점은 아래와 같다.
 - **Container Orchestration(컨테이너 오케스트레이션)**
   - Kubernetes는 컨테이너의 수명주기를 효율적으로 관리하여 머신 클러스터 전반에 걸쳐 배포, 확장, 종료를 처리한다. 이는 격리되고 자체 종속성이 번들로 포함된 컨테이너에서 애플리케이션을 실행하는 프로세스를 단순화한다.
