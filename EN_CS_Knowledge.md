@@ -38,3 +38,20 @@ Simply put, this means that each component or service operates independently of 
 - **Continuous delivery and deployment**: Microservices support agile development practices, allowing individual services to be updated frequently and deployed quickly without impacting the entire application.
 
 ---
+
+### 3. What is DNS (Domain Name Service)?
+
+DNS is a system that converts host names (domain names) used on the Internet into actual IP addresses.
+
+#### Principle of operation
+1. User accesses website with browser (e.g., www.example.com)
+2. The user's computer checks the local DNS cache with the domain name. If the IP address for the domain name is cached in the local DNS cache, the IP address is immediately returned.
+3. If there is no IP address for the domain name in the local DNS cache, start a DNS query.
+4. To find the IP address of the root DNS server, the user first obtains the IP address of the root DNS server by referring to the IP address of the highest-level DNS server preset on the user's computer.
+5. The user sends a query to the root DNS server to obtain the IP address of the Top Level Domain (TLD) DNS server that manages the domain name. (e.g. .com .org .net etc.)
+6. The user sends a query to the TLD DNS server and obtains the IP address of the Authoritative DNS server that manages the domain name.
+7. The user sends a query to the Authoritative DNS server and obtains the IP address for the domain name.
+8. Store the obtained IP address in the cache and return it to the browser to display the web page for that domain name.
+
+---
+
