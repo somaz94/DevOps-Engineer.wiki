@@ -32,34 +32,44 @@ Within Kubernetes, the `kube-system` namespace contains several important system
 
 #### Control Plane Components
 
-**kube-apiserver**
-Responsible for central control of the entire Kubernetes cluster. It provides Kubernetes APIs for use by internal system components as well as external users. When a Pod is created, `kube-apiserver` processes requests and stores Pod information in the etcd database.
+##### kube-apiserver
+- Responsible for central control of the entire Kubernetes cluster. 
+- It provides Kubernetes APIs for use by internal system components as well as external users. 
+- When a Pod is created, `kube-apiserver` processes requests and stores Pod information in the etcd database.
 
-**etcd**
-A consistent, highly available key-value store that serves as Kubernetes' backing store for all cluster data. When a Pod is created, its configuration and state are stored in `etcd`, so the cluster state is maintained and can be recovered in the event of a failure.
+##### etcd
+- A consistent, highly available key-value store that serves as Kubernetes' backing store for all cluster data. 
+- When a Pod is created, its configuration and state are stored in `etcd`, so the cluster state is maintained and can be recovered in the event of a failure.
 
-**kube-scheduler**
-It watches for newly created Pods that do not have assigned nodes and selects which nodes to run based on various scheduling criteria, including resource requirements, affinity specifications, data locality, and workload-to-workload. After a Pod is created, `kube-scheduler` assigns it to the appropriate node.
+##### kube-scheduler
+- It watches for newly created Pods that do not have assigned nodes and selects which nodes to run based on various scheduling criteria, including resource requirements, affinity specifications, data locality, and workload-to-workload. 
+- After a Pod is created, `kube-scheduler` assigns it to the appropriate node.
 
-**kube-controller-manager**
-Runs a controller process with background threads that handle routine tasks in the cluster. When creating a Pod, the relevant controller in `kube-controller-manager` checks whether the actual state of the Pod matches the desired state specified by the user.
+##### kube-controller-manager
+- Runs a controller process with background threads that handle routine tasks in the cluster. 
+- When creating a Pod, the relevant controller in `kube-controller-manager` checks whether the actual state of the Pod matches the desired state specified by the user.
 
 #### Node component
 
-**kubelet**
-The kubelet running on each node in the cluster is responsible for ensuring that containers are running in Pods. When a Pod is scheduled on a node, the kubelet on that node receives a request from `kube-apiserver` and starts the container specified in the Pod.
+##### kubelet
+- The kubelet running on each node in the cluster is responsible for ensuring that containers are running in Pods. 
+- When a Pod is scheduled on a node, the kubelet on that node receives a request from `kube-apiserver` and starts the container specified in the Pod.
 
-**kube-proxy**
-It runs on each node and is a network proxy, maintaining network rules that allow network communication to Pods from network sessions inside or outside the cluster. When a Pod is created, `kube-proxy` updates the node's network rules to allow IP forwarding to the Pod's IP address.
+##### kube-proxy
+- It runs on each node and is a network proxy, maintaining network rules that allow network communication to Pods from network sessions inside or outside the cluster. 
+- When a Pod is created, `kube-proxy` updates the node's network rules to allow IP forwarding to the Pod's IP address.
 
-**DNS service (ex: CoreDNS)**
-Provides a DNS service for your Kubernetes cluster, translating service and pod names into IP addresses. When a Pod is created, it gets an IP address and DNS name. `CoreDNS` updates records to make Pods accessible via their DNS names within the cluster.
+##### DNS service (ex: CoreDNS)
+- Provides a DNS service for your Kubernetes cluster, translating service and pod names into IP addresses. 
+- When a Pod is created, it gets an IP address and DNS name. `CoreDNS` updates records to make Pods accessible via their DNS names within the cluster.
 
-**Container Runtime**
-Container runtime is software responsible for running containers. Supports container runtimes such as Containerd and CRI.
+##### Container Runtime
+- Container runtime is software responsible for running containers. 
+- Supports container runtimes such as Containerd and CRI.
 
-**Addon**
-`Addon` implements cluster functions using Kubernetes resources (daemonset, deployment, etc.). Because it provides cluster-level functionality, the namespace resource for the add-on belongs to the kube-system namespace.
+##### Addon
+- `Addon` implements cluster functions using Kubernetes resources (daemonset, deployment, etc.). 
+- Because it provides cluster-level functionality, the namespace resource for the add-on belongs to the kube-system namespace.
 
 ---
 
