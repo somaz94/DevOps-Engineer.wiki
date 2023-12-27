@@ -64,3 +64,65 @@ TCP/IP layer 4 refers to the Transmission Control Protocol/Internet Protocol mod
 - **Application Layer**: This is a layer that provides services to applications. It performs the roles of the application layer, expression layer, and session layer of the OSI model. Protocols such as HTTP, FTP, and SMTP are used in this layer.
 
 ---
+
+### 3. What is AS (Autonomous System)?
+
+AS stands for **Autonomous System** and is a group of routers managed by one network manager, a group of routers operated under one management regulation, or a group of routers composed of one management strategy.
+
+#### Interior Routing Protocols
+- Protocol used by routers to exchange routing information between routers within the AS
+- Types: RIP, IGRP, EIGRP, OSPF
+
+#### Exterior Routing Protocols
+- Protocol used by routers to exchange routing information externally between ASs
+- Type: EGP, BGP (nowadays, the trend is to use BGP rather than EGP)
+
+#### Necessity of AS
+You can manage the information contained in the router efficiently and provide Internet services more easily.
+The routers in the AS only know the internal network information about the routers belonging to their own AS, and when going outside, that is, outside the AS, they ask the ASBR (Autonomous System Boundary Router), the gatekeeper router, for information and then go out to the external Internet. will be.
+The gatekeeper router ASBR has information about other ASs adjacent to its own AS and has
+It serves to provide information to the router coming from an external AS to its own AS.
+Because of this system, routers do not need to have information about all networks around the world even when connected to the Internet.
+All you need is information about the AS you belong to.
+At this time, the routing protocol used by the router inside the AS is called Interior Routing Protocols or IGP.
+The routing protocols used to exchange routing information between ASs, that is, outside the AS, are called Exterior Routing Protocols, or EGP.
+
+---
+
+### 4. What is BGP (Border Gateway Protocol)?
+
+BGP is Border Gateway Protocol. The protocol between BGs (Border Gateways) located at the edge of the AS is called BGP.
+Therefore, not all BGP protocols connect different ASs.
+So, of course, it is involved in connections between BGs belonging to different ASs, but it is also involved in connections between BGs within the same AS. According to these differences in roles, BGP is largely divided into two types.
+
+#### iBGP
+BGP is responsible for connecting border gateways on the same AS.
+
+#### eBGP
+BGP, inter-AS routing, is responsible for connecting border gateways on different AS.
+
+Additionally, the BGP router uses the decision-making algorithm and policy set in the AS peering contract to analyze the data it collects through prefix declarations and select the optimal peer to send each packet stream to at that point.
+In most cases, the path with the fewest number of network hops is chosen, but longer paths may be faster due to congestion and delay.
+As traffic travels through an AS and reaches another BGP router connected to another AS, this process repeats until the data reaches the AS where the destination site is located.
+TCP port 179 is used and exchanged using unicast method.
+Unlike IGP, it is possible to form a BGP Peer (Neighbor) relationship with devices that are not directly connected.
+
+#### Network communication method
+
+**Unicast (1:1)**
+- One-to-one communication where origin and destination must be accurate
+- One-to-one method in which one transmitting node transmits data to one receiving node
+
+**Broadcast(1:All)**
+- A way to communicate with all devices in the network I belong to
+- Affects the performance of individual PCs and overall network traffic.
+
+**Multicast(1:Group)**
+- Used when information needs to be sent to a specific group of people at the same time (ex. 8 out of 10 people)
+- Prevent unnecessary traffic or performance degradation by selectively transmitting data
+
+**Anycast (1:1)**
+- Method of communicating with the nearest node
+- The difference with unicast is that the sending node transmits data to only one of the receiving nodes connected to the network.
+
+---
