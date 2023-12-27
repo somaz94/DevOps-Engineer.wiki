@@ -12,8 +12,6 @@
 | **Community** | 커뮤니티 주도 혁신을 위한 페도라 | 데비안은 전적으로 커뮤니티 주도 |
 | **Enterprise Focus** | Red Hat Enterprise Linux로 강력함 | Debian stable을 통해 제공 |
 
-<br/>
-
 ---
 
 ### 2. RedHat vs Debian (명령어 및 패키지 관리)

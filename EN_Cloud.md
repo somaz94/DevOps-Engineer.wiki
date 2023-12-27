@@ -30,4 +30,47 @@ Private cloud examples include:
 - **OpenStack**: An open source platform used to control pools of compute, storage, and networking resources in a private cloud.
 - **Microsoft Azure Stack**: Companies can run Azure cloud services in their own data centers, creating a private version of Azure.
 
-<br/>
+---
+
+### 2. What is a cloud service?
+
+Cloud services are generally classified into three basic service models: Infrastructure as a Service (IaaS), Platform as a Service (PaaS), and Software as a Service (SaaS). Each of these models represents a different way to provide cloud services to users and businesses.
+
+#### Infrastructure as a Service (IaaS)
+IaaS provides virtualized computing resources over the Internet. In this model, the cloud provider provides infrastructure such as servers, storage, and networking hardware along with a software bundle that includes the operating system.
+
+##### characteristic
+- Scalable resources based on demand.
+- Clients can control the infrastructure without having to manage the underlying hardware.
+- Flexible and cost-effective as it does not require physical hardware investment.
+
+##### example
+- Amazon Web Services (AWS) EC2
+- Microsoft Azure virtual machine
+- Google Compute Engine (GCE)
+
+#### Platform as a Service (PaaS)
+PaaS provides a framework that allows developers to build, test, deploy, and manage applications without the complexity of maintaining the infrastructure typically associated with developing and shipping apps.
+
+##### characteristic
+- Provides a platform with tools to test, develop, and host applications in the same environment.
+- Developers can focus on software development without worrying about operating systems, software updates, storage, or infrastructure.
+- PaaS solutions may include development tools, database management systems, and business analytics.
+
+##### example
+- Google App Engine
+- Microsoft Azure App Services
+- Heroku
+
+#### Software as a Service (SaaS)
+SaaS is a method of delivering software applications over the Internet on-demand and usually on a subscription basis. With SaaS, the cloud provider hosts and manages the software applications and underlying infrastructure.
+
+##### characteristic
+- Accessible from any device with Internet access.
+- User is not responsible for hardware or software updates. The supplier manages this.
+- It can be expanded to various tiers to suit small and medium-sized businesses and large corporations.
+
+##### example
+- Google Workspace (formerly G Suite)
+- Microsoft Office 365
+- Salesforce

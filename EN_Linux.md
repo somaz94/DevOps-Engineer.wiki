@@ -12,8 +12,6 @@
 | **Community**          | Fedora for community-driven innovation    | Debian is entirely community-driven       |
 | **Enterprise Focus**   | Strong with Red Hat Enterprise Linux      | Available via Debian stable               |
 
-<br/>
-
 ---
 
 ### 2. RedHat vs Debian (Commands and Package Management)
