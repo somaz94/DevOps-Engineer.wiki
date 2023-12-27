@@ -9,7 +9,7 @@ Cloud computing is a technology that allows users to access and use computing re
 - **Flexibility**: You can choose from a variety of services to meet your specific needs.
 - **Maintenance**: The cloud provider is responsible for hardware maintenance and updates.
 
----
+<br/>
 
 #### Public Cloud vs. Private Cloud
 Both public and private clouds offer cloud computing capabilities, but the main differences lie in accessibility and tenancy. Public clouds are shared by a variety of users and can be accessed over the Internet, while private clouds are dedicated to a single organization and provide more control and privacy.
@@ -49,6 +49,8 @@ IaaS provides virtualized computing resources over the Internet. In this model, 
 - Microsoft Azure virtual machine
 - Google Compute Engine (GCE)
 
+<br/>
+
 #### Platform as a Service (PaaS)
 PaaS provides a framework that allows developers to build, test, deploy, and manage applications without the complexity of maintaining the infrastructure typically associated with developing and shipping apps.
 
@@ -62,6 +64,8 @@ PaaS provides a framework that allows developers to build, test, deploy, and man
 - Microsoft Azure App Services
 - Heroku
 
+<br/>
+
 #### Software as a Service (SaaS)
 SaaS is a method of delivering software applications over the Internet on-demand and usually on a subscription basis. With SaaS, the cloud provider hosts and manages the software applications and underlying infrastructure.
 
@@ -74,3 +78,5 @@ SaaS is a method of delivering software applications over the Internet on-demand
 - Google Workspace (formerly G Suite)
 - Microsoft Office 365
 - Salesforce
+
+---

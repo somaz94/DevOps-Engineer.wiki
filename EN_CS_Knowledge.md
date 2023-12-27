@@ -16,4 +16,4 @@
 14. This series of steps is known as the Operation phase.
 15. Finally, the web browser displays the fully rendered page to the user.
 
-<br/>
+---

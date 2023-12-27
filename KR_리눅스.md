@@ -31,4 +31,4 @@
 | **패키지 캐시 정리**              | `sudo apt clean`                           | `sudo yum clean all` 또는 `sudo dnf clean all` |
 | **파손된 의존성 확인**            | `sudo apt check`                           | `sudo yum check` 또는 `sudo dnf check`      |
 
-<br/>
+---

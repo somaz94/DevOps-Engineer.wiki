@@ -25,7 +25,7 @@ Kubernetes는 애플리케이션 컨테이너 배포, 확장 및 운영을 자�
 #### Reference
 - [Kubernetes 구성요소와 Pod 생성 방식](https://somaz.tistory.com/263)
 
-<br/>
+---
 
 
 

@@ -22,5 +22,5 @@ The main advantages are as follows:
 - **Secret and Configuration Managemen**t
   - Kubernetes can manage sensitive information such as passwords, OAuth tokens, and SSH keys. You can deploy and update secrets and application configuration without rebuilding the container image or exposing the secret to the stack configuration.
 
-<br/>
+---
 

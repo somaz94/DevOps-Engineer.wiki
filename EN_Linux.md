@@ -31,3 +31,5 @@
 | **View package information**   | `apt show package_name`                    | `yum info package_name` or `dnf info package_name` |
 | **Clean up package cache**              | `sudo apt clean`                           | `sudo yum clean all` or `sudo dnf clean all` |
 | **Verify Corrupted Dependencies**       | `sudo apt check`                           | `sudo yum check` or `sudo dnf check`      |
+
+---
