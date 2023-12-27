@@ -176,7 +176,7 @@ Each method is designed to perform a specific kind of task.
 
 ### 6. What is HTTP Status Code?
 
-HTTP Status Code is a method by which the server delivers the result of request processing to the client in an HTTP response.
+HTTP Status Code is **a method by which the server delivers the result of request processing to the client in an HTTP response**.
 
 This code consists of three digits, and what each means is as follows.
 - **1xx (Informational)**: Indicates that the request has been received and the process is continuing.
