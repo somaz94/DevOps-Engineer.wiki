@@ -24,7 +24,7 @@ HTTP의 동작 원리는 다음과 같다.
 HTTPS는 HTTP의 보안 버전이다.
 
 
-HTTPS는 **SSL (Secure Sockets Layer) 또는 TLS (Transport Layer Security)**를 사용하여 데이터를 암호화하고 인증서를 사용하여 통신하는 서버의 신원을 확인한다.
+HTTPS는 SSL(Secure Sockets Layer) 또는 TLS(Transport Layer Security)를 사용하여 데이터를 암호화하고 인증서를 사용하여 통신하는 서버의 신원을 확인한다.
 
 
 HTTPS를 사용하면 민감한 정보를 전송할 때 데이터가 암호화되므로 중간에서 누군가가 정보를 가로채서 읽을 수 없다.
