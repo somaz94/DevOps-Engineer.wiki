@@ -43,42 +43,42 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 
 #### Control Plane 컴포넌트
 
-**kube-apiserver** 
+##### kube-apiserver
 - 전체 Kubernetes 클러스터의 중앙 제어를 담당한다. 
 - 내부 시스템 구성 요소는 물론 외부 사용자가 사용하는 Kubernetes API를 제공한다. 
 - Pod가 생성되면 `kube-apiserver`는 요청을 처리하고  Pod 정보를 etcd 데이터베이스에 저장한다.
  
-**etcd**
+##### etcd
 - 모든 클러스터 데이터에 대한 Kubernetes의 백업 저장소로 사용되는 일관되고 가용성이 높은 키 값 저장소이다. 
 - Pod가 생성되면 해당 구성과 상태가 `etcd`에 저장되므로 클러스터 상태가 유지되고 장애 발생 시 복구될 수 있다.
  
-**kube-scheduler**
+##### kube-scheduler
 - 할당된 노드가 없는 새로 생성된 Pod를 감시하고 리소스 요구 사항, 선호도 사양, 데이터 지역성, 워크로드 간 등 다양한 일정 기준에 따라 실행할 노드를 선택한다. 
 - Pod가 생성된 후 `kube-scheduler`는 이를 적합한 노드에 할당한다.
  
-**kube-controller-manager**
+##### kube-controller-manager
 - 클러스터에서 일상적인 작업을 처리하는 background threads 컨트롤러 프로세스를 실행한다. 
 - Pod 생성 시 `kube-controller-manager`의 관련 컨트롤러는 Pod의 실제 상태가 사용자가 지정한 원하는 상태와 일치하는지 확인한다.
 
 #### Node 컴포넌트
 
-**kubelet**
+##### kubelet
 - 클러스터의 각 노드에서 실행되는 kubelet은 컨테이너가 Pod에서 실행되는지 확인하는 역할을 한다. 
 - Pod가 노드에 예약되면 해당 노드의 kubelet은 `kube-apiserver`의 요청을 받아 Pod에 지정된 컨테이너를 시작한다.
  
-**kube-proxy**
+##### kube-proxy
 - 각 노드에서 실행되며 네트워크 프록시로, 클러스터 내부 또는 외부의 네트워크 세션에서 Pod로의 네트워크 통신을 허용하는 네트워크 규칙을 유지한다.
 - Pod가 생성되면 `kube-proxy`는 포드의 IP 주소로 IP 전달을 허용하도록 노드의 네트워크 규칙을 업데이트 한다.
  
-**DNS 서비스(ex: CoreDNS)**
+##### DNS 서비스(ex: CoreDNS)
 - Kubernetes 클러스터에 DNS 서비스를 제공하여 서비스 및 Pod 이름을 IP 주소로 변환한다. 
 - Pod가 생성되면 IP 주소와 DNS 이름을 얻는다. `CoreDNS`는 레코드를 업데이트하여 클러스터 내의 DNS 이름을 통해 Pod에 액세스할 수 있도록 한다.
  
-**Container Runtime**
+##### Container Runtime
 - 컨테이너 런타임은 컨테이너 실행을 담당하는 소프트웨어이다. 
 - Containerd, CRI와 같은 컨테이너 런타임을 지원한다.
  
-**Addon**
+##### Addon
 - `Addon`은 쿠버네티스 리소스(데몬셋, 디폴로이먼트 등)을 이용하여 클러스터 기능을 구현한다. 
 - 클러스터 단위의 기능을 제공하기 때문에 애드온에 대한 네임스페이스 리소스는 kube-system 네임스페이스에 속한다.
 
