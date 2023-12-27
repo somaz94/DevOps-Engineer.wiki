@@ -86,11 +86,11 @@ AS란 **Autonomous System(자율 시스템)** 의 약자로 하나의 네트워
 
 #### 내부용 라우팅 프로토콜(Interior Routing Protocols)
 - AS 안에서 라우터들끼리 라우팅 정보를 주고받기 위해 라우터가 사용하는 프로토콜
-- 종류: RIP, IGRP, EIGRP, OSPF
+- 종류: `RIP, IGRP, EIGRP, OSPF`
 
 #### 외부용 라우팅 프로토콜 (Exterior Routing Protocols)
 - AS와 AS간 외부에서 서로 라우팅 정보를 주고 받기 위해 라우터가 사용하는 프로토콜
-- 종류: EGP, BGP (요즘은 EGP 보다 BGP를 사용하는 추세)
+- 종류: `EGP, BGP (요즘은 EGP 보다 BGP를 사용하는 추세)`
 
 #### AS의 필요성
 라우터가 가지는 정보를 효율적으로 관리하고 인터넷 서비스를 좀더 간편하게 할수 있다.

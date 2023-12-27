@@ -71,11 +71,11 @@ AS stands for **Autonomous System** and is a group of routers managed by one net
 
 #### Interior Routing Protocols
 - Protocol used by routers to exchange routing information between routers within the AS
-- Types: RIP, IGRP, EIGRP, OSPF
+- Types: `RIP, IGRP, EIGRP, OSPF`
 
 #### Exterior Routing Protocols
 - Protocol used by routers to exchange routing information externally between ASs
-- Type: EGP, BGP (nowadays, the trend is to use BGP rather than EGP)
+- Type: `EGP, BGP (nowadays, the trend is to use BGP rather than EGP)`
 
 #### Necessity of AS
 You can manage the information contained in the router efficiently and provide Internet services more easily.
