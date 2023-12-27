@@ -13,6 +13,7 @@
 | **Enterprise Focus**   | Strong with Red Hat Enterprise Linux      | Available via Debian stable               |
 
 <br/>
+
 ---
 
 ### 2. RedHat vs Debian (Commands and Package Management)
