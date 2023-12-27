@@ -2,8 +2,6 @@
 
 Virtualization is a technology that involves creating virtual versions of physical devices or resources within a system. This process allows for the abstraction of physical components into logical units, enhancing flexibility and efficiency in resource usage. Virtualization can be applied to various system aspects, including hardware platforms, storage devices, network resources, and operating systems.
 
-<br/>
-
 #### RAID와 LVM
 
 The comparison to RAID and LVM helps to contextualize virtualization within the broader scope of IT infrastructure:
@@ -26,8 +24,6 @@ Focuses on the level of hardware emulation and interaction between guest OS and 
 - **Direct Hypervisor Interface**: In para-virtualization, the guest OS is aware that it is running in a virtualized environment and directly communicates with the hypervisor.
 - **Guest OS**: Modifications are required in the guest OS to enable it to interact with the hypervisor API for better performance.
 - **Performance**: It generally offers better performance than full-virtualization, especially in I/O operations, due to lower overhead.
-
-<br/>
 
 #### Host Virtualization vs. Container Virtualization vs. Hypervisor Virtualization
 Differentiates based on where the virtualization layer sits (on top of an OS, sharing an OS, or directly on hardware) and its operational efficiency and use cases:
