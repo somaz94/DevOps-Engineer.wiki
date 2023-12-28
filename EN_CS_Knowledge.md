@@ -55,3 +55,45 @@ DNS is a system that converts host names (domain names) used on the Internet int
 
 ---
 
+### 4. What are a Program and a Thread?
+
+A program is a set of instructions written to perform a specific task. It is a static entity, usually stored on a disk or other storage media. When executed, a program becomes a process.
+
+When a program is executed, the operating system loads it from the disk into the system memory and runs it. The running instance of a program is called a process. Each process has its own memory space and system resources.
+
+Programs are static, but processes are dynamic. Processes are created when a program starts and terminate when the execution ends. Multiple instances of the same program can be run simultaneously, creating multiple processes. Each process has its own memory and resources and operates independently.
+
+In summary, a program is code, and a process is what happens when the code is executed.
+
+---
+
+### 5. What are a Process and a Thread?
+Processes and threads are both related and very similar, causing confusion in understanding the differences between them.
+
+Processes and threads are independent sequences of execution, but they differ in that processes run in separate memory spaces, while threads of the same process run in a shared memory space.
+
+#### Process
+A process is an independent entity with its own memory space, providing isolation and security for an application.
+In other words, it's an instance of a program in execution. **The keyword here is Isolation.**
+
+##### Thread
+A thread is a lighter, shared memory unit within a process, enabling efficient parallel execution of tasks.
+It's a subset of a process, also known as a lightweight process.
+A process can have multiple threads, and these threads are independently managed by the scheduler. **The keyword for threads is Concurrency.**
+
+<br/>
+
+| Aspect        | Process                                             | Thread                                                              |
+|---------------|----------------------------------------------------|----------------------------------------------------------------------|
+| Definition    | An instance of a program that is being executed on a computer. | A small sequence of programmed instructions that can be independently managed by a scheduler. |
+| Memory        | Has its own separate memory space (heap, stack, etc.). | Shares memory space within a process (can access the heap and global variables of the process). |
+| Creation      | Creating a process involves duplicating the memory of a parent process, making it resource-intensive and slow. | Creating a thread is less resource-intensive and faster as it shares memory with the process. |
+| Communication | Inter-Process Communication (IPC) is complex and slow due to separate memory spaces. | Communication between threads is easier and faster as they share the same memory space. |
+| Control       | Controlled by the operating system. Each process operates independently. | Controlled by the owning process. All threads within a process can be affected by changes in the process. |
+| Overhead      | Higher overhead due to separate memory and resource management. | Reduced overhead as threads share the process's resources. |
+| Use Case      | Suitable for applications requiring isolated execution, stability, and security. | Suitable for tasks within the same application that require concurrent execution. |
+| Failure Impact | A crash in one process does not directly affect other processes. | A crash in one thread can affect other threads within the same process. |
+
+---
+
+
