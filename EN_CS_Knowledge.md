@@ -63,7 +63,7 @@ When a program is executed, the operating system loads it from the disk into the
 
 Programs are static, but processes are dynamic. Processes are created when a program starts and terminate when the execution ends. Multiple instances of the same program can be run simultaneously, creating multiple processes. Each process has its own memory and resources and operates independently.
 
-In summary, a program is code, and a process is what happens when the code is executed.
+**In summary, a program is code, and a process is what happens when the code is executed.**
 
 ---
 
