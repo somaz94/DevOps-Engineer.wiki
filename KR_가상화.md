@@ -50,4 +50,7 @@ RAID 및 LVM과의 비교는 IT 인프라의 더 넓은 범위 내에서 가상�
 - **성능**: 일반적으로 호스트 가상화보다 더 나은 성능과 효율성을 제공합니다.
 - **예**: VMware ESXi, Microsoft Hyper-V.
 
+#### Reference
+- [가상화란?](https://somaz.tistory.com/178)
+
 ---
