@@ -358,3 +358,123 @@ Kubernetes allows you to control where pods are deployed within your cluster thr
      ```
 
 ---
+
+### 11. Kubernetes Security
+
+Kubernetes is an open-source platform for managing container-based applications and services.
+
+#### Cluster Security
+
+- **API Server Security**: The API server is the core of the Kubernetes cluster and must be protected through appropriate authentication, authorization, and authorization.
+- **Node Security**: Nodes are part of a cluster, and access to them must be strictly controlled.
+- **Network Policy**: Implementing a network policy is necessary to control communication between pods.
+
+#### Container Security
+
+- **Image Security**: Insecure container images may contain vulnerabilities; therefore, security must be maintained through image scanning and signing.
+- **Container Isolation**: Each container must be isolated and use resource limitations to prevent affecting other containers and services.
+- **Security Context**: Use the security context to control the permissions and capabilities of containers.
+
+#### Access Control
+
+Access control in Kubernetes is divided into authentication and authorization for API access.
+
+##### Authentication
+- **X.509 Client Certs**: Authentication using CA crt (Certificate Authority certificate), Client crt (client certificate), and Client key (client private key) in kubeconfig.
+- **kubectl**: Manages multiple clusters (kubeconfig) - refers to clusters, users, and certificates/keys in contexts.
+- **Service Account**: Default service account (default) - Secret (CA crt and token).
+
+##### Authorization
+
+- **Authorization Methods**: RBAC (Role, RoleBinding), ABAC, Webhook, Node Authorization.
+- **RBAC**: Role-based permission management, separate declaration of users and roles, binding them together, assigning permissions to users, and managing through kubectl or API.
+  - Namespace/Cluster - Role/ClusterRole, RoleBinding/ClusterRoleBinding, Service Account.
+  - Role - (RoleBinding role binding) - Service Account: RoleBinding connects the role and service account.
+  - Role (privileges of resources within the namespace) vs. ClusterRole (privileges of resources at the cluster level).
+
+#### Auditing and Logging
+
+- **Audit Log**: Important activities should be recorded in audit logs for investigation of security incidents.
+- **Logging**: System and application logs provide essential information for security incident response and troubleshooting.
+
+#### Example 1: Applying Network Policy
+
+This example demonstrates how to apply a Network Policy:
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: example-network-policy
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      role: db
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          role: frontend
+    ports:
+    - protocol: TCP
+      port: 3306
+```
+- This policy limits incoming traffic to the database pod (role: db) so that only the frontend pod (role: frontend) can access it on TCP port 3306.
+
+#### Example 2: Role-Based Access Control (RBAC)
+
+This example shows how to create a role that grants read-only access to Pods in a specific namespace:
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: default
+  name: pod-reader
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "watch", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: read-pods
+  namespace: default
+subjects:
+- kind: User
+  name: "example-user"
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: pod-reader
+  apiGroup: rbac.authorization.k8s.io
+```
+
+#### Example 3: Pod Security Policy
+This example demonstrates a Pod Security Policy that enforces containers to not run as root:
+```yaml
+apiVersion: policy/v1beta1
+kind: PodSecurityPolicy
+metadata:
+  name: non-root-psp
+spec:
+  privileged: false
+  allowPrivilegeEscalation: false
+  requiredDropCapabilities:
+    - ALL
+  runAsUser:
+    rule: MustRunAsNonRoot
+  seLinux:
+    rule: RunAsAny
+  supplementalGroups:
+    rule: RunAsAny
+  fsGroup:
+    rule: RunAsAny
+  volumes:
+    - '*'
+```
+
+---
+
