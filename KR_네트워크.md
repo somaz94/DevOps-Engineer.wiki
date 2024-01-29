@@ -370,4 +370,7 @@ API Gateway는 마이크로서비스 아키텍처에서 필수적인 서비스�
  
 따라서, **API Gateway**는 클라이언트와 백엔드 서비스 간의 통신을 중개하는 서버로서, 외부에서 액세스하는 서비스를 관리하고 보호하는데 사용되며, **Service Mesh**는 분산 애플리케이션 내부의 서비스 간의 통신을 관리하여, 분산 애플리케이션을 보호하고 안정적으로 운영하는데 사용된다.
 
+#### Reference
+- [Service Mesh vs Api Gateway](https://somaz.tistory.com/177)
+
 ---
