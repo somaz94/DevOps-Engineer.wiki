@@ -118,7 +118,7 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 쿠버네티스 API는 크게 Core Group과 Named Group으로 나뉜다.
 ![Kubernetes API Group](./img/Kubernetes_API_Group.png) 
 
-1. Core Group
+##### 1. Core Group
 
 Core Group은 기본적인 쿠버네티스 리소스를 포함하는 그룹으로, API 그룹 이름이 공백 문자열("")로 지정된다.
 
@@ -132,7 +132,7 @@ apiGroups: [""]
 resources: ["pods"]
 ```
 
-2. Named Group
+##### 2. Named Group
 Named Group은 Core Group 외의 특정한 이름을 가진 API 그룹이다.
 
 
@@ -145,13 +145,15 @@ apiGroups: ["apps"]
 resources: ["deployments"]
 ```
 
+<br/>
+
 #### RBAC(Role Based Access Control)
 쿠버네티스의 RBAC (Role-Based Access Control)은 쿠버네티스 클러스터 내에서 리소스에 대한 접근 권한을 사용자나 그룹에게 부여하는 보안 메커니즘이다. RBAC을 통해 특정 사용자에게 필요한 최소한의 권한만 부여함으로써 클러스터의 리소스와 정보를 안전하게 보호할 수 있다.
 
 
 쿠버네티스에서는 `Role, ClusterRole, RoleBinding, ClusterRoleBinding` 이렇게 네 가지 요소를 사용하여 RBAC을 구현한다.
 
-1. Role
+##### 1. Role
 Role은 쿠버네티스의 특정 네임스페이스(namespace) 내에서 리소스에 대한 접근 권한을 정의하는 객체이다.
 
 
@@ -186,7 +188,7 @@ core API 그룹 (apiGroups 필드에 빈 문자열 ""이 사용)에 속하는 �
 - pods, services, secrets, serviceaccounts: 위와 동일한 동작 권한
 - pods/exec: 파드 내에서 실행 중인 컨테이너의 명령을 실행할 수 있는 권한
 
-2. RoleBinding
+##### 2. RoleBinding
 RoleBinding은 Role에 정의된 권한을 사용자, 그룹, 또는 다른 서비스 계정에 연결하는 객체이다. 
 
 
