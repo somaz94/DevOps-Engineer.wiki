@@ -229,3 +229,43 @@ There are various types of DNS records. Here are some common examples:
 
 ---
 
+### 8. Service Mesh vs API Gateway
+
+#### Service Mesh
+Service Mesh is an infrastructure layer for managing communication between services in distributed applications. In a microservices architecture, an application is composed of several small services that communicate with each other to form a cohesive application. Since this inter-service communication happens over a network, an infrastructure to manage it is necessary.
+
+Service Mesh abstracts and manages the communication between these services, essentially aiding in managing the network infrastructure for inter-service communication. It offers functionalities like distributed tracking, security, logging, and load balancing, which help in handling communication between services safely and efficiently.
+
+Implementation of Service Mesh often uses the sidecar pattern, deploying a sidecar container on each service instance and managing communication through it. This container typically consists of a proxy or agent provided by the Service Mesh solution. Popular Service Mesh solutions in Kubernetes environments include Istio and Linkerd.
+
+##### Key Features of Service Mesh
+- **Distributed Tracking**: Facilitates rapid response to issues by tracking and analyzing communication between services.
+- **Security**: Enhances security through traffic encryption, authentication, authorization, and access control.
+- **Logging**: Logs details of inter-service communication for troubleshooting.
+- **Load Balancing**: Distributes traffic among multiple service instances, ensuring stable service delivery.
+
+Major Service Mesh solutions include Istio, Linkerd, and Consul, which simplify the implementation and operation of a Service Mesh.
+
+#### API Gateway
+API Gateway serves as a single point of entry in a microservices architecture, exposing multiple backend services as one API. When clients send HTTP requests to the API Gateway, it invokes internal services, processes the results, and returns them to the clients.
+
+##### Main Features of API Gateway
+- **Authentication and Authorization**: Verifies client requests and performs user authentication and authorization checks, ensuring secure API access.
+- **Load Balancing**: Distributes requests across multiple services, improving service availability and load distribution.
+- **Caching**: Utilizes cache for repetitive requests, reducing the load on backend services.
+- **Logging and Monitoring**: Records and monitors client requests and service responses, enabling quick response to issues.
+- **API Management**: Manages APIs and their versions, allowing deployment of new API versions or removal of old ones.
+
+API Gateway is an essential component in microservices architecture, offering various functionalities and flexibility for efficient application management and operation.
+
+#### Differences between Service Mesh and API Gateway
+**API Gateway** and **Service Mesh** are both tools for managing communication in distributed applications but differ in their purpose and methods of implementation.
+
+**API Gateway** acts as a server that mediates communication between clients and backend services. Clients send requests to the backend services via the **API Gateway**, which performs necessary authentication, authorization, and logging before forwarding these requests. **API Gateway** provides a unified entry point, simplifying client-to-backend communication and enhancing security and monitoring.
+
+Conversely, **Service Mesh** manages communication between services within distributed applications. Each service instance has a sidecar container to facilitate inter-service communication. **Service Mesh** offers functionalities like distributed tracking, security, logging, and load balancing to ensure safe and efficient communication between services.
+
+Thus, **API Gateway** mediates communication between clients and backend services, managing and protecting externally accessed services. In contrast, **Service Mesh** handles communication within distributed applications, safeguarding and stabilizing the operation of these applications.
+
+---
+
