@@ -104,7 +104,7 @@ Kubernetes API is broadly divided into Core Group and Named Group.
 The Core Group contains basic Kubernetes resources and is identified with an empty string ("") as the API group name. This group includes essential Kubernetes resources like Pods, Services, ReplicationControllers, Nodes, and Namespaces.
 
 For example, to set permissions for the `pods` resource in the Core Group, use:
-```bash
+```yaml
 apiGroups: [""]
 resources: ["pods"]
 ```
@@ -113,7 +113,7 @@ resources: ["pods"]
 The Named Group consists of API groups with specific names other than the Core Group. This group includes resources related to applications, security, configuration, and various extensions. Examples of Named Groups are extensions, apps, networking.k8s.io, rbac.authorization.k8s.io, etc.
 
 For instance, to set permissions for the deployments resource in the apps API group, use:
-```bash
+```yaml
 apiGroups: ["apps"]
 resources: ["deployments"]
 ```
@@ -129,7 +129,7 @@ In Kubernetes, RBAC is implemented using four elements: `Role, ClusterRole, Role
 A Role defines access rights to resources within a specific namespace in Kubernetes. It specifies the types of resources to set permissions for and the operations (e.g., get, list, create, update, etc.) included in those permissions.
 
 Example Role definition:
-```bash
+```yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -147,7 +147,7 @@ For resources in the core API group, similar operations are granted, including p
 
 ##### 2. RoleBinding
 RoleBinding links the permissions defined in a Role to a user, group, or service account. It essentially assigns the permissions of a Role to specific users or groups. RoleBinding is namespace-specific.
-```bash
+```yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -197,7 +197,7 @@ The main Service Types include:
 
 ---
 
-### 7. Kubernetes Persistent Volumes (PV) and Persistent Volume Claims (PVC)
+### 7. Kubernetes Persistent Volumes (PV) and Persistent Volume Claims (PVC) and StorageClass
 
 #### Persistent Volumes (PV)
 A Persistent Volume (PV) in Kubernetes is a piece of storage in the cluster that has been provisioned by an administrator or dynamically provisioned using Storage Classes. PVs are a resource in the cluster just like nodes and are available to be claimed by users.
@@ -225,6 +225,14 @@ Reclaim Policies include:
 - **Retain**: The default policy where the volume is retained after it is released. The data on the volume is preserved and the volume is considered "released" but is not available for another claim.
 - **Delete**: For dynamically provisioned PVs, this policy causes the volume to be deleted from the underlying storage when the PVC is deleted.
 - **Recycle**: Deprecated in favor of dynamic provisioning. This policy used to scrub the data on the volume and make it available for a new claim.
+
+#### StorageClass
+StorageClass provides a way for administrators to describe the "class" of storage they provide. It abstracts the details of the underlying storage platform and offers a standardized way to dynamically provision Persistent Volumes (PV).
+
+Key aspects:
+- **Provisioning**: Can be either dynamic or static, defining how storage is allocated.
+- **Parameters**: Depending on the underlying storage provider, various StorageClasses can have different parameters.
+- **Binding**: A Persistent Volume Claim (PVC) can specify a StorageClass. Only PVs of the same class can be bound to the PVC.
 
 ---
 
@@ -258,5 +266,93 @@ Each probe type supports several ways to perform inspection.
 - **HTTP GET**: Kubernetes performs an HTTP GET request to the container. A response code in the range 200 to 399 indicates success. If the connection fails with any other response code or within the time limit, it is treated as a failure.
 - **TCP Socket**: Kubernetes attempts to open a TCP socket to the container. Success is indicated by the ability to establish a connection, failure is indicated by the inability to open the socket within the timeout period.
 - **exec**: Kubernetes executes commands inside the container. Success is indicated by a return code of 0, and any other return code indicates failure.
+
+---
+
+### 10. Kubernetes Affinity and Scheduling
+
+Kubernetes allows you to control where pods are deployed within your cluster through several mechanisms:
+- NodeSelector
+- Affinity
+- Taints & Toleration
+- Cordon
+- Drain.
+
+#### 1. **NodeSelector**:
+   - This is the simplest scheduling constraint in Kubernetes.
+   - Select nodes using key-value pairs.
+   - Example:
+     ```yaml
+     apiVersion: v1
+     kind: Pod
+     metadata:
+       name: nginx
+     spec:
+       containers:
+       - name: nginx
+         image: nginx
+       nodeSelector:
+         disktype: ssd
+     ```
+
+#### 2. **Affinity**:
+   - More advanced than NodeSelector, Affinity sets rules for the placement of specific pods.
+   - Main types: Node Affinity and Pod Affinity.
+   - Node Affinity:
+     - Can be set as `requiredDuringSchedulingIgnoredDuringExecution` or `preferredDuringSchedulingIgnoredDuringExecution`.
+     - Example:
+       ```yaml
+       apiVersion: v1
+       kind: Pod
+       metadata:
+         name: nginx
+       spec:
+         affinity:
+           nodeAffinity:
+             requiredDuringSchedulingIgnoredDuringExecution:
+               nodeSelectorTerms:
+               - matchExpressions:
+                 - key: disktype
+                   operator: In
+                   values:
+                   - ssd
+         containers:
+         - name: nginx
+           image: nginx
+       ```
+   - Pod Affinity:
+     - Used to set rules based on the labels of other pods.
+     - Allows definition of hard and soft affinity rules.
+
+3. **Taints & Toleration**:
+   - Taints are applied to specific nodes and reject pods that do not have tolerations.
+   - Toleration is set on the pod to allow it to be scheduled on the tainted node.
+   - Example of applying a taint:
+     ```
+     kubectl taint nodes nodeName key=value:effect
+     ```
+   - Example of setting tolerations:
+     ```yaml
+     tolerations:
+     - key: "key"
+       operator: "Equal"
+       value: "value"
+       effect: "NoSchedule"
+     ```
+
+4. **Cordon**:
+   - Used to mark a specific node as unschedulable, preventing new pods from being scheduled onto it.
+   - Example command:
+     ```
+     kubectl cordon nodeName
+     ```
+
+5. **Drain**:
+   - Used for maintenance or decommissioning of a node by removing all pods from it.
+   - Respects PodDisruptionBudgets and does not remove DaemonSet-managed pods unless `--ignore-daemonsets=true` is used.
+   - Example command:
+     ```
+     kubectl drain nodeName
+     ```
 
 ---

@@ -127,7 +127,7 @@ Core Group은 기본적인 쿠버네티스 리소스를 포함하는 그룹으�
  
 
 예를들어 Core Group의 `pods` 리소스에 대한 권한을 설정할 때 다음과 같이 작성한다.
-```bash
+```yaml
 apiGroups: [""]
 resources: ["pods"]
 ```
@@ -140,7 +140,7 @@ Named Group은 Core Group 외의 특정한 이름을 가진 API 그룹이다.
  
 
 예를 들어, apps API 그룹의 deployments 리소스에 대한 권한을 설정할 때 다음과 같이 작성한다.
-```bash
+```yaml
 apiGroups: ["apps"]
 resources: ["deployments"]
 ```
@@ -158,7 +158,7 @@ Role은 쿠버네티스의 특정 네임스페이스(namespace) 내에서 리소
 
 
 Role은 어떤 종류의 리소스에 대한 권한을 설정할지, 그리고 그 권한이 어떤 동작(예: get, list, create, update 등)을 포함하는지 명시한다.
-```bash
+```yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -193,7 +193,7 @@ RoleBinding은 Role에 정의된 권한을 사용자, 그룹, 또는 다른 서�
 
 
 즉, RoleBinding을 통해 특정 사용자가 Role에 명시된 권한을 가지게 된다. RoleBinding은 특정 네임스페이스에만 국한되어 작동한다.
-```bash
+```yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -253,7 +253,7 @@ Kubernetes에서 서비스는 논리적 Pod 세트와 이에 액세스하는 정
 
 ---
 
-### 7. Kubernetes Persistent Volumes (PV) and Persistent Volume Claims (PVC)
+### 7. Kubernetes Persistent Volumes (PV) and Persistent Volume Claims (PVC) and StorageClass
 
 #### Persistent Volumes(PV)
 - Persistent Volumes(PV)은 관리자에 의해 프로비저닝되거나 스토리지 클래스를 사용하여 동적으로 프로비저닝된 클러스터 내의 저장소이다.
@@ -286,6 +286,17 @@ Kubernetes에서 서비스는 논리적 Pod 세트와 이에 액세스하는 정
   - **Retain**: 기본 정책으로 해제 후 볼륨을 유지하며 데이터를 보존한다.
   - **Delete**: 동적으로 프로비저닝된 PV의 경우 PVC가 삭제될 때 기본 저장소에서 볼륨을 삭제한다.
   - **Recycle**: 동적 프로비저닝을 위해 권장되지 않는다. 이 정책은 볼륨의 데이터를 스크러빙하고 새 클레임에 사용할 수 있도록 하는 데 사용되었다.
+
+#### StorageClass
+StorageClass는 관리자가 제공하는 스토리지의 "클래스"를 설명하는 방법을 제공한다.
+
+
+기본 스토리지 플랫폼의 세부정보를 추상화하고 PV를 동적으로 프로비저닝하는 표준화된 방법을 제공한다.
+
+주요 측면:
+- **프로비저닝(Provisioning)**: 동적 또는 정적일 수 있으며 스토리지 할당 방법을 정의한다.
+- **매개변수(Parameters)**: 기본 스토리지 제공자에 따라 다양한 StorageClass가 서로 다른 매개변수를 가질 수 있다.
+- **바인딩(Binding)**: PVC는 StorageClass를 지정할 수 있습니다. 동일한 클래스의 PV만 PVC에 바인딩될 수 있다.
 
 ---
 
@@ -337,5 +348,96 @@ Probe는 포드 사양에서 구성될 수 있다.
 
 #### Reference
 - [Kubernetes Probe (Liveness, Readiness, Startup)](https://somaz.tistory.com/110)
+
+---
+
+### 10. Kubernetes Affinity and Scheduling
+
+쿠버네티스에서는 다음과 같은 여러 메커니즘을 통해 클러스터 내에서 파드가 배포되는 위치를 제어할 수 있다. 
+- 노드 셀렉터(NodeSelector)
+- 어피니티(Affinity)
+- 테인트 & 톨러레이션(Taints & Toleration)
+- 커든(Cordon)
+- 드레인(Drain).
+
+#### 1. **노드 셀렉터(NodeSelector)**:
+   - 쿠버네티스에서 가장 간단한 스케줄링 제약 조건이다.
+   - 키-값 쌍을 사용하여 노드를 선택한다.
+   - 예제:
+     ```yaml
+     apiVersion: v1
+     kind: Pod
+     metadata:
+       name: nginx
+     spec:
+       containers:
+       - name: nginx
+         image: nginx
+       nodeSelector:
+         disktype: ssd
+     ```
+
+#### 2. **어피니티(Affinity)**:
+   - 노드 셀렉터보다 고급이며, 특정 파드 배치에 대한 규칙을 설정한다.
+   - 주요 유형: 노드 어피니티(Node Affinity) 및 파드 어피니티(Pod Affinity).
+   - 노드 어피니티:
+     - `requiredDuringSchedulingIgnoredDuringExecution` 또는 `preferredDuringSchedulingIgnoredDuringExecution`으로 설정할 수 있다.
+     - 예제:
+       ```yaml
+       apiVersion: v1
+       kind: Pod
+       metadata:
+         name: nginx
+       spec:
+         affinity:
+           nodeAffinity:
+             requiredDuringSchedulingIgnoredDuringExecution:
+               nodeSelectorTerms:
+               - matchExpressions:
+                 - key: disktype
+                   operator: In
+                   values:
+                   - ssd
+         containers:
+         - name: nginx
+           image: nginx
+       ```
+   - 파드 어피니티:
+     - 다른 파드의 레이블을 기준으로 규칙을 설정하는 데 사용된다.
+     - 역시 하드 어피니티와 소프트 어피니티 규칙을 정의할 수 있다.
+
+3. **테인트 & 톨러레이션(Taints & Toleration)**:
+   - 테인트는 특정 노드에 적용되어 톨러레이션을 갖지 않는 파드를 거부한다.
+   - 톨러레이션은 테인트가 적용된 노드에 스케줄링될 수 있도록 파드에 설정한다.
+   - 테인트 적용 예제:
+     ```
+     kubectl taint nodes 노드이름 키=값:효과
+     ```
+   - 톨러레이션 설정 예제:
+     ```yaml
+     tolerations:
+     - key: "key"
+       operator: "Equal"
+       value: "value"
+       effect: "NoSchedule"
+     ```
+
+4. **커든(Cordon)**:
+   - 특정 노드를 스케줄 불가능 상태로 표시하여 새로운 파드가 해당 노드에 스케줄되지 않도록 하는 데 사용된다.
+   - 예제 명령어:
+     ```
+     kubectl cordon 노드이름
+     ```
+
+5. **드레인(Drain)**:
+   - 노드에서 모든 파드를 추방하여 유지보수 또는 노드 폐기를 위해 사용된다.
+   - PodDisruptionBudgets를 존중하며 `--ignore-daemonsets=true` 옵션이 사용되지 않는 한 DaemonSet으로 관리되는 파드는 제거하지 않는다.
+   - 예제 명령어:
+     ```
+     kubectl drain 노드이름
+     ```
+
+#### Reference
+- [Kubernetes Affinity and Scheduling](https://somaz.tistory.com/84)
 
 ---
