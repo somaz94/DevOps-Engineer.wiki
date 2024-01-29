@@ -23,7 +23,7 @@ The evolution of the Internet through Web 1.0, Web 2.0, and Web 3.0 represents d
 
 **Git** is a distributed version control system widely used for source code management in software development. This system allows multiple developers to work on a project simultaneously without interfering with each other. Git tracks file changes and coordinates collaboration between multiple contributors. It integrates functions such as branch creation, merging, and reverting to help manage various versions of a project efficiently and maintain a systematic change history.
 
-#### Main Functions:
+#### Main Functions
 
 - **Distributed Architecture**:
   - Each developer has a complete copy of the entire repository and its history, supporting offline work and redundancy.
@@ -40,7 +40,7 @@ The evolution of the Internet through Web 1.0, Web 2.0, and Web 3.0 represents d
 - **Data Integrity**:
   - All changes are trackable and searchable through checksums.
 
-#### Git Basic Terminology:
+#### Git Basic Terminology
 
 - **Working Directory**:
   - The directory where the currently worked-on files are located.
@@ -60,7 +60,7 @@ The evolution of the Internet through Web 1.0, Web 2.0, and Web 3.0 represents d
 - **Merge**:
   - The process of combining two or more branches into one.
 
-#### Differences Between Git and GitHub:
+#### Differences Between Git and GitHub
 
 - **Git**:
   - A version control system for managing the change history of source code.
