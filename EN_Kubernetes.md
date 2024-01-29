@@ -195,3 +195,34 @@ The main Service Types include:
 - **Local**: The traffic is only routed to the nodes that have the pod for the service. If the traffic hits a node without a pod, it's dropped, not forwarded. This preserves the original source IP address but can lead to uneven distribution of traffic across the pods.
 
 ---
+
+### 7. Kubernetes Persistent Volumes (PV) and Persistent Volume Claims (PVC)
+
+#### Persistent Volumes (PV)
+A Persistent Volume (PV) in Kubernetes is a piece of storage in the cluster that has been provisioned by an administrator or dynamically provisioned using Storage Classes. PVs are a resource in the cluster just like nodes and are available to be claimed by users.
+
+Key features:
+- **Independent lifecycle from Pods**: PVs exist independently of the lifecycle of individual pods that use the PV.
+- **Storage abstraction**: Provides an abstraction layer over the details of how the storage is provided and how it's consumed.
+- **Multiple access modes**: Supports various access modes like `ReadWriteOnce, ReadOnlyMany, and ReadWriteMany` to allow different usage patterns.
+  - `ReadWriteOnce`: Volume can be mounted read-write by a single node.
+  - `ReadOnlyMany`: Volume can be mounted read-only by multiple nodes.
+  - `ReadWriteMany`: Volume can be mounted read-write by multiple nodes.
+
+#### Persistent Volume Claims (PVC)
+A Persistent Volume Claim (PVC) is a request for storage by a user. It is similar to a pod in that pods consume node resources and PVCs consume PV resources. PVCs request specific size, access modes, and StorageClasses.
+
+Key aspects:
+- **User's request for storage**: Users request for a specific size and access modes (like ReadWriteOnce, ReadOnlyMany).
+- **Binding**: Once a PVC is created, it is automatically bound to a suitable PV in the cluster.
+- **Used by Pods**: PVCs are used in pods as volumes. The pod refers to the PVC by name.
+
+#### persistentVolumeReclaimPolicy
+The `persistentVolumeReclaimPolicy` field on a Persistent Volume is used to tell the cluster what to do with the volume after it has been released from a claim. The policy applies to the volume if the PVC is deleted and the PV becomes unbound.
+
+Reclaim Policies include:
+- **Retain**: The default policy where the volume is retained after it is released. The data on the volume is preserved and the volume is considered "released" but is not available for another claim.
+- **Delete**: For dynamically provisioned PVs, this policy causes the volume to be deleted from the underlying storage when the PVC is deleted.
+- **Recycle**: Deprecated in favor of dynamic provisioning. This policy used to scrub the data on the volume and make it available for a new claim.
+
+---
