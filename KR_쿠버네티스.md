@@ -109,4 +109,107 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 
 ---
 
+### 4. Kubernetes API Group & RBAC(Role Based Access Control)
 
+#### API Group
+쿠버네티스 API 그룹(API Group)은 쿠버네티스 API 리소스들을 관리하기 위해 그룹화한 것이다. API 그룹을 통해 관련된 리소스를 분류하고, 버전 관리를 효율적으로 수행할 수 있다.
+
+
+쿠버네티스 API는 크게 Core Group과 Named Group으로 나뉜다.
+![Kubernetes API Group](./img/Kubernetes_API_Group.png) 
+
+1. Core Group
+
+Core Group은 기본적인 쿠버네티스 리소스를 포함하는 그룹으로, API 그룹 이름이 공백 문자열("")로 지정된다.
+
+
+이 그룹에는 파드(Pods), 서비스(Services), 레플리케이션컨트롤러(ReplicationControllers), 노드(Nodes), 네임스페이스(Namespaces) 등 쿠버네티스의 핵심 기능을 제공하는 리소스가 포함된다.
+ 
+
+예를들어 Core Group의 `pods` 리소스에 대한 권한을 설정할 때 다음과 같이 작성한다.
+```bash
+apiGroups: [""]
+resources: ["pods"]
+```
+
+2. Named Group
+Named Group은 Core Group 외의 특정한 이름을 가진 API 그룹이다.
+
+
+이 그룹에는 애플리케이션 관련 리소스, 보안 관련 리소스, 구성 관련 리소스, 그 외 다양한 확장 리소스 등이 포함될 수 있다. 대표적인 Named Group으로는 `extensions, apps, networking.k8s.io, rbac.authorization.k8s.io` 등이 있다.
+ 
+
+예를 들어, apps API 그룹의 deployments 리소스에 대한 권한을 설정할 때 다음과 같이 작성한다.
+```bash
+apiGroups: ["apps"]
+resources: ["deployments"]
+```
+
+#### RBAC(Role Based Access Control)
+쿠버네티스의 RBAC (Role-Based Access Control)은 쿠버네티스 클러스터 내에서 리소스에 대한 접근 권한을 사용자나 그룹에게 부여하는 보안 메커니즘이다. RBAC을 통해 특정 사용자에게 필요한 최소한의 권한만 부여함으로써 클러스터의 리소스와 정보를 안전하게 보호할 수 있다.
+
+
+쿠버네티스에서는 `Role, ClusterRole, RoleBinding, ClusterRoleBinding` 이렇게 네 가지 요소를 사용하여 RBAC을 구현한다.
+
+1. Role
+Role은 쿠버네티스의 특정 네임스페이스(namespace) 내에서 리소스에 대한 접근 권한을 정의하는 객체이다.
+
+
+Role은 어떤 종류의 리소스에 대한 권한을 설정할지, 그리고 그 권한이 어떤 동작(예: get, list, create, update 등)을 포함하는지 명시한다.
+```bash
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: gitlab-runner-role
+  # kubectl apply 할 때 적용할 namespace 지정
+  #namespace:
+rules:
+  - apiGroups: ["extensions", "apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["pods","services","secrets","pods/exec", "serviceaccounts"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+출처: https://somaz.tistory.com/199 [Somaz의 IT 공부 일지:티스토리]
+```
+
+extensions 및 apps API 그룹에 속하는 deployments 리소스에 대한 권한
+- get: 리소스 조회
+- list: 리소스 목록 조회
+- watch: 리소스 변경 사항 감시
+- create: 리소스 생성
+- update: 리소스 수정
+- patch: 리소스 일부 수정
+- delete: 리소스 삭제
+
+core API 그룹 (apiGroups 필드에 빈 문자열 ""이 사용)에 속하는 리소스에 대한
+- pods, services, secrets, serviceaccounts: 위와 동일한 동작 권한
+- pods/exec: 파드 내에서 실행 중인 컨테이너의 명령을 실행할 수 있는 권한
+
+2. RoleBinding
+RoleBinding은 Role에 정의된 권한을 사용자, 그룹, 또는 다른 서비스 계정에 연결하는 객체이다. 
+
+
+즉, RoleBinding을 통해 특정 사용자가 Role에 명시된 권한을 가지게 된다. RoleBinding은 특정 네임스페이스에만 국한되어 작동한다.
+```bash
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  # kubectl apply 할 때 적용할 namespace 지정
+  #namespace:
+  name: gitlab-runner-role-binding
+subjects:
+- kind: ServiceAccount
+  name: default
+  # kubectl apply 할 때 적용할 namespace 지정
+  #namespace:
+roleRef:
+  kind: Role
+  name: gitlab-runner-role
+  apiGroup: rbac.authorization.k8s.io
+```
+
+#### Reference
+- [Kubernetes API Server, Group / RBAC란?](https://somaz.tistory.com/199)
+
+---
