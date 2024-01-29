@@ -6,7 +6,7 @@ Kubernetes를 사용하면서도 **“왜 Kubernetes를 사용해야 할까?”*
 그렇다면 Kubernetes를 사용해야만 하는 이유에 대해서 알아보자.
 
 
-Kubernetes는 애플리케이션 컨테이너 배포, 확장 및 운영을 자동화하도록 설계된 오픈 소스 플랫폼이다. Google에서 개발했으며 현재 Cloud Native Computing Foundation에서 유지관리 하고 있다.
+Kubernetes는 애플리케이션 컨테이너 배포, 확장 및 운영을 자동화하도록 설계된 오픈 소스 컨테이너 오케스트레이션 플랫폼이다. Google에서 개발했으며 현재 Cloud Native Computing Foundation에서 유지관리 하고 있다.
 
 주요 이점은 아래와 같다.
 - **Container Orchestration(컨테이너 오케스트레이션)**
@@ -25,6 +25,26 @@ Kubernetes는 애플리케이션 컨테이너 배포, 확장 및 운영을 자�
   - Kubernetes를 사용하면 로컬 스토리지, 퍼블릭 클라우드 공급자 등 원하는 스토리지 시스템을 자동으로 마운트할 수 있다.
 - **Secret and Configuration Management(Secret 및 Configmap 관리)**
   - Kubernetes는 비밀번호, OAuth 토큰, SSH 키와 같은 민감한 정보를 관리할 수 있다. 컨테이너 이미지를 다시 빌드하거나 스택 구성에 Secret을 노출하지 않고도 비밀과 애플리케이션 구성을 배포하고 업데이트할 수 있다.
+
+#### 컨테이너 오케스트레이션(Container Orchestration)이란?
+컨테이너 오케스트레이션은 컨테이너 수명주기를 자동으로 관리하는 것이다. 여기에는 컨테이너의 배포, 확장, 네트워킹, 수명주기 관리 등 다양한 활동이 포함된다. 
+
+
+즉, 컨테이너 오케스트레이션은 개별 구성 요소와 애플리케이션 계층의 작업을 구성하는 프로세스를 의미한다.
+
+##### 컨테이너 오케스트레이션이 중요한 이유
+- **Efficiency(효율성)**: 많은 수의 컨테이너를 효율적으로 관리하고 확장한다.
+- **Load Balancing(로드 밸런싱)**: 컨테이너 간에 로드와 트래픽을 자동으로 분산한다.
+- **High Availability(고가용성)**: 컨테이너 복제본 및 교체를 관리하여 가동 중지 시간을 방지한다.
+
+##### 컨테이너 오케스트레이션의 주요 구성 요소
+- **Container(컨테이너)**: 코드, 런타임, 시스템 도구, 라이브러리 및 설정을 포함하여 소프트웨어를 실행하는 데 필요한 모든 것이 포함된 경량의 독립형 실행 가능 패키지이다.
+- **Pod(파드)**: 하나 이상의 컨테이너를 호스팅할 수 있는 Kubernetes에서 배포 가능한 가장 작은 단위이다.
+- **Node(노드)**: Kubernetes의 작업자 머신으로, 클러스터에 따라 가상 머신일 수도 있고 물리적 머신일 수도 있다.
+- **Cluster(클러스터)**: Kubernetes에서 관리하는 컨테이너화된 애플리케이션을 실행하는 노드 집합이다.
+
+##### 기타 컨테이너 오케스트레이션 도구
+Kubernetes 외에도 오케스트레이션 기능을 제공하는 Docker Swarm 및 Apache Mesos와 같은 다른 도구가 있다.
 
 #### Reference
 - [Kubernetes 구성요소와 Pod 생성 방식](https://somaz.tistory.com/263)
