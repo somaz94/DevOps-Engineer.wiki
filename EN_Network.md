@@ -187,3 +187,45 @@ This code consists of three digits, and what each means is as follows.
 
 ---
 
+### 7. What is DNS?
+
+DNS (Domain Name System) is a system used on the internet to convert host names (domain names) into actual IP addresses.
+
+#### Root DNS Server
+The Root DNS Server is one of the most crucial DNS servers on the internet. These servers are distributed globally and act as the top-level DNS servers for all domain names on the internet, forming the foundation of the entire DNS system.
+
+They manage root domain names, which are the highest-level domain names used on the internet. Root domain names are denoted by a period (.) and, for example, the root domain name for `www.aaa.com` is `.com`.
+
+Root DNS Servers know the IP addresses of TLD DNS Servers. So, when a user queries a domain name like `www.aaa.com`, it first asks the Root DNS Server for the location of that domain's TLD DNS Server. The Root DNS Server then returns the IP address of the TLD DNS Server, and the user's DNS query is forwarded to that TLD DNS Server.
+
+In essence, the Root DNS Server is the starting point for all DNS servers on the internet and plays a crucial role in the entire DNS system. These servers are distributed worldwide and managed by ICANN (Internet Corporation for Assigned Names and Numbers).
+
+#### TLD DNS Server (Top-Level Domain)
+TLD DNS Servers manage the top-level domain names (TLDs) used on the internet, like `.com, .org, .edu`. They process DNS queries for each domain name.
+
+These servers manage the IP addresses and other DNS record information for each TLD. For instance, the TLD DNS Server for `.com` domain names processes all DNS queries for `.com` domains. The primary purpose of these queries is to find the IP address associated with a domain name.
+
+TLD DNS Servers also collaborate with domain name registrars to update information about domain names under their TLD. They receive DNS queries from Root DNS Servers, which know their IP addresses and forward queries for domain names under their management. Thus, TLD DNS Servers play a vital role in processing DNS queries for all domain names on the internet. They are distributed globally and managed by domain name registrars and ICANN.
+
+#### Second-Level DNS Server (Authoritative DNS Server)
+Second-Level DNS is a critical component of DNS, providing IP address information for specific domain names.
+
+Typically, these servers refer to the nameservers of domain/hosting companies and serve as the ultimate responders for information about a domain. For example, if there is a DNS server that knows the IP address for `aaa.com`, it acts as a Second-Level DNS Server.
+
+#### DNS Records
+DNS records are data entries used in the Domain Name System (DNS) to map domain names to their associated IP addresses. They contain information related to domain names and are used by servers performing DNS queries.
+
+There are various types of DNS records. Here are some common examples:
+- **A Record**: Maps a domain name to an IP address.
+- **CNAME Record**: Maps a domain name to another domain name.
+- **MX Record**: Specifies the priority of mail servers associated with a domain name.
+- **NS Record**: Identifies the authoritative DNS servers for a domain name.
+- **TXT Record**: Contains text information associated with a domain name.
+- **SPF Record**: Used to verify email sending authority to prevent spam.
+- **SRV Record**: Identifies the location of specific services provided by a DNS server.
+- **AAAA Record**: Maps a domain name to an IPv6 address.
+- **SOA Record**: Provides basic settings for a domain name.
+- **PTR Record**: Maps an IP address back to a domain name, used primarily in reverse DNS queries, especially for email servers.
+
+---
+

@@ -291,7 +291,7 @@ TLD DNS 서버는 또한 ICANN(Internet Corporation for Assigned Names and Numbe
  
 TLD DNS 서버는 Root DNS 서버로부터 요청된 DNS 쿼리를 받는다. Root DNS 서버는 TLD DNS 서버의 IP 주소를 알고 있으며, 이를 통해 사용자가 요청한 도메인 이름의 TLD DNS 서버를 찾아서 DNS 쿼리를 전달한다. TLD DNS 서버는 이후 해당 도메인 이름의 Second-Level DNS 서버를 찾아서 DNS 쿼리를 전달한다.
 
- 
+
 따라서, TLD DNS 서버는 인터넷 상의 모든 도메인 이름에 대한 DNS 쿼리 처리에서 중요한 역할을 담당합니다. TLD DNS 서버는 전 세계적으로 분산되어 있으며, 도메인 이름 등록 업체와 ICANN에 의해 관리된다.
  
  
@@ -322,3 +322,5 @@ DNS 레코드의 유형은 다양하다. 다음은 일반적인 DNS 레코드 �
 
 #### Reference
 - [DNS의 동작원리](https://somaz.tistory.com/172)
+
+---
