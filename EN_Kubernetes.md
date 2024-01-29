@@ -122,7 +122,7 @@ resources: ["deployments"]
 <br/>
 
 #### RBAC (Role Based Access Control)
-Kubernetes RBAC (Role-Based Access Control) is a security mechanism that provides access to resources in a Kubernetes cluster to users or groups. RBAC ensures secure protection of cluster resources by assigning minimal necessary permissions to specific users.
+Kubernetes RBAC (Role-Based Access Control) is a security mechanism(Authorization) that provides access to resources in a Kubernetes cluster to users or groups. RBAC ensures secure protection of cluster resources by assigning minimal necessary permissions to specific users.
 
 In Kubernetes, RBAC is implemented using four elements: `Role, ClusterRole, RoleBinding, and ClusterRoleBinding.`
 
