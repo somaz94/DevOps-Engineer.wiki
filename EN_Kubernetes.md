@@ -98,6 +98,7 @@ Within Kubernetes, the `kube-system` namespace contains several important system
 The Kubernetes API Group is a way to organize Kubernetes API resources. API groups categorize related resources and allow for efficient version management.
 
 Kubernetes API is broadly divided into Core Group and Named Group.
+![Kubernetes API Group](./img/Kubernetes_API_Group.png) 
 
 ##### 1. Core Group
 The Core Group contains basic Kubernetes resources and is identified with an empty string ("") as the API group name. This group includes essential Kubernetes resources like Pods, Services, ReplicationControllers, Nodes, and Namespaces.
@@ -224,5 +225,38 @@ Reclaim Policies include:
 - **Retain**: The default policy where the volume is retained after it is released. The data on the volume is preserved and the volume is considered "released" but is not available for another claim.
 - **Delete**: For dynamically provisioned PVs, this policy causes the volume to be deleted from the underlying storage when the PVC is deleted.
 - **Recycle**: Deprecated in favor of dynamic provisioning. This policy used to scrub the data on the volume and make it available for a new claim.
+
+---
+
+### 8. Kubernetes Autoscaling
+Kubernetes Auto Scaling refers to the ability of a Kubernetes cluster to automatically adjust capacity according to workload. It helps ensure that pods have enough resources to run efficiently while optimizing resource usage to prevent waste.
+
+#### Kubernetes Autoscaler
+In general, it is appropriate for stateless servers to use HPA. This is because VPA inevitably requires restarting the pod during the process of changing resources, and there is a limit to the resources (CPU, memory) that one node can have.
+- **HPA (Horizontal Pod Autoscaler)**: Automatically adjusts the number of pods in `Replication Controller, Deployment, Replication set, Statefulset` based on CPU utilization or metrics. Check the metrics periodically and adjust the number of replicas if the observed metric values ​​deviate from the set target. It is an autoscaler that scales out.
+- **VPA (Vertical Pod Autoscaler)**: Automatically adjusts the CPU and memory reservation of Pods to ensure resource efficiency. Updates the container's values ​​based on request resource usage history to ensure that each pod has only enough resources to run effectively. You can recommend changes or configure them to automatically apply these changes. It is an autoscaler that scales up.
+- **CA (Cluster Autoscaler)**: Automatically adjusts the size of the Kubernetes cluster itself. If you have pods in your cluster that fail to run due to insufficient resources, you can add more nodes. If node utilization is low and its pods can be scheduled on other nodes, these nodes can be removed.
+
+#### Scale up vs Scale out
+Scale up (vertical scaling) and Scale out (horizontal scaling) are strategies used in computing to increase system capacity to handle greater load or demand. Scale up involves increasing the capacity of existing hardware or software, typically by adding more resources like CPU or memory to an existing server. In contrast, Scale out involves adding more nodes or instances to a system, effectively distributing the load across multiple servers or instances. While scale up focuses on making individual components more powerful, scale out emphasizes distributing workloads across a larger infrastructure. These concepts are particularly relevant in cloud computing and data center management.
+![Scale UP and Scale Out](./img/Scale_up_out.png) 
+
+---
+
+### 9. Kubernetes Probe
+Kubernetes probes are a critical component for managing and ensuring the health of Pods within a Kubernetes cluster. This allows Kubernetes to perform regular checks on running containers to determine their health and take appropriate action based on the state of the application.
+
+There are three main probe types that Kubernetes uses:
+- **Liveness Probes**: Liveness Probes check whether the container is running properly. If a Liveness Probe fails, Kubernetes terminates the container and starts a new container according to the pod's restart policy. It is used to catch and handle situations where an application is running but cannot proceed (e.g., a deadlock).
+- **Readiness Probes**: Readiness Probes check whether the container is ready to start receiving traffic. Containers that fail Readiness Probes do not receive traffic from the Kubernetes Service. This is important to ensure that traffic is only sent to pods that are actually ready to handle traffic, which is especially useful during startup or after a version upgrade.
+- **Startup Probes**: Startup Probes are used to determine when a container application has been started. If your pods take a long time to start (e.g. due to a long initialization process), you can use startup probes to prevent the pods from being terminated by the active probe during the startup phase. After the Startup Probe is successful for the first time, it disables itself and the Liveness Probe takes over for subsequent probes.
+
+## Configuring Probes
+Probes can be configured from Ford specifications.
+
+Each probe type supports several ways to perform inspection.
+- **HTTP GET**: Kubernetes performs an HTTP GET request to the container. A response code in the range 200 to 399 indicates success. If the connection fails with any other response code or within the time limit, it is treated as a failure.
+- **TCP Socket**: Kubernetes attempts to open a TCP socket to the container. Success is indicated by the ability to establish a connection, failure is indicated by the inability to open the socket within the timeout period.
+- **exec**: Kubernetes executes commands inside the container. Success is indicated by a return code of 0, and any other return code indicates failure.
 
 ---
