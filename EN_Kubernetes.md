@@ -251,7 +251,7 @@ There are three main probe types that Kubernetes uses:
 - **Readiness Probes**: Readiness Probes check whether the container is ready to start receiving traffic. Containers that fail Readiness Probes do not receive traffic from the Kubernetes Service. This is important to ensure that traffic is only sent to pods that are actually ready to handle traffic, which is especially useful during startup or after a version upgrade.
 - **Startup Probes**: Startup Probes are used to determine when a container application has been started. If your pods take a long time to start (e.g. due to a long initialization process), you can use startup probes to prevent the pods from being terminated by the active probe during the startup phase. After the Startup Probe is successful for the first time, it disables itself and the Liveness Probe takes over for subsequent probes.
 
-## Configuring Probes
+#### Configuring Probes
 Probes can be configured from Ford specifications.
 
 Each probe type supports several ways to perform inspection.
