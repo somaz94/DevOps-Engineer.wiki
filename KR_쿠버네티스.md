@@ -561,4 +561,7 @@ spec:
     - '*'   
 ```
 
+#### Reference
+- [EKS Security](https://somaz.tistory.com/239)
+
 ---
