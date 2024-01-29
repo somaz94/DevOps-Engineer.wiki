@@ -116,7 +116,8 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 
 
 쿠버네티스 API는 크게 Core Group과 Named Group으로 나뉜다.
-![Kubernetes API Group](./img/Kubernetes_API_Group.png) 
+![Kubernetes API Group](./img/Kubernetes_API_Group.png)
+  - Image Reference : https://cloud.redhat.com/blog/kubernetes-deep-dive-api-server-part-1
 
 ##### 1. Core Group
 
@@ -322,7 +323,8 @@ VPA는 리소스를 변경하는 과정에서 pod의 재시작이 불가피하�
 
 스케일업은 개별 구성 요소를 더 강력하게 만드는 데 초점을 맞추지만 스케일아웃은 더 큰 인프라에 워크로드를 분산시키는 것을 강조한다. 클라우드 컴퓨팅과 데이터 센터 관리에서 특히 중요한 개념이다.
 ![Scale UP and Scale Out](./img/Scale_up_out.png)
-  - Reference : https://tecoble.techcourse.co.kr/post/2021-10-12-scale-up-scale-out/
+  - Image Reference : https://tecoble.techcourse.co.kr/post/2021-10-12-scale-up-scale-out/
+
 
 #### Reference
 - [Kubernetes Autoscaling & Karpenter](https://somaz.tistory.com/235)

@@ -98,7 +98,8 @@ Within Kubernetes, the `kube-system` namespace contains several important system
 The Kubernetes API Group is a way to organize Kubernetes API resources. API groups categorize related resources and allow for efficient version management.
 
 Kubernetes API is broadly divided into Core Group and Named Group.
-![Kubernetes API Group](./img/Kubernetes_API_Group.png) 
+![Kubernetes API Group](./img/Kubernetes_API_Group.png)
+  - Image Reference : https://cloud.redhat.com/blog/kubernetes-deep-dive-api-server-part-1
 
 ##### 1. Core Group
 The Core Group contains basic Kubernetes resources and is identified with an empty string ("") as the API group name. This group includes essential Kubernetes resources like Pods, Services, ReplicationControllers, Nodes, and Namespaces.
@@ -248,7 +249,7 @@ In general, it is appropriate for stateless servers to use HPA. This is because 
 #### Scale up vs Scale out
 Scale up (vertical scaling) and Scale out (horizontal scaling) are strategies used in computing to increase system capacity to handle greater load or demand. Scale up involves increasing the capacity of existing hardware or software, typically by adding more resources like CPU or memory to an existing server. In contrast, Scale out involves adding more nodes or instances to a system, effectively distributing the load across multiple servers or instances. While scale up focuses on making individual components more powerful, scale out emphasizes distributing workloads across a larger infrastructure. These concepts are particularly relevant in cloud computing and data center management.
 ![Scale UP and Scale Out](./img/Scale_up_out.png)
-  - Reference : https://tecoble.techcourse.co.kr/post/2021-10-12-scale-up-scale-out/
+  - Image Reference : https://tecoble.techcourse.co.kr/post/2021-10-12-scale-up-scale-out/
 
 ---
 
