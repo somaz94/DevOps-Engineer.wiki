@@ -232,3 +232,25 @@ Kubernetes Secrets으로 저장할 수 있는 리소는 아래와 같다.
 - [Kubernetes Secret이란?](https://somaz.tistory.com/220)
 
 ---
+
+### 6. Kubernetes Service Type & ExternalTrafficPoilcy
+
+#### Kubernetes Service Type
+Kubernetes에서 서비스는 논리적 Pod 세트와 이에 액세스하는 정책을 정의한다. 서비스 유형은 서비스가 네트워크에 노출되는 방식을 지정한다. 
+
+
+주요 서비스 유형은 다음과 같다.
+- **ClusterIP**: 클러스터 내에서만 접속 가능한 서비스를 제공하는 기본 서비스 유형이다.
+- **NodePort**: 정적 포트에서 각 노드의 IP에 대한 서비스를 노출합니다. `<NodeIP>:<NodePort>`를 요청하여 클러스터 외부에서 NodePort 서비스에 연결할 수 있다.
+- **LoadBalancer**: 현재 클라우드에 외부 로드 밸런서를 생성하고(지원되는 경우) 고정 외부 IP를 서비스에 할당한다.
+- **ExternalName**: 해당 값과 함께 CNAME 레코드를 반환하여 `externalName` 필드(예: `foo.bar.example.com`)의 콘텐츠에 서비스를 매핑한다.
+
+<br/>
+
+#### ExternalTrafficPolicy
+`externalTrafficPolicy`는 수신 트래픽이 라우팅되는 방식을 제어하는 `​​LoadBalancer` 또는 `NodePort` 유형의 서비스 옵션이다. `Cluster` 또는 `Local`이라는 두 가지 값을 가질 수 있다.
+
+- **Cluster**: 트래픽은 임의의 노드로 라우팅되며, 해당 노드에 서비스용 Pod가 없으면 트래픽은 있는 노드로 전달된다. 이로 인해 추가 홉이 발생하고 소스 IP 주소가 모호해질 수 있다.
+- **Local**: 트래픽은 서비스용 Pod가 있는 노드로만 라우팅된다. 트래픽이 포드 없이 노드에 도달하면 전달되지 않고 삭제된다. 이렇게 하면 원래 소스 IP 주소가 유지되지만 포드 전체에 트래픽이 고르지 않게 분산될 수 있다.
+
+---
