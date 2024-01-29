@@ -1,4 +1,27 @@
-### 1. RedHat vs Debian (System)
+### 1. What is Linux?
+
+Linux is an operating system developed by Linus Torvalds in 1991. It is based on the Unix operating system and can be considered a Unix clone.
+
+Like Unix, Linux is a network operating system supporting multiple users, multitasking, and multithreading. It is optimized for server operation, reflecting its initial design for communication networks.
+
+Additionally, Linux is under a free software license, allowing anyone to use, modify, and redistribute its source code. This encourages continuous improvements and upgrades.
+
+Key Components of Linux:
+
+- **Kernel**
+  - The core part of Linux, responsible for managing system resources and facilitating communication between hardware and software.
+- **Shell**
+  - A command-line interface for interacting with the operating system.
+- **File System**
+  - Organizes how data is stored and retrieved. Linux uses a hierarchical directory structure starting from the root (**`/`**).
+- **Processes**
+  - Each instance of a running program.
+- **User and Group Management**
+  - Linux is a multi-user system, allowing multiple users to share resources and access the system simultaneously.
+
+---
+
+### 2. RedHat vs Debian (System)
 
 | Feature                | Red Hat                                   | Debian                                    |
 |------------------------|-------------------------------------------|-------------------------------------------|
@@ -14,7 +37,7 @@
 
 ---
 
-### 2. RedHat vs Debian (Commands and Package Management)
+### 3. RedHat vs Debian (Commands and Package Management)
 
 | Action                         | Debian (using APT)                         | Red Hat (using YUM/DNF)                      |
 |--------------------------------|--------------------------------------------|---------------------------------------------|
