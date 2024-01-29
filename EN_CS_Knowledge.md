@@ -96,4 +96,35 @@ A process can have multiple threads, and these threads are independently managed
 
 ---
 
+### 6. What are Stack and Queue?
 
+#### Stack
+A stack is a linear data structure that follows the Last In, First Out (LIFO) principle, where the last data entered is the first to be removed.
+
+##### Main Tasks
+- **Push**: Adds an item to the top of the stack.
+- **Pop**: Removes and returns an item from the top of the stack.
+- **Peek** or **Top**: Returns the element at the top of the stack without removing it.
+- **IsEmpty**: Checks whether the stack is empty.
+
+Stacks are utilized in various areas, including expression evaluation, backtracking algorithms, and function call management in programming languages.
+
+#### Queue
+A queue is a linear data structure that adheres to the First In, First Out (FIFO) principle. The first item added to the queue is the first to be removed.
+
+##### Main Tasks
+- **Enqueue**: Adds an item to the back of the queue.
+- **Dequeue**: Removes and returns an item from the front of the queue.
+- **Front**: Returns the item at the front of the queue without removing it.
+- **Rear**: Returns the item at the back of the queue.
+- **IsEmpty**: Checks whether the queue is empty.
+
+Queues are used in various scenarios, including scheduling systems, asynchronous data processing (like IO buffers), and breadth-first search algorithms.
+
+#### Difference
+- **Sequence of Operations**: Stacks operate on a last-in-first-out (LIFO) basis, so the last element added is removed first. Queues operate on a first-in-first-out (FIFO) basis, so the first element added is removed first.
+- **Usage**: Stacks are primarily used in scenarios involving recursive algorithms, such as function calls, while queues are used in scenarios requiring sequential processing, like print queues or job scheduling.
+
+Stacks and queues are fundamental data structures in computer science, each employed for different purposes based on their distinct characteristics.
+
+---
