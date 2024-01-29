@@ -160,3 +160,19 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
 ```
 
+---
+
+### 5. Kubernetes Secret
+
+Kubernetes secrets are utilized to securely store sensitive data like passwords, API keys, tokens, or certificates within a Kubernetes cluster. They aid in isolating sensitive information from application code and configuration files. Secrets can be mounted as files or environment variables for use by pods and containers in your cluster.
+
+The resources that can be stored as Kubernetes Secrets include:
+- Opaque Secrets
+- Service account token Secrets
+- Docker config Secrets
+- Basic authentication Secret
+- SSH authentication secrets
+- TLS secrets
+- External Secrets
+
+---

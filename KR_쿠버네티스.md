@@ -215,3 +215,20 @@ roleRef:
 - [Kubernetes API Server, Group / RBAC란?](https://somaz.tistory.com/199)
 
 ---
+
+### 5. Kubernetes Secret
+Kubernetes 시크릿은 비밀번호, API 키, 토큰 또는 인증서와 같은 민감한 정보를 Kubernetes 클러스터 내에 안전하게 저장하는 데 사용된다. 민감한 데이터를 애플리케이션 코드 및 구성 파일과 분리하는 데 도움이 된다. 시크릿은 클러스터의 포드 및 컨테이너에서 사용할 파일 또는 환경 변수로 마운트할 수 있다.
+
+Kubernetes Secrets으로 저장할 수 있는 리소는 아래와 같다.
+- Opaque Secrets
+- Service account token Secrets
+- Docker config Secrets
+- Basic authentication Secret
+- SSH authentication secrets
+- TLS secrets
+- External Secrets
+
+#### Reference
+- [Kubernetes Secret이란?](https://somaz.tistory.com/220)
+
+---
