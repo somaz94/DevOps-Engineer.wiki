@@ -247,7 +247,8 @@ In general, it is appropriate for stateless servers to use HPA. This is because 
 
 #### Scale up vs Scale out
 Scale up (vertical scaling) and Scale out (horizontal scaling) are strategies used in computing to increase system capacity to handle greater load or demand. Scale up involves increasing the capacity of existing hardware or software, typically by adding more resources like CPU or memory to an existing server. In contrast, Scale out involves adding more nodes or instances to a system, effectively distributing the load across multiple servers or instances. While scale up focuses on making individual components more powerful, scale out emphasizes distributing workloads across a larger infrastructure. These concepts are particularly relevant in cloud computing and data center management.
-![Scale UP and Scale Out](./img/Scale_up_out.png) 
+![Scale UP and Scale Out](./img/Scale_up_out.png)
+  - Reference : https://tecoble.techcourse.co.kr/post/2021-10-12-scale-up-scale-out/
 
 ---
 
