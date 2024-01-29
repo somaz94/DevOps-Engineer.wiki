@@ -91,3 +91,72 @@ Within Kubernetes, the `kube-system` namespace contains several important system
 10. Once the CRI Daemon completes its work, the kubelet checks the readiness and active probes, and the pod is finally marked as running.
 
 ---
+
+### 4. Kubernetes API Group & RBAC (Role Based Access Control)
+
+#### API Group
+The Kubernetes API Group is a way to organize Kubernetes API resources. API groups categorize related resources and allow for efficient version management.
+
+Kubernetes API is broadly divided into Core Group and Named Group.
+
+##### 1. Core Group
+The Core Group contains basic Kubernetes resources and is identified with an empty string ("") as the API group name. This group includes essential Kubernetes resources like Pods, Services, ReplicationControllers, Nodes, and Namespaces.
+
+For example, to set permissions for the `pods` resource in the Core Group, use:
+```bash
+apiGroups: [""]
+resources: ["pods"]
+```
+
+##### 2. Named Group
+The Named Group consists of API groups with specific names other than the Core Group. This group includes resources related to applications, security, configuration, and various extensions. Examples of Named Groups are extensions, apps, networking.k8s.io, rbac.authorization.k8s.io, etc.
+
+For instance, to set permissions for the deployments resource in the apps API group, use:
+```bash
+apiGroups: ["apps"]
+resources: ["deployments"]
+```
+
+<br/>
+
+#### RBAC (Role Based Access Control)
+Kubernetes RBAC (Role-Based Access Control) is a security mechanism that provides access to resources in a Kubernetes cluster to users or groups. RBAC ensures secure protection of cluster resources by assigning minimal necessary permissions to specific users.
+
+In Kubernetes, RBAC is implemented using four elements: `Role, ClusterRole, RoleBinding, and ClusterRoleBinding.`
+
+##### 1. Role
+A Role defines access rights to resources within a specific namespace in Kubernetes. It specifies the types of resources to set permissions for and the operations (e.g., get, list, create, update, etc.) included in those permissions.
+
+Example Role definition:
+```bash
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: gitlab-runner-role
+rules:
+  - apiGroups: ["extensions", "apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["pods", "services", "secrets", "pods/exec", "serviceaccounts"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+```
+Permissions for the deployments resource in the extensions and apps API groups include operations like get, list, watch, create, update, patch, and delete. 
+For resources in the core API group, similar operations are granted, including pods/exec for executing commands in containers within a pod.
+
+##### 2. RoleBinding
+RoleBinding links the permissions defined in a Role to a user, group, or service account. It essentially assigns the permissions of a Role to specific users or groups. RoleBinding is namespace-specific.
+```bash
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gitlab-runner-role-binding
+subjects:
+- kind: ServiceAccount
+  name: default
+roleRef:
+  kind: Role
+  name: gitlab-runner-role
+  apiGroup: rbac.authorization.k8s.io
+```
+
