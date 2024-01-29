@@ -245,8 +245,6 @@ Kubernetes에서 서비스는 논리적 Pod 세트와 이에 액세스하는 정
 - **LoadBalancer**: 현재 클라우드에 외부 로드 밸런서를 생성하고(지원되는 경우) 고정 외부 IP를 서비스에 할당한다.
 - **ExternalName**: 해당 값과 함께 CNAME 레코드를 반환하여 `externalName` 필드(예: `foo.bar.example.com`)의 콘텐츠에 서비스를 매핑한다.
 
-<br/>
-
 #### ExternalTrafficPolicy
 `externalTrafficPolicy`는 수신 트래픽이 라우팅되는 방식을 제어하는 `​​LoadBalancer` 또는 `NodePort` 유형의 서비스 옵션이다. `Cluster` 또는 `Local`이라는 두 가지 값을 가질 수 있다.
 
