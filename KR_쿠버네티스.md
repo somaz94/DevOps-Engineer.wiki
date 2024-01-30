@@ -109,20 +109,39 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 
 ### 3. Kubernetes Pod 생성 방식
 
-1. 사용자는 Kubernetes에게 아래와 같이 kubectl을 사용하여 배포를 생성하도록 요청한다. 다음과 같이 프로세스가 작동한다.
-    - `kubectl apply -f k8s-deployment.yml`
-2. kubectl은 yaml 리소스를 JSON으로 변환하여 컨트롤 플레인 내의 마스터 노드 또는 API 서버로 전송한다.
-3. API Server가 요청을 받고 배포 세부 정보 또는 Object 정의를 데이터베이스에 유지 관리한다.
-4. etcd는 Kubernetes에서 데이터를 저장하는 데 사용되는 고가용성 키-값 저장소이며, 구성 사양 및 실행 중인 워크로드의 전체 상태를 저장하여 Kubernetes의 중요한 구성 요소이다.
-5. 배포 리소스가 etcd 저장소에 저장되면 Controller Manager가 알림을 받고 Replica와 일치하도록 충분한 Pod 리소스를 생성된다.
-    - 해당 시점에서 etcd의 배포 상태는 보류이다.
-6. Scheduler는 대기 중 상태를 확인하고 인프라 상태를 검사하며 노드 필터링 및 순위 지정을 수행한다. 그리고 Pod를 예약할 위치를 결정하고 비즈니스 로직을 실행하여 Pod 사양의 nodeName 필드는 예약 가능한 노드의 이름을 가지며 예약된 상태로 etcd에서 예약된 Pod 객체를 유지한다.
-    - 해당 시점에서는 아직 Pod가 생성되지 않았고 객체가 etcd에 생성, 업데이트 및 저장되었다.
+1. **kubectl (Execute)**:
+   - 사용자가 `kubectl apply -f k8s-deployment.yml`을 실행한다.
+   - YAML을 JSON으로 변환하여 kube-apiserver로 전송한다.
 
-7. 각 작업자 노드에는 마스터 노드 또는 제어 플레인과의 통신을 담당하는 kubelet이 있다. 클러스터의 각 서버에 있는 Kubernetes 컨트롤 플레인과 컨테이너 런타임 간의 인터페이스를 제공한다. 따라서 kubelet은 Container가 Pod에 실행되고 있는지 확인 후 컨트롤 플레인이 노드에서 어떤 일을 발생시켜야 할 때, kubelet은 작업을 실행한다.
-8. 만약 deployment에 3개의 Replica를 생성하라는 지시가 있는 있다면 각 작업은 etcd에 예약된 것으로 표시된다.
-9. kubelet은 Pod용 템플릿을 검색하고 컨테이너 생성을 CRI Daemon에 위임한다.
-10. CRI Daemon이 작업을 완료하면 kubelet은 준비 상태 및 활성 프로브를 확인하고 포드는 최종적으로 실행 중인 것으로 표시된다.
+2. **kube-apiserver (Processing)**:
+   - API 서버가 배포 요청을 받는다.
+   - 쿠버네티스 데이터베이스에 배포 세부 정보(객체 정의)를 유지한다.
+
+3. **etcd (Data Storage)**:
+   - etcd는 쿠버네티스에서 구성 및 상태 정보를 포함한 데이터를 지속적으로 저장하는데 사용되는 고가용성 키-값 저장소이다.
+   - 배포 리소스가 etcd에 저장되면 컨트롤러 매니저에게 알림이 전송된다.
+
+4. **kube-controller-manager (Resource Creation)**:
+   - 컨트롤러 매니저는 배포 시 지정된 replica 수에 따라 pod 리소스를 생성한다.
+
+5. **kube-scheduler (Scheduling)**:
+   - 스케줄러는 큐 상태를 모니터링하고 인프라스트럭처의 health를 평가한다.
+   - 최적의 노드를 선정하기 위해 노드 필터링 및 순위 매기기(ranking)를 수행한다.
+   - 스케줄러는 `nodeName` 필드로 선택된 노드를 나타내며, etcd에서 pod의 상태를 `scheduled`으로 업데이트한다.
+
+6. **kubelet (Node-Level Execution)**:
+   - 각 워커 노드는 마스터 노드/컨트롤 플레인과 통신하는 `kubelet`을 실행한다.
+   - `kubelet`은 pod에 지정된 컨테이너가 실행 중인지 확인한다.
+   - 컨트롤 플레인의 지시에 따라 노드에서 작업을 실행한다.
+
+7. **Container Runtime Interface (CRI) Daemon (Container Creation)**:
+   - 배포가 여러 복제본을 지정하는 경우, 각 작업은 etcd에서 `scheduled`으로 표시된다.
+   - `kubelet`은 pod 템플릿을 검색하고 컨테이너 런타임 인터페이스(CRI) 데몬에게 컨테이너 생성을 지시한다.
+   - `kubelet`에 의해 호출되어 Pod 내의 컨테이너를 생성 한다.
+
+8. **kubelet (Status Update)**:
+   - CRI 데몬 작업이 완료되면 `kubelet`은 `readiness` 및 `liveness` 프로브 검사를 수행한다.
+   - 이 검사를 통과하면 pod의 상태가 `running`으로 업데이트된다.
 
 #### Reference
 - [Kubernetes 구성요소와 Pod 생성 방식](https://somaz.tistory.com/263)
