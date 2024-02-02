@@ -152,3 +152,28 @@ Stateless applications are those that operate without retaining any internal sta
 StatefulSets and Stateless applications each cater to different use cases and requirements, playing crucial roles in Kubernetes environments. StatefulSets are ideal for applications where state persistence is critical, while Stateless applications are suited for scenarios that demand scalability and flexibility.
 
 ---
+
+### 8. What is GitOps?
+
+GitOps is a term first used by Weaveworks Inc. in 2017 and is one of the DevOps practices for projects. It focuses on continuous deployment targeting cloud native applications. As the word suggests, it means that all elements related to the deployment and operation of an application are coded and managed (operation) in Git.
+
+#### GitOps core concepts
+- **Git as the Source of Truth**
+  - All definitions for infrastructure and applications (e.g. Kubernetes manifest, Terraform code, etc.) are stored in a Git repository.
+- **Declarative System State**
+  - Instead of telling the system how to reach a certain state (imperative), you declare what the state should be (declarative), and the system takes responsibility for making it that way.
+- **Rollbacks and History**
+  - When changes are pushed to the Git repository, the declared state is applied to the actual system through an automated process. If you declare you need three servers but if you only have two, an automated process starts and creates another server.
+- **Merge Requests for Change Management**
+  - Changes to infrastructure or applications are made through merge requests. Like code, infrastructure changes are proposed, reviewed, and merged once approved. This means there is a record of what changes were made, who made them, and why.
+- **Continuous Monitoring and Reconciliation**
+  - Continuously monitors the current state of the live system and compares it to the desired state declared in Git. If there are differences, the system automatically corrects them to match Git's declarations.
+
+#### GitOps Workflow Example
+1. The developer changes the application's configuration in the Git repository.
+2. Submit a ‘pull request (PR)’ for those changes.
+3. The team reviews the changes, runs tests, and merges them into the main branch.
+4. Continuous deployment (CD) tools detect changes in the repository and automatically apply those changes to the environment.
+5. Operators of the environment continuously check whether the live state matches the state declared in Git. If not, they make the necessary changes.
+
+---
