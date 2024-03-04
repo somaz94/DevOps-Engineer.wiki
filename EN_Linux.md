@@ -99,3 +99,37 @@ Key Components of Linux:
 | `lsblk`  | Lists mounted block devices.                                  |
 
 ---
+
+### 5. Linux Basic Commands
+
+| Command | Description |
+|---------|-------------|
+| `ls` | Lists the contents of a directory. |
+| `cd` | Changes the current directory. |
+| `pwd` | Prints the current working directory path. |
+| `mkdir` | Creates a new directory. |
+| `rmdir` | Removes an empty directory. |
+| `rm` | Removes files or directories. |
+| `cp` | Copies files or directories. |
+| `mv` | Moves or renames files or directories. |
+| `touch` | Creates an empty file or updates the timestamp of an existing file. |
+| `echo` | Displays a line of text/string that is passed as an argument. |
+| `cat` | Concatenates and displays the content of files. |
+| `more` | Displays the contents of a file, one page at a time. |
+| `less` | Similar to `more`, but allows backward movement in the file as well as forward movement. |
+| `head` | Displays the first part of files, defaulting to showing the first 10 lines. |
+| `tail` | Displays the last part of files, defaulting to showing the last 10 lines. |
+| `grep` | Searches for patterns in files. |
+| `find` | Searches for files in a directory hierarchy. |
+| `chmod` | Changes the file mode (permissions). |
+| `chown` | Changes the owner of files or directories. |
+| `df` | Displays disk space usage. |
+| `du` | Estimates file space usage. |
+| `clear` | Clears the terminal screen. |
+| `exit` | Exits the shell or your current session. |
+| `history` | Displays the command history. |
+| `sudo` | Executes a command as another user, by default as root. |
+| `man` | Displays the manual pages for commands. |
+| `which` | Shows the full path of shell commands. |
+
+---
