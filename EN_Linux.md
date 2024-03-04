@@ -56,3 +56,46 @@ Key Components of Linux:
 | **Verify Corrupted Dependencies**       | `sudo apt check`                           | `sudo yum check` or `sudo dnf check`      |
 
 ---
+
+### 4. Linux System Management Commands
+
+#### System Monitoring
+
+| Command      | Description                                                                 | Installation Command                              |
+|--------------|-----------------------------------------------------------------------------|--------------------------------------------------|
+| `top`        | Displays a real-time list of processes consuming the most CPU.              |                                                  |
+| `htop`       | An enhanced version of `top` with an improved user interface.               | `sudo apt install htop` / `sudo yum install htop`|
+| `vmstat`     | Shows information about system memory, processes, interrupts, CPU activity, and more. |                                                  |
+
+#### Disk Usage
+
+| Command  | Description                                                      |
+|----------|------------------------------------------------------------------|
+| `df`     | Shows the disk space available on the file system.              |
+| `du`     | Displays the disk space used by a specific directory or file.   |
+
+#### Process Management
+
+| Command  | Description                                                |
+|----------|------------------------------------------------------------|
+| `ps`     | Shows a list of currently running processes.               |
+| `kill`   | Terminates a process with a specific PID (Process ID).     |
+| `pkill`  | Terminates processes based on their name.                  |
+
+#### Network Management
+
+| Command     | Description                                                         | Installation Command                           |
+|-------------|---------------------------------------------------------------------|-----------------------------------------------|
+| `ifconfig`  | Configures or displays network interface settings.                 | `sudo apt install net-tools` / `sudo yum install net-tools` |
+| `netstat`   | Shows network connections, routing tables, interface statistics, etc. |                                               |
+| `ss`        | Displays socket statistics, faster than `netstat`.                  |                                               |
+
+#### System Information
+
+| Command  | Description                                                   |
+|----------|---------------------------------------------------------------|
+| `uname`  | Displays information about the system.                        |
+| `lscpu`  | Shows CPU architecture information.                           |
+| `lsblk`  | Lists mounted block devices.                                  |
+
+---
