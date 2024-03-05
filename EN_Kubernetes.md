@@ -381,14 +381,14 @@ Kubernetes allows you to control where pods are deployed within your cluster thr
            image: nginx
        ```
      - **requiredDuringSchedulingIgnoredDuringExecution**
-       - Defines requirements that must be met for a pod to be scheduled on a node. A pod can only be scheduled on nodes that satisfy these rules.
-       - Used when a pod must be placed on specific nodes. For example, if you want to place pods only on nodes with a certain label, you can use this rule.
-       - If no node satisfies these rules, the pod will not be scheduled.
+        - Defines requirements that must be met for a pod to be scheduled on a node. A pod can only be scheduled on nodes that satisfy these rules.
+        - Used when a pod must be placed on specific nodes. For example, if you want to place pods only on nodes with a certain label, you can use this rule.
+        - If no node satisfies these rules, the pod will not be scheduled.
 
      - **preferredDuringSchedulingIgnoredDuringExecution**
-       - Informs the scheduler about preferences (but not requirements) for pod scheduling. The scheduler tries to fulfill these preferences as much as possible, but the pod can be scheduled on other nodes if no node meets the criteria.
-       - Used to provide more flexibility in pod placement. For example, if you prefer to place a pod on certain nodes, but those nodes are unavailable or not present, you can use this rule to allow the pod to be placed on other nodes as well.
-       - If there are nodes that satisfy these preferences, the pod is more likely to be scheduled on those nodes, but it can still be scheduled on other nodes if no preferred nodes are available.
+        - Informs the scheduler about preferences (but not requirements) for pod scheduling. The scheduler tries to fulfill these preferences as much as possible, but the pod can be scheduled on other nodes if no node meets the criteria.
+        - Used to provide more flexibility in pod placement. For example, if you prefer to place a pod on certain nodes, but those nodes are unavailable or not present, you can use this rule to allow the pod to be placed on other nodes as well.
+        - If there are nodes that satisfy these preferences, the pod is more likely to be scheduled on those nodes, but it can still be scheduled on other nodes if no preferred nodes are available.
      - In summary, `requiredDuringSchedulingIgnoredDuringExecution` defines strict requirements that must be met for pod scheduling, whereas `preferredDuringSchedulingIgnoredDuringExecution` defines preferred conditions but allows for flexibility in pod scheduling even if these conditions are not met.       
    - Pod Affinity:
      - Used to set rules based on the labels of other pods.
