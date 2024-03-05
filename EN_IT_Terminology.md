@@ -215,7 +215,7 @@ Several frameworks exist within Agile methodology, each offering different appro
 ---
 
 ### 6. API (Application Programming Interface)
-The API (Application Programming Interface) is an agreement or interface that enables interaction between various software applications, systems, and libraries. 
+The **API (Application Programming Interface)** is an agreement or interface that enables interaction between various software applications, systems, and libraries. 
 
 APIs allow one program to access the functionalities or data of another program, enabling developers to utilize complex functions without having to implement them from scratch. They are a crucial tool in software development, making it easier and more efficient to use complex functions and services.
 
