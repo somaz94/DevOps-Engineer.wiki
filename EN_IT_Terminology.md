@@ -174,3 +174,42 @@ A virtual appliance is a form of software appliance that consists of a pre-confi
 - **Performance**: Being optimized to perform specific functions, appliances offer high performance in handling related tasks.
 - **Ease of Management**: Typically, they come with an integrated management interface, making management straightforward.
 - **Security**: Many appliances have built-in security features, enhancing data protection and network security.
+
+---
+
+### 4. Agile Framework
+The **Agile Framework** is a methodology designed for project management and software development that enables rapid and flexible response to change. 
+
+Unlike the traditional waterfall model, Agile involves iterative and incremental processes of planning, development, and deployment, aiming for continuous customer feedback and product improvement. This approach facilitates proactive adaptation to changes in customer requirements and market conditions, and the delivery of better products.
+
+#### Core Values of Agile (Agile Manifesto)
+Agile methodology is based on four core values:
+- Individuals and interactions over processes and tools
+- Working software over comprehensive documentation
+- Customer collaboration over contract negotiation
+- Responding to change over following a plan
+
+#### Major Agile Frameworks
+Several frameworks exist within Agile methodology, each offering different approaches and techniques.
+- **Scrum**: One of the most widely used Agile frameworks, Scrum is structured around fixed periods (sprints) during which teams collaborate to achieve their goals.
+- **Kanban**: A methodology that visualizes the flow of work to limit the amount of work in progress, thereby enhancing efficiency.
+- **Extreme Programming (XP)**: Focuses on maximizing customer satisfaction through rapid feedback, continuous improvement, technical excellence, and good design.
+- **Lean Software Development**: Based on principles of minimizing waste and focusing on value creation.
+
+---
+
+### 5. Scrum
+**Scrum** is an **Agile Framework** widely used for managing complex software development projects. It divides the development process into short cycles (usually between 2 to 4 weeks, known as sprints), facilitating continuous improvement and flexible response to requirements. Scrum helps teams focus on clear objectives and quickly adapt to change.
+
+#### Key Components of Scrum
+- **Scrum Team**: Comprises the Product Owner, Scrum Master, and Development Team.
+  - **Product Owner**: Manages the product backlog and maximizes the value of the product.
+  - **Scrum Master**: Supports the Scrum Team in following the Scrum process smoothly.
+  - **Development Team**: Performs the actual work on the product. They are autonomous and cross-functional.
+- **Sprint**: The core time-box of Scrum, during which the team focuses on delivering new product increments.
+- **Daily Scrum**: A short daily meeting where team members discuss their work for the day and share obstacles.
+- **Sprint Planning Meeting**: Conducted at the start of a sprint, where the team decides on the items to work on during the next sprint.
+- **Sprint Review**: Held at the end of a sprint to review the product increment. This meeting gathers feedback and helps adjust plans for the next sprint.
+- **Sprint Retrospective**: Conducted after the Sprint Review, where the team reflects on the process and identifies improvements.
+
+---
