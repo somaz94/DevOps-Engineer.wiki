@@ -213,3 +213,26 @@ Several frameworks exist within Agile methodology, each offering different appro
 - **Sprint Retrospective**: Conducted after the Sprint Review, where the team reflects on the process and identifies improvements.
 
 ---
+
+### 6. API (Application Programming Interface)
+The API (Application Programming Interface) is an agreement or interface that enables interaction between various software applications, systems, and libraries. 
+
+APIs allow one program to access the functionalities or data of another program, enabling developers to utilize complex functions without having to implement them from scratch. They are a crucial tool in software development, making it easier and more efficient to use complex functions and services.
+
+#### Main Functions and Purposes of APIs
+- **Reusability**: APIs allow developers to reuse existing functionalities, which can save development time and costs.
+- **Modularity**: Using APIs enables software to be designed in a modular way, making maintenance and updates easier.
+- **Integration and Interoperability**: They facilitate the integration between different applications, systems, and services, enhancing interoperability among systems that use diverse technologies.
+- **Security**: APIs enable control over data and function access, and allow the application of security rules and policies.
+
+#### Types of APIs
+- **Web APIs**: These are APIs that use the HTTP protocol to interact with web services, including REST (Representational State Transfer), SOAP (Simple Object Access Protocol), and GraphQL.
+- **Library-based APIs**: These are APIs specialized for a particular programming language or platform, used by developers to implement specific functionalities.
+- **Hardware APIs**: These are APIs for interacting with hardware, allowing access to hardware functionalities at the operating system or driver level.
+
+#### Examples of API Usage
+- **Social Media Integration**: Using social media services' APIs, websites or applications can provide functionalities like user authentication and content sharing.
+- **Mapping Services**: With the Google Maps API, websites or mobile apps can display maps and offer location-based services.
+- **Payment Systems**: Online payment functionalities can be easily integrated using APIs from services like PayPal or Stripe.
+
+---
