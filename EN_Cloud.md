@@ -80,3 +80,18 @@ SaaS is a method of delivering software applications over the Internet on-demand
 - Salesforce
 
 ---
+
+### 3. What is a Cloud-native applications?
+
+Cloud-native applications are designed to embrace rapid change, large scale, and resilience, optimized for cloud environments. They leverage cloud computing's flexibility, scalability, and resilience, providing a modern approach to application development and deployment.
+
+- Designed for the Cloud
+- Microservices Architecture
+- Containers
+- DevOps and Continuous Delivery
+- Scalability
+- Resilience and Fault Tolerance
+- API-based Communication
+- Infrastructure as Code (IaC)
+
+---

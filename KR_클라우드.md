@@ -103,3 +103,20 @@ SaaS를 통해 클라우드 제공업체는 소프트웨어 애플리케이션�
 - Google Workspace(구 G Suite)
 - 마이크로소프트 오피스 365
 - 세일즈포스
+
+---
+
+### 3. 클라우드 네이티브 어플리케이션(Cloud Native Application)이란?
+
+클라우드 네이티브 애플리케이션은 클라우드 환경에 최적화되어 빠른 변화, 대규모 및 탄력성을 수용하도록 설계되었다. 클라우드 컴퓨팅의 유연성, 확장성 및 탄력성을 활용하여 애플리케이션 개발 및 배포에 대한 현대적인 접근 방식을 제공한다.
+
+- Designed for the Cloud
+- Microservices Architecture
+- Containers
+- DevOps and Continuous Delivery
+- Scalability
+- Resilience and Fault Tolerance
+- API-based Communication
+- Infrastructure as Code (IaC)
+
+---
