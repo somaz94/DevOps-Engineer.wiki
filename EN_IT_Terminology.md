@@ -258,14 +258,14 @@ SSO implementation can be accomplished in several ways, typically using standard
 - **How it works**: In SAML, the identity provider (IdP) verifies the user's credentials and then sends a SAML assertion to the service provider (SP). This assertion contains authentication statements and properties related to the user identity. The service provider then grants access based on this assertion. SAML 2.0 is the currently commonly used version.
 ![SAML Authentication Process](./img/SAML_Authentication_Process.png)
 
-#### OpenID Connect
+#### OIDC (OpenID Connect)
 - **Purpose**: OpenID Connect is a simple identity layer on top of the OAuth 2.0 protocol, allowing clients to verify the identity of end users and obtain basic profile information in an interoperable REST-like manner. Widely used in web, mobile, and JavaScript clients.
 - **How it works**: OpenID Connect extends OAuth 2.0 with ID tokens, which are JWTs (JSON Web Tokens) containing information about the user. After authenticating the user, the identity provider issues an ID token and an access token (if approved). The client can then use the ID token to obtain user information and access tokens to access authorized resources.
-![OpenID Connect Authentication Process](./img/OpenID_Connect_Authentication_Process.png)
+![OIDC Authentication Process](./img/OpenID_Connect_Authentication_Process.png)
 
-#### OAuth vs SAML vs OpenID Connect
-- OAuth is primarily concerned with authorization, not authentication. Used to grant an application permission to act on behalf of the user.
-- SAML primarily focuses on authentication and authorization through SSO in enterprise scenarios where users access multiple services during a session.
-- OpenID Connect builds on OAuth 2.0 to add authentication, making it a more comprehensive solution for modern web and mobile applications that require both identity verification and data access permissions.
+#### OAuth vs SAML vs OIDC
+- **OAuth** is primarily concerned with authorization, not authentication. Used to grant an application permission to act on behalf of the user.
+- **SAML** primarily focuses on authentication and authorization through SSO in enterprise scenarios where users access multiple services during a session.
+- **OIDC** builds on OAuth 2.0 to add authentication, making it a more comprehensive solution for modern web and mobile applications that require both identity verification and data access permissions.
 
 ---
