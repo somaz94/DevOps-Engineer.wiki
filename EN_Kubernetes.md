@@ -568,4 +568,11 @@ Operators use Kubernetes' `control loop` concept to manage applications. They co
 - Recover from errors, automatically replacing or reconfiguring unhealthy instances.
 - Perform backups and restorations.
 
+#### Developing an Operator
+There are frameworks and tools available to help develop Operators, such as the Operator Framework, which includes:
+
+- **Operator SDK**: Helps you develop, test, and package Operators.
+- **Operator Lifecycle Manager (OLM)**: Manages the Operators on a Kubernetes cluster, taking care of installing, updating, and management of the Operator lifecycle.
+- **Operator Metering**: For reporting on the resources an Operator uses.
+
 ---
