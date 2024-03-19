@@ -251,14 +251,17 @@ SSO implementation can be accomplished in several ways, typically using standard
 #### OAuth (Open Authorization)
 - **Purpose**: OAuth is an open standard for access delegation, commonly used as a way for Internet users to give websites or applications access to information on other websites without having to provide a password. It focuses on authenticating third-party applications to access user data without exposing user credentials.
 - **How it works**: OAuth works by receiving permission from the resource owner (user) and issuing a token to a third-party application from an authorization server. This token grants access to a specific set of resources for a defined period of time. The latest version, OAuth 2.0, is used for API authentication and supports multiple flows (or grants) for different client types and scenarios.
+![OAuth Authentication Process](./img/OAuth_Authentication_Process.png)
 
 #### SAML (Security Assertion Markup Language)
 - **Purpose**: SAML is an XML-based framework for authentication and authorization between service providers and identity providers. It is widely used in enterprise environments for single sign-on (SSO), allowing users to log in once and access multiple systems without re-authentication.
 - **How it works**: In SAML, the identity provider (IdP) verifies the user's credentials and then sends a SAML assertion to the service provider (SP). This assertion contains authentication statements and properties related to the user identity. The service provider then grants access based on this assertion. SAML 2.0 is the currently commonly used version.
+![SAML Authentication Process](./img/SAML_Authentication_Process.png)
 
 #### OpenID Connect
 - **Purpose**: OpenID Connect is a simple identity layer on top of the OAuth 2.0 protocol, allowing clients to verify the identity of end users and obtain basic profile information in an interoperable REST-like manner. Widely used in web, mobile, and JavaScript clients.
 - **How it works**: OpenID Connect extends OAuth 2.0 with ID tokens, which are JWTs (JSON Web Tokens) containing information about the user. After authenticating the user, the identity provider issues an ID token and an access token (if approved). The client can then use the ID token to obtain user information and access tokens to access authorized resources.
+![OpenID Connect Authentication Process](./img/OpenID_Connect_Authentication_Process.png)
 
 #### OAuth vs SAML vs OpenID Connect
 - OAuth is primarily concerned with authorization, not authentication. Used to grant an application permission to act on behalf of the user.
