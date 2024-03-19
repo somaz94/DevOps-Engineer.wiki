@@ -546,3 +546,26 @@ spec:
 
 ---
 
+### 12. What is an Operator? (With Kubernetes)
+
+In the Kubernetes ecosystem, an Operator is a method to package, deploy, and manage Kubernetes applications. Kubernetes applications are deployed on Kubernetes and managed using the Kubernetes API and the `kubectl` tooling. Operators adhere to the Kubernetes principle of controllers, which are loops that monitor the state of the cluster and then make or request changes when necessary. An Operator extends Kubernetes to automate the entire lifecycle management of specific applications.
+
+#### Concept and How It Works
+Operators are essentially custom controllers with domain-specific knowledge built-in. They know how to deploy, upgrade, configure, recover, and scale specific applications. The Operator pattern aims to encapsulate operational knowledge about how to manage applications in software, automate common tasks, and provide a Kubernetes-native method of application management.
+
+Operators are implemented as a set of custom resources and custom controllers for those resources. A custom resource acts as a configuration schema for the application, and the controller works to ensure that the application's state matches the desired state described by the custom resource.
+
+- **Custom Resource**: Extends the Kubernetes API to allow the creation of new resource types. Custom resources define the desired state of the application.
+- **Custom Controllers**: Watch custom resources and, if they detect that the actual state of the application differs from the desired state defined in the custom resource, they take action to reconcile the differences.
+
+#### Lifecycle Management
+Operators use Kubernetes' `control loop` concept to manage applications. They continuously monitor the application's state and take application-specific actions to correct any discrepancies with the desired state.
+
+- Automatically deploy applications and potentially backing services.
+- Seamlessly handle upgrades and downgrades, including complex stateful applications.
+- Manage application configurations and secrets.
+- Automatically scale based on load or other metrics.
+- Recover from errors, automatically replacing or reconfiguring unhealthy instances.
+- Perform backups and restorations.
+
+---
