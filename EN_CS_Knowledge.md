@@ -177,3 +177,24 @@ GitOps is a term first used by Weaveworks Inc. in 2017 and is one of the DevOps 
 5. Operators of the environment continuously check whether the live state matches the state declared in Git. If not, they make the necessary changes.
 
 ---
+
+### 9. What is Clean Architecture?
+
+**Clean Architecture** is a software design methodology that aims to create software systems that are flexible, maintainable, and testable. Introduced by Robert C. Martin, also known as "Uncle Bob", it integrates various software design principles to segregate an application's business logic from other aspects like interfaces, databases, and external agencies.
+
+#### Main Principles
+- **Independence**: The system's core business logic should be independent of external aspects such as user interfaces, databases, external agencies, and frameworks. This independence allows the system to adapt flexibly to changes like UI or database swaps.
+- **Readability and Reusability**: The code should be clear and easy to understand, allowing for reuse in different contexts.
+- **Ease of Testing**: The business logic should be testable independently from external elements.
+
+#### Layers
+Clean Architecture is typically comprised of four main layers:
+- **Entities**: These encapsulate the application's core business rules. They represent business objects or data structures and are positioned in the innermost layer.
+- **Use Cases**: This layer implements the application's business logic. It utilizes entities to meet user requirements.
+- **Interface Adapters**: This layer acts as a bridge between use cases and the application's external environment (e.g., web, database). It includes components like controllers, presenters, and gateways.
+- **Frameworks and Drivers**: This outermost layer contains external interfaces and tools, such as databases, web frameworks, and device drivers, detailing the application's specifics.
+
+#### Conclusion
+Clean Architecture aims to ensure the system's flexibility to change, ease of testing, and centralization of business logic by strictly separating the business logic from other application aspects. This architectural approach enhances the system's long-term maintainability and scalability.
+
+---
