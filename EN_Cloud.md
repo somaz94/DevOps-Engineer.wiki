@@ -83,7 +83,7 @@ SaaS is a method of delivering software applications over the Internet on-demand
 
 ### 3. What is a Cloud-native applications?
 
-Cloud-native applications are designed to embrace rapid change, large scale, and resilience, optimized for cloud environments. They leverage cloud computing's flexibility, scalability, and resilience, providing a modern approach to application development and deployment.
+Cloud-native applications are designed from the ground up to take advantage of the scalability, elasticity, and flexibility of cloud computing architecture. It leverages a suite of technologies focused on building and running scalable applications in dynamic environments such as public, private, and hybrid clouds. Cloud-native applications are not only about where applications run, but also about how they are built, deployed, and operated. Cloud-native development, with its emphasis on microservices, containers, DevOps, and elasticity, aims to maximize the benefits of cloud computing to achieve more agile, scalable, and reliable software.
 
 - Designed for the Cloud
 - Microservices Architecture
