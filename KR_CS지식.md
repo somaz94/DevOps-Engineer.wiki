@@ -231,3 +231,52 @@ Clean Architecture는 일반적으로 네 개의 주요 레이어로 구성된�
 마지막으로 Clean Architecture는 비즈니스 로직과 애플리케이션의 다른 측면 사이의 엄격한 분리를 통해, 변경에 대한 유연성, 시스템의 테스트 용이성, 비즈니스 로직의 중앙 집중화를 추구한다. 이 아키텍처 접근 방식은 장기적인 유지 보수와 시스템의 확장성을 향상시키는 데 도움이 된다.
 
 ---
+
+### 10. Cloud-Native Application Communication and Data Access Patterns
+
+#### AWS
+컨테이너 오케스트레이션을 위한 Amazon Elastic Kubernetes Service(EKS), DNS를 위한 Route 53, 요청 라우팅을 위한 Elastic Load Balancing(ELB), 보안 내부 통신을 위한 AWS PrivateLink 또는 VPC 피어링과 같은 서비스를 사용하여 AWS에서 3-tier 아키텍처를 구현할 수 있다.
+
+##### 1. Presentation Layer
+- **AWS 서비스**: Amazon Route 53
+- **프로세스**:
+  - 사용자는 웹 브라우저나 앱을 통해 애플리케이션의 도메인 이름(예: www.example.com)으로 요청을 보낸다.
+  - Amazon Route 53은 요청된 도메인 이름을 AWS Elastic Load Balancer(ELB)의 IP 주소 또는 Amazon EKS의 Ingress 리소스로 확인한다.
+
+##### 2. Application Layer
+- **AWS 서비스**: Amazon Elastic Kubernetes Service(EKS), Elastic Load Balancing(ELB)
+- **프로세스**:
+  - EKS 내의 ELB 또는 Ingress 컨트롤러는 외부 요청을 EKS 클러스터 내의 적절한 파드로 라우팅한다.
+  - 애플리케이션 서버를 실행하는 이러한 파드는 도메인 요청을 처리하고 데이터베이스 또는 Redis와 같은 데이터 스토리지에 액세스하여 비즈니스 로직을 처리할 수 있다.
+
+##### 3. Data Layer
+- **AWS 서비스**: 데이터베이스용 Amazon RDS/Aurora, Redis용 Amazon ElastiCache, AWS PrivateLink 또는 VPC 피어링
+- **프로세스**:
+  - 데이터베이스 및 Redis 인스턴스는 각각 Amazon RDS/Aurora 및 Amazon ElastiCache와 같은 AWS 서비스 내에서 호스팅되며 프라이빗 네트워크 내에 배치된다.
+  - 이러한 서비스는 AWS PrivateLink 또는 VPC 피어링을 사용하여 클라우드 내에서 안전하게 액세스할 수 있으므로 인터넷에서 직접 액세스할 수 없다.
+  - EKS 클러스터 내의 애플리케이션 서버는 구성된 VPC 네트워킹을 통해 이러한 데이터베이스와 Redis 인스턴스에 안전하게 액세스하여 데이터 처리 및 관리를 지원한다.
+
+##### Summary
+- **외부 요청 처리**: 사용자 → DNS(Amazon Route 53) → AWS ELB → EKS Pod(애플리케이션 서버)
+- **내부 데이터 액세스**: EKS Pod(애플리케이션 서버) → VPC 네트워킹 → AWS PrivateLink 또는 VPC 피어링을 통한 DB/Redis 액세스(Amazon RDS/Aurora, Amazon ElastiCache)
+
+#### GCP
+Google Kubernetes Engine(GKE)에서 호스팅되는 애플리케이션에 대한 외부 도메인 호출 및 내부 데이터베이스(DB) 및 Redis 접근에 대한 3-tier 아키텍처 관점에서의 통신 과정은 다음과 같다.
+
+##### 1. Presentation Layer
+- 사용자가 웹 브라우저나 앱을 통해 애플리케이션의 도메인 이름으로 요청을 보낸다 (예: www.example.com).
+- DNS 조회를 통해 요청된 도메인 이름이 GKE의 Ingress 리소스나 Load Balancer의 IP 주소로 해석됩니다. GCP의 Cloud DNS 같은 서비스가 이 역할을 수행할 수 있다.
+
+##### 2. Application Layer
+- Ingress 컨트롤러나 Load Balancer는 외부 요청을 GKE 클러스터 내의 적절한 파드로 라우팅한다. 파드들은 애플리케이션 서버를 실행하고 있으며, 도메인 요청에 대한 처리를 담당한다.
+- 애플리케이션 서버는 비즈니스 로직 처리를 위해 필요에 따라 데이터베이스(DB)나 Redis와 같은 데이터 저장소에 접근한다.
+
+##### 3. Data Layer
+- 데이터베이스(DB)와 Redis 인스턴스는 GCP의 Private Access를 통해 프라이빗 네트워크상에 배치된다. 이는 인터넷으로부터 직접 접근할 수 없음을 의미하며, 클라우드 내부 또는 VPN을 통한 연결을 통해서만 접근이 가능하다.
+- GKE 클러스터 내의 애플리케이션 서버는 VPC 내에서 구성된 Private Access를 통해 DB와 Redis에 안전하게 접근한다. 이를 통해 데이터를 조회하거나 변경하는 요청을 처리할 수 있다.
+
+##### Summary
+- **외부 요청 처리**: 사용자 → DNS → GCP Load Balancer/Ingress → GKE Pod(애플리케이션 서버)
+- **내부 데이터 접근**: GKE Pod(애플리케이션 서버) → VPC 네트워킹 → Private Access를 통한 DB/Redis 접근
+
+---
