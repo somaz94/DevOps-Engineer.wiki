@@ -201,48 +201,48 @@ Clean Architecture aims to ensure the system's flexibility to change, ease of te
 
 ### 10. Cloud-Native Application Communication and Data Access Patterns
 
-#### AWS
+### AWS
 A 3-tier architecture on AWS can be implemented using services such as Amazon Elastic Kubernetes Service (EKS) for container orchestration, Route 53 for DNS, Elastic Load Balancing (ELB) for request routing, and AWS PrivateLink or VPC Peering for secure internal communication.
 
-##### 1. Presentation Layer
+#### 1. Presentation Layer
 - **AWS Service**: Amazon Route 53
 - **Process**:
   - The user sends a request to the application's domain name (e.g., www.example.com) through a web browser or app.
   - Amazon Route 53 resolves the requested domain name to the IP address of an AWS Elastic Load Balancer (ELB) or an Ingress resource in Amazon EKS.
 
-##### 2. Application Layer
+#### 2. Application Layer
 - **AWS Services**: Amazon Elastic Kubernetes Service (EKS), Elastic Load Balancing (ELB)
 - **Process**:
   - An ELB or Ingress controller within EKS routes external requests to the appropriate pods within the EKS cluster.
   - These pods, running application servers, handle domain requests and can access data storage such as databases or Redis to process business logic.
 
-##### 3. Data Layer
+#### 3. Data Layer
 - **AWS Services**: Amazon RDS/Aurora for databases, Amazon ElastiCache for Redis, AWS PrivateLink, or VPC Peering
 - **Process**:
   - Databases and Redis instances are hosted within AWS services such as Amazon RDS/Aurora and Amazon ElastiCache, respectively, and are deployed within a private network.
   - These services can be securely accessed within the cloud using AWS PrivateLink or VPC Peering, so they are not directly accessible from the internet.
   - Application servers within the EKS cluster securely access these databases and Redis instances through configured VPC networking to support data processing and management.
 
-##### Summary
+#### Summary
 - **External Request Processing**: User → DNS (Amazon Route 53) → AWS ELB → EKS Pod (Application Server)
 - **Internal Data Access**: EKS Pod (Application Server) → VPC Networking → DB/Redis Access via AWS PrivateLink or VPC Peering (Amazon RDS/Aurora, Amazon ElastiCache)
 
-#### GCP
+### GCP
 The communication process from a 3-tier architecture perspective for external domain calls and internal database (DB) and Redis access for applications hosted on Google Kubernetes Engine (GKE) is as follows:
 
-##### 1. Presentation Layer
+#### 1. Presentation Layer
 - A user sends a request to the application's domain name through a web browser or app (e.g., www.example.com).
 - DNS lookups resolve the requested domain name to the IP address of GKE's Ingress resource or Load Balancer. Services such as GCP's Cloud DNS can fulfill this role.
 
-##### 2. Application Layer
+#### 2. Application Layer
 - An Ingress controller or Load Balancer routes external requests to the appropriate pods within the GKE cluster. Pods are running application servers and are responsible for processing domain requests.
 - The application server accesses data storage such as a database (DB) or Redis as needed to process business logic.
 
-##### 3. Data Layer
+#### 3. Data Layer
 - The database (DB) and Redis instance are placed on a private network through GCP's Private Access. This means they cannot be accessed directly from the internet and can only be accessed from within the cloud or through a connection via a VPN.
 - Application servers within a GKE cluster securely access DB and Redis through private access configured within the VPC. This allows the processing of requests to view or change data.
 
-##### Summary
+#### Summary
 - **External Request Processing**: User → DNS → GCP Load Balancer/Ingress → GKE Pod (Application Server)
 - **Internal Data Access**: GKE Pod (Application Server) → VPC Networking → DB/Redis Access through Private Access
 
