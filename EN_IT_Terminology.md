@@ -308,3 +308,32 @@ HMACSHA256(
 - **Information Exchange**: Since JWTs can be signed—for example, with public/private key pairs—you can be sure the sender is who they claim to be. Additionally, since the signature is calculated using the header and the payload, it can also be verified that the content has not been tampered with.
 
 ---
+
+### 9. What is Infrastructure as Code (IaC)?
+
+**Infrastructure as Code (IaC)** is the managing and provisioning of infrastructure through code instead of through manual processes. With IaC, infrastructure is managed using configuration files rather than hardware. This approach enables developers and IT operations teams to automatically manage, monitor, and provision resources, rather than manually setting up hardware or configurations.
+
+#### Key Principles
+
+- **Automation**: IaC automates the deployment of infrastructure, allowing for fast and consistent setups.
+- **Idempotency**: An IaC system's operations can be executed one or multiple times with the same outcome, ensuring reliability and consistency.
+- **Version Control**: Infrastructure configurations are stored in version control systems, enabling change tracking, history, and rollback.
+
+#### Benefits
+
+- **Speed and Efficiency**: Rapid provisioning of infrastructure, enabling quicker development and deployment cycles.
+- **Consistency and Reliability**: Minimizes human error by automating the provisioning process, ensuring that environments are provisioned consistently every time.
+- **Scalability**: Easily scale infrastructure up or down with changes to configuration files, without the need for manual intervention.
+- **Cost Savings**: Reduces the need for physical hardware and manual labor, leading to cost savings over time.
+
+#### Tools
+
+Several tools facilitate IaC, each with its own syntax and ecosystem:
+
+- **Terraform**: An open-source tool by HashiCorp, allowing for the management of both cloud and on-premises resources.
+- **AWS CloudFormation**: A service by Amazon Web Services that allows you to manage AWS resources by defining them in templates.
+- **Ansible**: An open-source tool that provides simple automation for cloud provisioning, configuration management, and application deployment.
+- **Chef**: A configuration management tool that uses Ruby-based recipes to automate infrastructure provisioning.
+- **Puppet**: Another configuration management tool that allows you to define the state of your IT infrastructure, then automatically enforces the correct state.
+
+---
