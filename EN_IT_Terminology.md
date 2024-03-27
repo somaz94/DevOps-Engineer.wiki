@@ -337,3 +337,34 @@ Several tools facilitate IaC, each with its own syntax and ecosystem:
 - **Puppet**: Another configuration management tool that allows you to define the state of your IT infrastructure, then automatically enforces the correct state.
 
 ---
+
+### 10. What is CI/CD?
+
+#### CI (Continuous Integration)
+
+**Continuous integration** refers to periodically merging code worked by developers into a shared repository. This process includes automated builds and testing to ensure that code changes do not cause problems. The main purpose of continuous integration is to early discover and resolve errors that may occur during the software development process.
+
+#### CD (Continuous Deployment)
+
+**Continuous deployment** refers to automatically distributing developed software to an environment where customers can use it. This involves delivering software to customers after going through a continuous integration process, without any additional manual steps. Continuous deployment allows new versions of software to be delivered to customers quickly.
+
+#### Advantages of CI/CD
+
+- **Increased efficiency**: Automated processes speed up the development and deployment process and reduce the likelihood of errors.
+- **Quality improvement**: The quality of software is improved through continuous testing and integration.
+- **Improved customer satisfaction**: Through rapid deployment, user feedback can be quickly reflected and software improvements can be provided quickly.
+
+#### CI/CD tools
+
+There are several tools available to build and manage CI/CD pipelines. Some of the most popular tools include:
+
+- **Jenkins**: An open source automation server that supports various CI/CD scenarios. Jenkins is highly customizable with a vast plugin ecosystem.
+- **Travis CI**: A continuous integration service for GitHub projects. It has the advantage of being easy to integrate with GitHub repositories and simple to use.
+- **GitLab CI/CD**: Provides a solution that integrates source code management and CI/CD into one platform. Provides powerful pipeline configuration.
+- **CircleCI**: A cloud-based CI/CD service that supports quick build and deployment. It provides excellent integration with GitHub and Bitbucket.
+- **GitHub Actions**: Enables workflow automation within GitHub repositories. GitHub Actions makes it easy to automate all software workflows, from CI/CD to issue triage.
+- **ArgoCD**: A declarative GitOps continuous delivery tool for Kubernetes. ArgoCD allows you to maintain and manage your Kubernetes resources using your source code repository as your source of truth.
+- **Bamboo**: A continuous integration and deployment tool that combines automated build, test, and release into one workflow. It integrates well with other Atlassian products.
+- **TeamCity**: A build management and continuous integration server provided by JetBrains. It supports a variety of programming languages ​​and technologies and has a comprehensive feature set.
+
+---
