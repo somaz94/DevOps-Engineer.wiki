@@ -296,7 +296,7 @@ JWT generally consists of three parts: Header, Payload, and Signature, separated
 }
 ```
 - **Signature**: To generate the signature part, you must sign it using the encoded header, the encoded payload, a secret, and the algorithm specified in the header. For example, when using the HMAC SHA256 algorithm, the signature is generated in the following way:
-```json
+```plaintext
 HMACSHA256(
   base64UrlEncode(header) + "." +
   base64UrlEncode(payload),

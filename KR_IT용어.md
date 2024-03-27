@@ -286,7 +286,7 @@ SSO 구현은 여러 방식으로 이루어질 수 있으며, 일반적으로 OA
 
 ### 8. JWT 토큰(JWT Token)이란?
 
-**JSON 웹 토큰(JWT)**은 두 당사자 간에 전송될 클레임을 나타내는 URL 안전 방식의 간결한 수단이다. JWT 내의 클레임은 JSON 객체로 인코딩되며, JSON 웹 서명(JWS)을 사용하여 디지털 서명된다. 선택적으로, JSON 웹 암호화(JWE)를 사용하여 암호화할 수도 있다.
+**JSON 웹 토큰(JWT)** 은 두 당사자 간에 전송될 클레임을 나타내는 URL 안전 방식의 간결한 수단이다. JWT 내의 클레임은 JSON 객체로 인코딩되며, JSON 웹 서명(JWS)을 사용하여 디지털 서명된다. 선택적으로, JSON 웹 암호화(JWE)를 사용하여 암호화할 수도 있다.
 
 #### 구조
 WT는 일반적으로 헤더(Header), 페이로드(Payload), 서명(Signature)의 세 부분으로 구성되며, 점(`.`)으로 구분됩니다. 그 구조는 `header.payload.signature`이다.
@@ -310,7 +310,7 @@ WT는 일반적으로 헤더(Header), 페이로드(Payload), 서명(Signature)�
 }
 ```
 - **서명(Signature)**: 서명 부분을 생성하려면, 인코딩된 헤더와 인코딩된 페이로드, 비밀키, 헤더에 명시된 알고리즘을 사용하여 서명해야 한다. 예를 들어, HMAC SHA256 알고리즘을 사용하는 경우, 서명은 다음과 같은 방식으로 생성된다.
-```json
+```plaintext
 HMACSHA256(
   base64UrlEncode(header) + "." +
   base64UrlEncode(payload),
