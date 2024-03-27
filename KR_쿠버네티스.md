@@ -473,7 +473,7 @@ Probe는 포드 사양에서 구성될 수 있다.
         - 파드의 배치에 더 유연성을 제공하고자 할 때 사용한다. 예를 들어, 특정 노드에 파드를 선호적으로 배치하고 싶지만, 그러한 노드가 없거나 사용할 수 없는 경우 다른 노드에도 배치될 수 있도록 하고 싶을 때 사용할 수 있다.
         - 이 규칙을 만족하는 노드가 있으면 그 노드에 파드가 우선적으로 스케줄되지만, 만족하는 노드가 없어도 파드는 스케줄될 수 있다.
      - 요약하자면, `requiredDuringSchedulingIgnoredDuringExecution`은 파드의 스케줄링에 있어서 반드시 충족해야 하는 엄격한 요구사항을 정의하는 반면, `preferredDuringSchedulingIgnoredDuringExecution`은 선호되는 조건을 정의하지만, 이 조건이 충족되지 않더라도 파드가 스케줄될 수 있도록 유연성을 제공한다.
-     
+
    - 노드 안티-어피니티:
      - 특정 노드의 속성이나 라벨을 기반으로 하여 파드를 해당 노드로부터 멀리 배치하고자 할 때 사용한다. 
      - 노드 안티-어피니티는 노드 어피니티와 유사하게 작동하지만, 반대의 목적을 가지고 있다.
@@ -510,7 +510,7 @@ Probe는 포드 사양에서 구성될 수 있다.
      - 다른 파드의 레이블을 기준으로 규칙을 설정하는 데 사용된다.
      - 역시 하드 어피니티와 소프트 어피니티 규칙을 정의할 수 있다.
      - 다른 파드와 가깝게 배치되기를 원할 때 사용한다.
-     - 예제 : `requiredDuringSchedulingIgnoredDuringExecution` 예제에서, mypod는 app=database 레이블을 가진 다른 파드와 같은 호스트(kubernetes.io/hostname)에 배치되어야 한다.
+     - 예제 : `requiredDuringSchedulingIgnoredDuringExecution` 예제에서, mypod는 `app=database` 레이블을 가진 다른 파드와 같은 호스트(kubernetes.io/hostname)에 배치되어야 한다.
       ```yaml
       apiVersion: v1
       kind: Pod
@@ -533,7 +533,7 @@ Probe는 포드 사양에서 구성될 수 있다.
         ```
    - 파드 안티-어피니티:
      - 파드를 특정 레이블을 가진 다른 파드로부터 멀리 배치하고자 할 때 사용한다.
-     - 예제 : `requiredDuringSchedulingIgnoredDuringExecution` 예제에서, mypod는 app=webserver 레이블을 가진 다른 파드와는 다른 호스트(kubernetes.io/hostname)에 배치되어야 한다.
+     - 예제 : `requiredDuringSchedulingIgnoredDuringExecution` 예제에서, mypod는 `app=webserver` 레이블을 가진 다른 파드와는 다른 호스트(kubernetes.io/hostname)에 배치되어야 한다.
       ```yaml
       apiVersion: v1
       kind: Pod
