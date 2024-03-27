@@ -576,3 +576,24 @@ There are frameworks and tools available to help develop Operators, such as the 
 - **Operator Metering**: For reporting on the resources an Operator uses.
 
 ---
+
+### 13. What is Kubernetes Service Account?
+
+First, let's briefly explain User Account and Service Account. User accounts are for people. Service accounts are for processes running in pods.
+
+A Kubernetes Service Account is a credential used to authorize pods running within a Kubernetes cluster to interact with the API server. A service account belongs to a specific namespace and can be created automatically or by the user. And when creating a namespace, a default service account is created.
+> **Caution**
+> - Prior to Kubernetes version 1.24, a service account token was automatically created when a service account was first created.
+> - After Kubernetes version 1.24, to enhance security, a service account token is not created even when a service account is created.
+
+#### Service Account Key Elements
+- **ServiceAccount admission controller**: The ServiceAccount admission controller is responsible for assigning the default Service account to an unspecified Pod. Included in `api-server`.
+- **ServiceAccount Token Controller**: The Token controller is responsible for creating and managing tokens for each ServiceAccount in the cluster. Included in `controller-manager`.
+- **ServiceAccount Controller**: The ServiceAccount controller manages the creation and deletion of ServiceAccount and related Secrets. Included in `controller-manager`.
+
+#### Service Account Secret Key Elements
+- **Token**: A token is a JSON web token (JWT) that can be used to authenticate requests to the Kubernetes API server on behalf of a service account. This token is signed with the private key of the Kubernetes API server and can be verified using the corresponding public key (in ca.crt). The token contains information about the service account, such as its name and the namespace it belongs to.
+- **ca.crt**: The ca.crt file contains the certificate authority (CA) certificate for the Kubernetes cluster. It is used to establish trust between the client and the API server when making a request. The client can use this CA certificate to verify that the API server's certificate is valid and signed by the same CA. This ensures that the client is communicating with an authenticated API server and not a malicious actor.
+- **Namespace**: Namespace is a key component of Kubernetes' multi-tenant architecture. Namespaces are used to logically separate resources within a cluster, allowing multiple teams or projects to share the same cluster without interfering with each other.
+
+--- 
