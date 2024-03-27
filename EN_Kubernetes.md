@@ -389,10 +389,89 @@ Kubernetes allows you to control where pods are deployed within your cluster thr
         - Informs the scheduler about preferences (but not requirements) for pod scheduling. The scheduler tries to fulfill these preferences as much as possible, but the pod can be scheduled on other nodes if no node meets the criteria.
         - Used to provide more flexibility in pod placement. For example, if you prefer to place a pod on certain nodes, but those nodes are unavailable or not present, you can use this rule to allow the pod to be placed on other nodes as well.
         - If there are nodes that satisfy these preferences, the pod is more likely to be scheduled on those nodes, but it can still be scheduled on other nodes if no preferred nodes are available.
-     - In summary, `requiredDuringSchedulingIgnoredDuringExecution` defines strict requirements that must be met for pod scheduling, whereas `preferredDuringSchedulingIgnoredDuringExecution` defines preferred conditions but allows for flexibility in pod scheduling even if these conditions are not met.       
+     - In summary, `requiredDuringSchedulingIgnoredDuringExecution` defines strict requirements that must be met for pod scheduling, whereas `preferredDuringSchedulingIgnoredDuringExecution` defines preferred conditions but allows for flexibility in pod scheduling even if these conditions are not met.
+
+   - Node Anti-Affinity:
+     - Used to distance a pod from nodes with certain attributes or labels.
+     - Operates similarly to node affinity but with the opposite goal.
+     - Example: In this example, `requiredDuringSchedulingIgnoredDuringExecution` requires the pod to be placed on nodes where disktype is not hdd, meaning only nodes with SSD or other types of disks can host the pod. Additionally, `preferredDuringSchedulingIgnoredDuringExecution` indicates a preference for nodes where cpu is not high, though this is not mandatory. weight signifies the importance of this preference.
+       ```yaml
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: mypod
+      spec:
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+              - matchExpressions:
+                - key: disktype
+                  operator: NotIn
+                  values:
+                  - hdd
+            preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 1
+              preference:
+                matchExpressions:
+                - key: cpu
+                  operator: NotIn
+                  values:
+                  - high
+        containers:
+        - name: mycontainer
+          image: myimage
+       ```
+
    - Pod Affinity:
-     - Used to set rules based on the labels of other pods.
-     - Allows definition of hard and soft affinity rules.
+     - Sets rules based on the labels of other pods.
+     - Allows for defining both hard affinity and soft affinity rules.
+     - Used to place a pod close to other pods.
+     - Example: In the `requiredDuringSchedulingIgnoredDuringExecution` example, `mypod` must be placed on the same host (kubernetes.io/hostname) as other pods labeled `app=database`.
+      ```yaml
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: mypod
+      spec:
+        affinity:
+          podAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - database
+              topologyKey: "kubernetes.io/hostname"
+          containers:
+          - name: mycontainer
+            image: myimage
+      ```
+
+   - Pod Anti-Affinity:
+     - Used to keep a pod away from other pods with specific labels.
+     - Example: In the `requiredDuringSchedulingIgnoredDuringExecution` example, `mypod` must be placed on a different host (kubernetes.io/hostname) than other pods labeled `app=webserver`.
+      ```yaml
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: mypod
+      spec:
+        affinity:
+          podAntiAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - webserver
+              topologyKey: "kubernetes.io/hostname"
+          containers:
+          - name: mycontainer
+            image: myimage
+      ```
 
 3. **Taints & Toleration**:
    - Taints are applied to specific nodes and reject pods that do not have tolerations.
