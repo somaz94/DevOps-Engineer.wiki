@@ -269,3 +269,42 @@ SSO implementation can be accomplished in several ways, typically using standard
 - **OIDC** builds on OAuth 2.0 to add authentication, making it a more comprehensive solution for modern web and mobile applications that require both identity verification and data access permissions.
 
 ---
+
+### 8. What is JWT Token?
+
+**JSON Web Tokens (JWT)** are a URL-safe, concise means of representing claims to be transferred between two parties. Claims within a JWT are encoded as JSON objects and digitally signed using JSON Web Signatures (JWS). Optionally, you can also encrypt it using JSON Web Encryption (JWE).
+
+#### Structure
+JWT generally consists of three parts: Header, Payload, and Signature, separated by a dot (`.`). The structure is `header.payload.signature`.
+- **Header**: The header usually consists of two parts: the type of token, which is JWT, and the signature algorithm used (e.g., HMAC SHA256 or RSA).
+```json
+{
+  "alg": "HS256",
+  "typ": "JWT"
+}
+```
+- **Payload**: The payload contains claims. Claims are statements about an entity (usually the user) and additional data. There are three types of claims: registered claims, public claims, and private claims.
+  - **Registered Claims**: These are not mandatory but are a predefined set of claims to provide a set of useful, interoperable claims. Some of these are iss (issuer), exp (expiration time), sub (subject), aud (audience), etc.
+  - **Public Claims**: Those using JWTs can define these as desired. However, to avoid conflicts, they should be defined in the IANA JSON Web Token Registry or as a URI that contains a collision-resistant namespace.
+  - **Private Claims**: These are custom claims created to share information between parties that agree on using them and are neither registered nor public claims.
+```json
+{
+  "sub": "1234567890",
+  "name": "John Doe",
+  "admin": true,
+  "iat": 1516239022
+}
+```
+- **Signature**: To generate the signature part, you must sign it using the encoded header, the encoded payload, a secret, and the algorithm specified in the header. For example, when using the HMAC SHA256 algorithm, the signature is generated in the following way:
+```json
+HMACSHA256(
+  base64UrlEncode(header) + "." +
+  base64UrlEncode(payload),
+  secret)
+```
+
+#### How JWT Works
+- **Authentication**: After a user logs in, each subsequent request includes the JWT, allowing access to the routes, services, and resources permitted by that token.
+- **Information Exchange**: Since JWTs can be signed—for example, with public/private key pairs—you can be sure the sender is who they claim to be. Additionally, since the signature is calculated using the header and the payload, it can also be verified that the content has not been tampered with.
+
+---
