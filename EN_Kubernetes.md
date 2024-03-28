@@ -327,6 +327,51 @@ Each probe type supports several ways to perform inspection.
 - **TCP Socket**: Kubernetes attempts to open a TCP socket to the container. Success is indicated by the ability to establish a connection, failure is indicated by the inability to open the socket within the timeout period.
 - **exec**: Kubernetes executes commands inside the container. Success is indicated by a return code of 0, and any other return code indicates failure.
 
+#### Probe Sequence
+Kubernetes probes are configured in a Pod's specification, typically under the .spec.containers[] field. Let's take a look at how each probe type can be configured within a Pod's YAML file and discuss the sequence in which these probes operate.
+
+Here's how the probes might be set up in a Kubernetes deployment manifest:
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-application
+spec:
+  containers:
+  - name: my-container
+    image: my-image
+    ports:
+    - containerPort: 8080
+    livenessProbe:
+      httpGet:
+        path: /healthz
+        port: 8080
+      initialDelaySeconds: 15
+      timeoutSeconds: 2
+      periodSeconds: 5
+      failureThreshold: 3
+    readinessProbe:
+      httpGet:
+        path: /ready
+        port: 8080
+      initialDelaySeconds: 5
+      timeoutSeconds: 1
+      periodSeconds: 5
+      failureThreshold: 1
+    startupProbe:
+      exec:
+        command:
+        - cat
+        - /app/initialized
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      failureThreshold: 30
+```
+
+- **Startup Probe**: When a Pod starts, the Startup Probe begins to check the defined conditions. Until the Startup Probe succeeds, the Liveness and Readiness Probes are disabled. If the Startup Probe does not succeed within the configured timeout and failure thresholds, the container will be killed and rescheduled according to the Pod's restart policy.
+- **Readiness Probe**: Once the Startup Probe succeeds, the Readiness Probe starts. The Readiness Probe determines if the container is ready to receive requests. If it fails, the container is removed from the service's load balancer until it passes the readiness check.
+- **Liveness Probe**: Alongside the Readiness Probe, the Liveness Probe is checking if the container is still running as expected. If the Liveness Probe fails (after the initial delay and within the failure threshold), the container will be restarted.
+
 ---
 
 ### 10. Kubernetes Affinity and Scheduling
