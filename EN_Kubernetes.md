@@ -381,7 +381,7 @@ Kubernetes allows you to control where pods are deployed within your cluster thr
 - Affinity
 - Taints & Toleration
 - Cordon
-- Drain.
+- Drain
 
 #### 1. **NodeSelector**:
    - This is the simplest scheduling constraint in Kubernetes.

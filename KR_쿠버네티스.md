@@ -464,7 +464,7 @@ spec:
 - 어피니티(Affinity)
 - 테인트 & 톨러레이션(Taints & Toleration)
 - 커든(Cordon)
-- 드레인(Drain).
+- 드레인(Drain)
 
 #### 1. **노드 셀렉터(NodeSelector)**:
    - 쿠버네티스에서 가장 간단한 스케줄링 제약 조건이다.
