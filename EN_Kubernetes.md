@@ -766,3 +766,77 @@ A Kubernetes Service Account is a credential used to authorize pods running with
 - **Namespace**: Namespace is a key component of Kubernetes' multi-tenant architecture. Namespaces are used to logically separate resources within a cluster, allowing multiple teams or projects to share the same cluster without interfering with each other.
 
 --- 
+
+### 14. What is Kubernetes Custom Resource Definitions (CRDs)
+
+Kubernetes Custom Resource Definitions (CRDs) are a powerful feature that allows you to extend Kubernetes capabilities with custom resources. CRDs enable you to create your own specific resources within a Kubernetes cluster in a manner similar to how standard Kubernetes resources like Pods, Deployments, or Services are handled. This can be incredibly useful for developing custom applications or integrations on top of the Kubernetes platform.
+
+#### What is a Custom Resource?
+A custom resource is an extension of the Kubernetes API that is not necessarily available in a default Kubernetes installation. It is a way for you to customize Kubernetes to meet your needs by adding new resources beyond what is provided by default.
+
+#### Why Use CRDs?
+CRDs are used for several reasons:
+- **Extensibility**: They allow you to extend Kubernetes with your own APIs that can be used with kubectl and other Kubernetes API clients.
+- **Flexibility**: You can define new resources that behave like native Kubernetes resources.
+- **Integration**: CRDs are useful for building operators which are custom controllers that manage applications and their components based on the custom resource.
+
+#### How Do CRDs Work?
+To implement a CRD, you define it using YAML, similar to other Kubernetes resources. This definition specifies a new kind of resource, its name, and its schema. The schema is used to validate the configuration of instances of the CRD (known as custom resources).
+
+Here's a basic structure of a CRD definition:
+```yaml
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  # Name of the CRD
+  name: crdtype.mycompany.com
+spec:
+  # Group name to which the CRD belongs
+  group: mycompany.com
+  # List of versions
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                myField:
+                  type: string
+  # Scope of the CRD (Namespaced or Cluster)
+  scope: Namespaced
+  names:
+    # Plural name used in the URL
+    plural: crdtypes
+    # Singular name used as an alias
+    singular: crdtype
+    # Kind is the serialized kind of the resource
+    kind: CrdType
+    # ShortNames allow shorter string to match your resource on kubectl
+    shortNames:
+    - ct
+```
+
+#### Lifecycle and Controllers
+After you've defined and applied a CRD in your cluster, you can create and manage its instances like any other resource in Kubernetes. Here’s a basic example of a custom resource:
+```yaml
+apiVersion: mycompany.com/v1
+kind: CrdType
+metadata:
+  name: example-crdtype
+spec:
+  myField: "Hello, world!"
+```
+- Typically, a CRD is part of an operator which consists of the CRD itself and a custom controller. 
+- The controller watches for events related to its custom resources and reacts by creating, updating, deleting, or adjusting the resources accordingly.
+
+#### Best Practices and Considerations
+- **Versioning**: It's crucial to version your CRDs carefully and handle upgrades and deprecations thoughtfully to avoid disrupting existing resources.
+- **Validation**: Use the OpenAPI schema specifications in your CRD definitions to validate custom resources and ensure they meet your expectations before they are stored in the Kubernetes API.
+- **Performance**: Keep an eye on the performance impact of your custom controllers, especially in large-scale clusters.
+
+---

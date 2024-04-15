@@ -855,3 +855,76 @@ Kubernetes Service Account는 쿠버네티스 클러스터 내에서 실행되�
 - [Kuberntes Service Account란?](https://somaz.tistory.com/221)
 
 ---
+
+### 14. Kubernetes Custom Resource Definitions (CRDs)란?
+Kubernetes 사용자 정의 리소스 정의(CRD)는 사용자 정의 리소스로 Kubernetes 기능을 확장할 수 있는 강력한 기능이다. CRD를 사용하면 포드, 배포 또는 서비스와 같은 표준 Kubernetes 리소스가 처리되는 방식과 유사한 방식으로 Kubernetes 클러스터 내에 고유한 특정 리소스를 생성할 수 있다. 이는 Kubernetes 플랫폼을 기반으로 맞춤형 애플리케이션이나 통합을 개발하는 데 매우 유용할 수 있다.
+
+#### 커스텀 리소스(Custom Resource)란?
+사용자 정의 리소스는 기본 Kubernetes 설치에서 반드시 사용할 수 있는 것은 아닌 Kubernetes API의 확장이다. 이는 기본적으로 제공되는 리소스 외에 새로운 리소스를 추가하여 요구 사항에 맞게 Kubernetes를 사용자 정의하는 방법이다.
+
+#### CRD를 사용하는 이유는 무엇일까?
+- **확장성(Extensibility)**: kubectl 및 기타 Kubernetes API 클라이언트와 함께 사용할 수 있는 자체 API로 Kubernetes를 확장할 수 있다.
+- **유연성(Flexibility)**: 기본 Kubernetes 리소스처럼 작동하는 새 리소스를 정의할 수 있다.
+- **통합(Integration)**: CRD는 사용자 지정 리소스를 기반으로 애플리케이션과 해당 구성 요소를 관리하는 사용자 지정 컨트롤러인 연산자를 구축하는 데 유용하다.
+
+#### CRD는 어떻게 작동할까?
+CRD를 구현하려면 다른 Kubernetes 리소스와 마찬가지로 YAML을 사용하여 정의한다. 이 정의는 새로운 종류의 리소스, 해당 이름 및 스키마를 지정합니다. 스키마는 CRD(사용자 지정 리소스라고도 함) 인스턴스 구성의 유효성을 검사하는 데 사용된다.
+
+CRD 정의의 기본 구조는 다음과 같다.
+```yaml
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  # Name of the CRD
+  name: crdtype.mycompany.com
+spec:
+  # Group name to which the CRD belongs
+  group: mycompany.com
+  # List of versions
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                myField:
+                  type: string
+  # Scope of the CRD (Namespaced or Cluster)
+  scope: Namespaced
+  names:
+    # Plural name used in the URL
+    plural: crdtypes
+    # Singular name used as an alias
+    singular: crdtype
+    # Kind is the serialized kind of the resource
+    kind: CrdType
+    # ShortNames allow shorter string to match your resource on kubectl
+    shortNames:
+    - ct
+```
+
+#### 라이프사이클 및 컨트롤러(Lifecycle and Controllers)
+클러스터에서 CRD를 정의하고 적용한 후에는 Kubernetes의 다른 리소스와 마찬가지로 해당 인스턴스를 생성하고 관리할 수 있다. 
+
+다음은 사용자 정의 리소스의 기본 예이다.
+```yaml
+apiVersion: mycompany.com/v1
+kind: CrdType
+metadata:
+  name: example-crdtype
+spec:
+  myField: "Hello, world!"
+```
+- 일반적으로 CRD는 CRD 자체와 사용자 정의 컨트롤러로 구성된 연산자의 일부이다. 컨트롤러는 사용자 지정 리소스와 관련된 이벤트를 감시하고 이에 따라 리소스를 생성, 업데이트, 삭제 또는 조정하여 반응한다.
+
+#### 모범 사례 및 고려 사항
+- **버전 관리(Versioning)**: 기존 리소스에 지장을 주지 않도록 CRD의 버전을 신중하게 관리하고 업그레이드 및 지원 중단을 신중하게 처리하는 것이 중요하다.
+- **검증(Validation)**: CRD 정의의 OpenAPI 스키마 사양을 사용하여 사용자 지정 리소스를 검증하고 Kubernetes API에 저장되기 전에 기대치를 충족하는지 확인한다.
+- **성능(Performance)**: 특히 대규모 클러스터에서 사용자 지정 컨트롤러가 성능에 미치는 영향을 주시한다.
+
+---
