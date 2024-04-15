@@ -295,6 +295,51 @@ Kubernetes에서 서비스는 논리적 Pod 세트와 이에 액세스하는 정
 
 ### 7. Kubernetes Persistent Volumes (PV) and Persistent Volume Claims (PVC) and StorageClass and CSI(Constainer Storage Interface)
 
+```mermaid
+graph TD
+    PV("Persistent Volume (PV)")
+    PVC("Persistent Volume Claim (PVC)")
+    Pod("Pod")
+    Retain("Retain Policy")
+    Delete("Delete Policy")
+    Recycle("Recycle Policy")
+    Provisioning("Provisioning")
+    Binding("Binding")
+    Using("Using")
+    Releasing("Releasing")
+    Reclaiming("Reclaiming")
+    SC("Storage Class")
+    Dynamic("Dynamic Provisioning")
+    Static("Static Provisioning")
+    CSI("CSI-Driver")
+    Block("Block Storage")
+    File("File Storage")
+    Object("Object Storage")
+
+    PV -- "Bound by" --> PVC
+    PVC -- "Referenced by" --> Pod
+
+    PV -- "Retain" --> Retain
+    PV -- "Delete" --> Delete
+    PV -- "Recycle" --> Recycle
+
+    Provisioning -- "leads to" --> Binding
+    Binding -- "leads to" --> Using
+    Using -- "leads to" --> Releasing
+    Releasing -- "leads to" --> Reclaiming
+
+    SC -- "creates" --> PV
+    SC -- "Defines provisioning" --> Dynamic
+    SC -- "Defines provisioning" --> Static
+
+    CSI -- "Manages" --> Block
+    CSI -- "Manages" --> File
+    CSI -- "Manages" --> Object
+
+    PVC -- "Can specify" --> SC
+    PV -- "Managed by" --> CSI
+```
+
 #### Persistent Volumes(PV)
 - Persistent Volumes(PV)은 관리자에 의해 프로비저닝되거나 스토리지 클래스를 사용하여 동적으로 프로비저닝된 클러스터 내의 저장소이다.
 - PV는 노드처럼 클러스터의 리소스로 존재하며 사용자에 의해 클레임될 수 있다.

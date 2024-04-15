@@ -239,6 +239,51 @@ The main Service Types include:
 
 ### 7. Kubernetes Persistent Volumes (PV) and Persistent Volume Claims (PVC), StorageClass, and CSI (Container Storage Interface)
 
+```mermaid
+graph TD
+    PV("Persistent Volume (PV)")
+    PVC("Persistent Volume Claim (PVC)")
+    Pod("Pod")
+    Retain("Retain Policy")
+    Delete("Delete Policy")
+    Recycle("Recycle Policy")
+    Provisioning("Provisioning")
+    Binding("Binding")
+    Using("Using")
+    Releasing("Releasing")
+    Reclaiming("Reclaiming")
+    SC("Storage Class")
+    Dynamic("Dynamic Provisioning")
+    Static("Static Provisioning")
+    CSI("CSI-Driver")
+    Block("Block Storage")
+    File("File Storage")
+    Object("Object Storage")
+
+    PV -- "Bound by" --> PVC
+    PVC -- "Referenced by" --> Pod
+
+    PV -- "Retain" --> Retain
+    PV -- "Delete" --> Delete
+    PV -- "Recycle" --> Recycle
+
+    Provisioning -- "leads to" --> Binding
+    Binding -- "leads to" --> Using
+    Using -- "leads to" --> Releasing
+    Releasing -- "leads to" --> Reclaiming
+
+    SC -- "creates" --> PV
+    SC -- "Defines provisioning" --> Dynamic
+    SC -- "Defines provisioning" --> Static
+
+    CSI -- "Manages" --> Block
+    CSI -- "Manages" --> File
+    CSI -- "Manages" --> Object
+
+    PVC -- "Can specify" --> SC
+    PV -- "Managed by" --> CSI
+```
+
 #### Persistent Volumes (PV)
 - Persistent Volumes (PV) are storage resources within a cluster, provisioned by an administrator or dynamically using a storage class.
 - PVs exist as cluster resources, similar to nodes, and can be claimed by users.
