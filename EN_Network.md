@@ -309,3 +309,34 @@ http {
 
 ---
 
+### 10. What are STP (Spanning Tree Protocol) and RSTP (Rapid Spanning Tree Protocol)?
+Spanning Tree Protocol (STP) and Rapid Spanning Tree Protocol (RSTP) are two network protocols used to prevent loop conditions in network environments. This is especially important in Ethernet networks that include multiple paths between switches.
+
+#### Spanning Tree Protocol (STP)
+STP, standardized as IEEE 802.1D, is designed to maintain a loop-free topology for Ethernet networks. It works by selectively blocking some of the redundant paths that could cause loops. STP requires network design to provide fault tolerance and automatic backup path activation if an active link fails, without the risk of bridge loops or associated broadcast emissions.
+
+The way it works is as follows.
+- **Root Bridge Selection**: All switches participate in the selection process to select the root bridge, which is the logical center of the network. The switch with the lowest bridge ID becomes the root.
+- **Path Selection**: Each switch determines the shortest path from itself to the root bridge based on the path cost.
+- **Blocking Redundant Paths**: To prevent loops, STP blocks redundant paths that could form loops but maintains them as backup links.
+- **Port States and Roles**: Ports in an STP topology can be in one of several states: blocking, listening, learning, forwarding, or disabled. Each non-root bridge port has one of the following roles: root port (best port to reach the root bridge), designated port (port forwarding frames to and from network segments), or unspecified port (blocked port).
+
+#### Rapid Spanning Tree Protocol (RSTP)
+RSTP, defined in IEEE 802.1w, is an evolution of STP that provides faster convergence during network changes. It is designed to be backward compatible with standard STP.
+
+The way it works is as follows.
+- **Faster Convergence**: RSTP can achieve faster convergence through fast state transitions. By introducing new port roles and states, the switch can actively check whether a port can safely be moved to the forwarding state without having to wait for a timer to expire.
+- **Port Roles**: RSTP defines roles such as root port, designated port, alternate port (backup to root port), and backup port (backup to designated port).
+- **Port States**: RSTP uses only 3 port states compared to STP's 5 port states (discard, learn, and forward).
+- **Edge Ports**: Ports connected directly to an end station are unlikely to create network loops, so these ports can be configured as edge ports to bypass the existing listen/learn state and transition directly to the forwarding state. there is.
+- **Link Type**: RSTP can also identify the link type, and if the link is a point-to-point link, RSTP increases the convergence speed of the link.
+
+The advantages are as follows.
+Provides much faster recovery in response to network changes or failures, reducing time from tens of seconds (using STP) to less than a second in many cases.
+Simplifies network troubleshooting and improves network stability and performance.
+
+#### Summary of STP and RSTP
+In summary, STP is effective at preventing network loops, but RSTP improves on STP by providing faster convergence. This can be very important in networks where minimizing downtime is important.
+
+---
+
