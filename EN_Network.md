@@ -269,3 +269,43 @@ Thus, **API Gateway** mediates communication between clients and backend service
 
 ---
 
+### 9. What is Reverse Proxy?
+**Reverse Proxy** is a type of server that sits in front of a web server and forwards client (e.g. web browser) requests to the web server. The main difference between reverse proxy and forward proxy is the direction of service. A forward proxy acts as a gateway between users and the vast resources of the Internet, while a reverse proxy acts as a gateway between the Internet and a smaller group of servers.
+
+#### Features of Reverse Proxy
+- **Load Balancing**: Improves the speed and stability of resources by balancing the load by distributing client requests to multiple servers.
+- **Global Server Load Balancing**: This involves improving user response time by routing client requests to the closest server based on the client's geographic location.
+- **SSL Encryption**: Centralizes SSL certificate management in one place instead of managing it on individual servers.
+- **Caching Content**: Reduces server load by providing static and dynamic content cached on the web server.
+- **Compression**: Compresses the file before sending it to the client to reduce response bandwidth.
+- **Security and Anonymity**: Provides security by hiding the characteristics and origin of the backend server.
+
+#### Example reverse proxy tool: Nginx
+In addition to being used as a web server, load balancer, HTTP cache, and mail proxy, Nginx is one of the most popular reverse proxy servers in the world. It is well known for its high performance, stability, rich feature set, simple configuration, and low resource consumption.
+
+http {
+    upstream backend {
+        server backend1.example.com weight=5;
+        server backend2.example.com;
+        server backend3.example.com;
+    }
+
+    server {
+        listen 80;
+
+        location / {
+            proxy_pass http://backend;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+    }
+}
+
+- `upstream backend` defines a group of server backends with different weights (if not specified, each weight is the same). This allows Nginx to distribute the load by not only forwarding traffic to different servers, but also assigning more traffic to servers with higher weights.
+- The `proxy_pass` directive passes the request to the upstream server group.
+- The `proxy_set_header` directive modifies the request headers passed to the backend server. This may include passing the actual client IP address and other details to the backend.
+
+---
+

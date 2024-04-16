@@ -374,3 +374,43 @@ API Gateway는 마이크로서비스 아키텍처에서 필수적인 서비스�
 - [Service Mesh vs Api Gateway](https://somaz.tistory.com/177)
 
 ---
+
+### 9. Reverse Proxy란?
+**역방향 프록시(Reverse Proxy)** 는 웹 서버 앞에 앉아 클라이언트(예: 웹 브라우저) 요청을 웹 서버에 전달하는 서버의 한 유형이다. 역방향 프록시와 순방향 프록시의 주요 차이점은 서비스의 방향에 있다. 순방향 프록시는 사용자와 인터넷의 방대한 자원 사이의 게이트웨이 역할을 하는 반면, 역방향 프록시는 인터넷과 더 작은 서버 그룹 사이의 게이트웨이 역할을 한다.
+
+#### 역방향 프록시의 기능
+- **로드 밸런싱(Load Balancing)**: 클라이언트 요청을 여러 서버에 분산하여 로드 균형을 조정하여 리소스의 속도와 안정성을 향상시킨다.
+- **글로벌 서버 로드 밸런싱(Global Server Load Balancing)**: 여기에는 클라이언트의 지리적 위치를 기반으로 가장 가까운 서버로 클라이언트 요청을 라우팅하여 사용자 응답 시간을 향상시키는 작업이 포함된다.
+- **SSL 암호화(SSL Encryption)**: SSL 인증서 관리를 개별 서버에서 관리하는 대신 한 곳에서 중앙 집중화한다.
+- **콘텐츠 캐싱(Caching Content)**: 웹 서버에서 캐시된 정적 및 동적 콘텐츠를 제공하여 서버 로드를 줄인다.
+- **압축(Compression)**: 파일을 클라이언트에 보내기 전에 압축하여 응답 대역폭을 줄인다.
+- **보안 및 익명성(Security and Anonymity)**: 백엔드 서버의 특성과 출처를 숨겨 보안을 제공한다.
+
+#### 역방향 프록시 도구의 예: Nginx
+Nginx는 웹 서버, 로드 밸런서, HTTP 캐시 및 메일 프록시로 사용되는 것 외에도 세계에서 가장 인기 있는 역방향 프록시 서버 중 하나이다. 고성능, 안정성, 풍부한 기능 세트, 간단한 구성 및 낮은 리소스 소비로 잘 알려져 있다.
+```bash
+http {
+    upstream backend {
+        server backend1.example.com weight=5;
+        server backend2.example.com;
+        server backend3.example.com;
+    }
+
+    server {
+        listen 80;
+
+        location / {
+            proxy_pass http://backend;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+    }
+}
+```
+- `upstream backend` 는 서로 다른 가중치를 갖는 서버 백엔드 그룹을 정의한다(지정되지 않은 경우 각각의 가중치는 동일함). 이를 통해 Nginx는 트래픽을 다른 서버로 전달할 뿐만 아니라 가중치가 더 높은 서버에 더 많은 트래픽을 할당함으로써 로드를 분산할 수 있다.
+- `proxy_pass` 지시어는 요청을 업스트림 서버 그룹에 전달한다.
+- `proxy_set_header` 지시문은 백엔드 서버에 전달되는 요청 헤더를 수정합니다. 여기에는 실제 클라이언트 IP 주소 및 기타 세부 정보를 백엔드로 전달하는 것이 포함될 수 있다.
+
+---
