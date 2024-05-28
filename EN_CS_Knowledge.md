@@ -270,3 +270,31 @@ The choice between synchronous and asynchronous processing depends on the applic
 - **Asynchronous**: Used to enhance the throughput and responsiveness of applications, especially when tasks are independent or can be performed in parallel.
 
 ---
+
+### 12. What is 3-Tier Architecture?
+Traditional 3-tier architecture is a widely used software application architecture that organizes applications into three logical and physical computing layers: presentation, application, and data. However, in modern web development, especially with the advent of cloud technologies and services, the distinction between web and application servers (WAS) has become blurred.
+
+#### Traditional 3-Tier Architecture
+- **Presentation Layer (Client Tier)**: This is the user interface of the application. It presents the application to the user, communicates with the application layer for all data, and returns the results to the user.
+- **Application Layer (Business Logic/Logic Tier)**: This layer coordinates the application, processes commands, makes logical decisions and evaluations, and performs calculations. It also moves and processes data between the two surrounding layers.
+- **Data Layer (Data Tier)**: This includes databases and data management systems. The data layer manages the physical storage and retrieval of data.
+
+#### Modern Web Development Approach
+In modern web development, especially with the advent of cloud technologies and services, the distinction between web and application servers (WAS) has become blurred.
+- **Web Server (Web)**: Traditionally handled HTTP requests, served static content, and forwarded dynamic content requests to the application server.
+- **Application Server (WAS)**: Handled the business logic and interactions between the user interface and the database. It executed applications and processed data returned from the database.
+> Nowadays, many web frameworks come with built-in servers (e.g., Tomcat in Spring Boot) capable of handling both static and dynamic content, thus, in many scenarios, separate web and application servers are not required.
+
+#### Comparison between Traditional 3-Tier Architecture and Modern Web Development
+
+| Aspect              | Traditional 3-Tier Architecture       | Modern Web Development                                   |
+|---------------------|---------------------------------------|----------------------------------------------------------|
+| Separation          | Clear separation of concerns          | Blurred lines, often combined layers                     |
+| Web Server (WS)     | Served only static content            | Serves both static and dynamic content                    |
+| Application Server (WAS) | Exclusively handled business logic | Embedded within applications to handle all business logic |
+| Scalability         | Enhanced by adding more intermediary layers | Scalable through services like microservices, container nodes |
+| Deployment Complexity | Increased need for maintenance and updates | Simplified by adopting services and understanding cloud provisioning along with lifecycle management |
+| Development and Maintenance | Required diverse part integrations for interoperability | Internally manages dependencies with a multitude of frameworks and services |
+| Example Technologies | Apache Web Server, Oracle WebLogic, IBM WebSphere | Node.js, Spring Boot, Django (using built-in servers like Tomcat or Gunicorn) |
+
+---
