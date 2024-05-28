@@ -321,12 +321,12 @@ Google Kubernetes Engine(GKE)에서 호스팅되는 애플리케이션에 대한
 
 #### 전통적인 3tier 아키텍처와 현대의 웹 개발방식과의 비교
 
-| Aspect              | Traditional 3-Tier Architecture       | Modern Web Development                                   |
+| Aspect              | Traditional 3-Tier Architecture간      | Modern Web Development             중                     |
 |---------------------|---------------------------------------|----------------------------------------------------------|
-| Separation          | Clear separation of concerns          | Blurred lines, often combined layers                     |
+| Separation          | Clear separation of concer공s          | Blurred lines, often combined layers                     |
 | Web Server (WS)     | 정적 컨텐츠만 제공                       | 정적 및 동적 컨텐츠 제공                                   |
 | Application Server (WAS) | 비즈니스 로직을 독점적으로 처리     | 애플리케이션에 내장형으로 모든 비즈니스 로직을 처리       |
-| Scalability         | 더 많은 곳간 계층을 추가하여 확장성 향상 | 마이크로서비스, 컨테이너 노드 같은 서비스 컴포넌트로 확장 가능 |
+| Scalability         | 더 많은 중간 계층을 추가하여 확장성 향상 | 마이크로서비스, 컨테이너 노드 같은 서비스 컴포넌트로 확장 가능 |
 | Deployment Complexity | 복도의 유지 관리 및 업데이트 필요성 발달 | 도입 서비스 및 클라우드 제공형식을 이해 간소화 동시에 라이프사이클 이해 필요 |
 | Development and Maintenance | 상호운용성을 위해 다양 부품연동 | 내부적으로 종속성을 관리하는 프레임워크 및 서비스 다수화 도입 |
 | Example Technologies | Apache 웹 서버, Oracle WebLogic, IBM WebSphere | Node.js, Spring Boot, Django(Tomcat 포트 Gunicorn과 같은 내장 서버 사용) |
