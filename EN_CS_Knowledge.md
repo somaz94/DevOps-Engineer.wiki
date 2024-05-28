@@ -247,3 +247,26 @@ The communication process from a 3-tier architecture perspective for external do
 - **Internal Data Access**: GKE Pod (Application Server) → VPC Networking → DB/Redis Access through Private Access
 
 ---
+
+### Synchronous and Asynchronous Processing
+- In synchronous processing, tasks are completed one at a time in order. This means that each task must be completed before the next one begins. This type of processing is simple and easy to understand.
+- Asynchronous processing allows tasks to be executed independently of the main program flow, enabling background processing. This type of processing is essential in environments where tasks may take significant time, such as web servers or applications with user interfaces.
+
+#### Characteristics of Synchronous Processing
+- **Blocking**: Each task must be completed before the next one begins, blocking subsequent tasks until the current task is finished.
+- **Linear Execution**: Tasks are executed in the exact order they appear in the code.
+- **Simplicity**: The sequential nature of task execution makes programming and debugging easier.
+- **Usage Examples**: Used for reading or writing files, database transactions, or any task where subsequent operations depend on the results of previous ones.
+
+#### Characteristics of Asynchronous Processing
+- **Non-blocking**: Tasks can start and complete independently, and the program can continue without waiting for tasks to finish.
+- **Concurrent Execution**: Multiple tasks can be processed in parallel, improving the efficiency and responsiveness of applications.
+- **Complexity**: Programming and debugging are more challenging due to potential issues like race conditions and deadlocks.
+- **Usage Examples**: Used for API requests, file uploads, or long-running I/O operations where you don't want to freeze the user interface or delay other computations.
+
+#### Summary
+The choice between synchronous and asynchronous processing depends on the application requirements.
+- **Synchronous**: Used when tasks need to be completed in a specific order or when each task's output is needed for the next task.
+- **Asynchronous**: Used to enhance the throughput and responsiveness of applications, especially when tasks are independent or can be performed in parallel.
+
+---
