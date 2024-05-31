@@ -449,3 +449,58 @@ IEEE 802.1w에 정의된 RSTP는 네트워크 변경 시 더 빠른 수렴을 �
 요약하면 STP는 네트워크 루프를 방지하는 데 효과적이지만 RSTP는 더 빠른 수렴을 제공하여 STP를 개선한다. 이는 가동 중지 시간을 최소화하는 것이 중요한 네트워크에서 매우 중요할 수 있다.
 
 ---
+
+### 11. 허브 앤 스포크 네트워크 아키텍처(Hub & Spoke Network Artchitecture)란?
+Hub & Spoke 네트워크 아키텍처는 중앙 집중식 관리와 효율적인 연결 사용이 필요한 다양한 분야에 적용되는 기본 설계이다. 중앙 지점을 강력하게 관리할 수 있고 네트워크 인프라를 효율적으로 확장하려는 조직에 적합하다.
+
+#### 구조(Structure)
+- **허브(Hub)**: 네트워크의 다른 모든 노드에 대한 공통 연결 지점 역할을 하는 중앙 노드이다. 허브는 모든 데이터가 통과하는 네트워크의 핵심으로, 데이터 흐름을 관리하는 구심점 역할을 한다.
+- **스포크(Spoke)**:  허브에 연결된 노드이다. 각 스포크는 허브에만 연결되며 다른 스포크에는 연결되지 않는다. 이 설정은 노드 간의 연결 수를 줄여 전체 네트워크 설계를 단순화한다.
+
+#### 특성 및 사용법(Characteristics and Usage)
+- **중앙 집중식 관리(Centralized Management)**: Hub & Spoke 아키텍처를 사용하면 중앙 집중식 관리가 가능하므로 정책을 더 쉽게 구현하고 네트워크 활동을 모니터링할 수 있다.
+- **리소스 사용의 효율성(Efficiency in Resource Use)**: 리소스를 허브에 중앙 집중화함으로써 네트워크는 대역폭을 효율적으로 관리하고 트래픽 우선 순위를 지정할 수 있으며 이는 특히 WAN(광역 네트워크)에 유용하다.
+- **확장성(Scalability)**: 새 스포크를 추가하는 것은 기존 스포크 연결에 영향을 주지 않고 허브에서 새 노드로 라인을 확장하는 작업이므로 비교적 간단하다.
+
+#### 장단점(Advantages & Disadvantages)
+- 장점
+  - **간단한 인프라(Simplified Infrastructure)**: 여러 노드 간의 직접 연결을 최소화하여 여러 노드를 연결하는 복잡성을 줄인다.
+  - **비용 효율적(Cost-Effective)**: 각 노드가 다른 모든 노드와 직접 연결되는 완전 메시형 네트워크에 비해 케이블 연결이나 라우팅이 덜 필요하다.
+  - **유지 관리 및 문제 해결(Easier Maintenance and Troubleshooting)**: 허브에서 관리 기능을 중앙 집중화하면 업데이트 배포 및 문제 해결이 더 쉬워진다.
+- 단점
+  - **단일 실패 지점(Single Point of Failure)**: 허브가 중요한 실패 지점이 된다. 허브가 다운되면 스포크 전체의 모든 연결이 끊어질 수 있다.
+  - **잠재적인 병목 현상(Potential Bottlenecks)**: 제대로 장착되지 않은 경우, 특히 네트워크 트래픽이 매우 높은 경우 허브에 병목 현상이 발생하여 성능과 속도에 영향을 미칠 수 있다.
+- **확장 허브 및 스포크(Extended Hub & Spoke)**: 때로는 로드를 분산하고 중복성을 제공하기 위해 보조 허브가 도입되어 단일 허브 시스템에 내재된 위험 중 일부를 완화할 수 있다.
+
+---
+
+### 12. IPsec vs SSL/TLS
+**IPsec(인터넷 프로토콜 보안**) 및 **SSL(보안 소켓 레이어)**은 모두 네트워크 트래픽을 보호하는 데 사용되는 프로토콜이다. 이는 인터넷을 통해 데이터 무결성, 기밀성 및 신뢰성을 제공하지만 네트워크 스택의 다양한 계층에서 작동한다.
+
+#### IPsec
+IPsec은 통신 세션의 각 IP 패킷을 인증하고 암호화하여 인터넷 프로토콜(IP) 통신을 보호하기 위한 프로토콜 모음이다. IPsec에는 세션 시작 시 에이전트 간 상호 인증을 설정하고 세션 중에 사용할 암호화 키를 협상하기 위한 프로토콜이 포함되어 있다.
+  - **네트워크 계층 보안(Network Layer Security)**: IPsec은 IP 계층에서 작동하므로 이를 통과하는 모든 트래픽을 보호할 수 있으므로 VPN에 적합하다.
+  - **암호화 및 인증(Encryption and Authentication)**: 두 가지 작동 모드를 제공합니다. 전송 모드(encrypts the payload only) 및 터널 모드(encrypts the entire IP packet).
+  - **다양한 애플리케이션(Versatile in Application)**: 인터넷과 같이 신뢰할 수 없는 네트워크에서 보안 네트워크(VPN)를 만드는 데 사용할 수 있다.
+
+#### SSL/TLS
+SSL(and its successor, TLS - Transport Layer Security)은 네트워크로 연결된 컴퓨터 간의 연결을 보호하기 위한 프로토콜이다. 원래는 HTTP 트래픽용으로 설계되었지만 인터넷을 통한 다양한 유형의 통신을 보호하는 데 사용된다.
+  - **세션 계층 보안(Session Layer Security)**: SSL은 세션 계층에서 작동하지만 SSL을 활용하도록 설계된 특정 애플리케이션을 보호한다.
+  - **암호화, 인증 및 무결성(Encryption, Authentication, and Integrity)**: SSL은 데이터가 인터넷을 통해 전송되기 전에 암호화 알고리즘을 사용하여 데이터를 암호화하고 인증을 위해 인증서를 사용한다.
+  - **보안 웹 브라우징에 널리 사용됨(Widely Used for Secure Web Browsing)**: 일반적으로 신용 카드 거래, 데이터 전송 및 웹 사이트 로그인을 보호하는 데 사용된다.
+
+#### IPsec과 SSL의 차이점
+- **운영 계층(Layer of Operation)**: **IPsec은 네트워크 계층**에서 작동하여 통과하는 모든 트래픽을 보호한다. **SSL은 세션 계층**에서 작동하여 사용자와 애플리케이션 간의 특정 세션을 보호한다.
+- **인증서 관리(Management of Certificates)**: SSL은 일반적으로 신뢰할 수 있는 인증 기관의 계층 구조를 사용하여 엔드포인트의 ID를 인증한다. IPsec은 인증서를 사용할 수도 있지만 사전 공유 키나 다른 형태의 네트워크 수준 인증을 통해 관리되는 경우가 많다.
+- **유연성 및 설정(Flexibility and Setup)**: SSL은 일반적으로 애플리케이션별로 설정하고 관리하기가 더 쉬운 것으로 간주된다. 네트워크 아키텍처에 통합되는 IPsec은 더 많은 설정이 필요하고 보안 애플리케이션이 덜 세분화되어 있지만 더 넓은 적용 범위를 제공한다.
+- **사용 시나리오(Usage Scenarios)**: IPsec은 전체 네트워크 트래픽의 보안이 필요한 VPN에 선호된다. SSL은 특히 HTTP(HTTPS)를 통한 웹 사이트 보안과 같은 특정 애플리케이션에 선호된다.
+| Feature        | IPsec                   | SSL/TLS                |
+|----------------|-------------------------|------------------------|
+| Layer          | Network (IP layer)      | Session (Application)  |
+| Security       | Encrypts entire packet  | Encrypts session data  |
+| Usage          | VPNs, site-to-site      | Web browsers, specific applications |
+| Authentication | Certificates, pre-shared keys | Certificates, often from a CA |
+| Configuration  | Complex, network-level  | Simpler, application-specific |
+| Encryption Modes | Transport and Tunnel | Secure channel per session |
+
+---

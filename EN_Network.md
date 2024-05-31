@@ -340,3 +340,65 @@ In summary, STP is effective at preventing network loops, but RSTP improves on S
 
 ---
 
+### 11. What is Hub & Spoke Network Architecture?
+Hub & Spoke network architecture is a foundational model widely used in various sectors that require centralized control and efficient connectivity. It's particularly effective for organizations aiming to centralize management of a main office while efficiently expanding network infrastructure.
+
+#### Structure
+- **Hub**: Acts as the central node and common connection point for all other nodes in the network. The hub is pivotal, as all data traffic flows through it, facilitating centralized management of data.
+- **Spoke**: These are the nodes that connect directly to the hub. Each spoke connects solely to the hub and not to each other, simplifying the network design by reducing the number of direct connections.
+
+#### Characteristics and Usage
+- **Centralized Management**: The architecture enables centralized control, easing the enforcement of policies and oversight of network operations.
+- **Resource Efficiency**: Centralizing essential resources at the hub enhances bandwidth management and traffic prioritization, which is crucial for large-scale networks like WANs.
+- **Scalability**: It's easy to expand the network by adding spokes, which connect back to the hub without altering existing connections.
+
+#### Advantages & Disadvantages
+- Advantages:
+  - **Simplified Infrastructure**: Lowers network complexity by limiting the number of direct connections between nodes.
+  - **Cost Efficiency**: Less infrastructure is needed compared to mesh networks, where each node is interconnected.
+  - **Streamlined Maintenance and Troubleshooting**: Centralizing administrative tasks at the hub simplifies updates and problem-solving.
+- Disadvantages:
+  - **Single Point of Failure**: The hub's critical role makes it a potential failure point that can disrupt the entire network.
+  - **Bottleneck Risks**: The hub can become a bottleneck if not adequately equipped, especially under high traffic conditions.
+- **Extended Hub & Spoke**: Introducing a secondary hub can help distribute the load and add redundancy, reducing the risks associated with a single hub setup.
+
+---
+
+### 12. IPsec vs SSL/TLS
+**IPsec (Internet Protocol Security)** and **SSL (Secure Socket Layer)** along with its successor, TLS (Transport Layer Security), are protocols used for securing network communications. Both provide data integrity, confidentiality, and authentication over the Internet, but they operate at different layers of the network stack.
+
+#### IPsec
+- **Function**: Suite of protocols for securing Internet Protocol (IP) communications by authenticating and encrypting each IP packet of a communication session.
+- **Layer**: Operates at the network layer, capable of securing all traffic that passes through it.
+- **Modes**: Includes transport mode (encrypts only the payload of each packet) and tunnel mode (encrypts the entire packet).
+- **Use Cases**: Particularly useful for setting up Virtual Private Networks (VPNs) across untrusted networks like the internet.
+
+#### SSL/TLS
+- **Function**: Protocols for securing connections between networked computers, widely used for secure communication over the internet.
+- **Layer**: Operates at the session layer, securing specific applications that are designed to utilize SSL/TLS.
+- **Features**: Uses encryption algorithms to encrypt data before transmission and uses certificates for authentication.
+- **Use Cases**: Commonly used to secure credit card transactions, data transfers, and logins on websites.
+
+#### Differences
+- **Operational Layer**:
+  - IPsec operates at the network layer.
+  - SSL/TLS operates at the session layer.
+- **Certificate Management**:
+  - SSL/TLS typically uses a hierarchy of trusted certificate authorities for endpoint authentication.
+  - IPsec can use certificates but often uses pre-shared keys or network-level authentication.
+- **Setup and Flexibility**:
+  - SSL/TLS is generally easier to set up per application.
+  - IPsec requires more comprehensive setup as it integrates into the network infrastructure.
+- **Usage Scenarios**:
+  - IPsec is favored for VPNs that secure all network traffic.
+  - SSL/TLS is preferred for securing specific applications, particularly for web security over HTTPS.
+| Feature        | IPsec                   | SSL/TLS                |
+|----------------|-------------------------|------------------------|
+| Layer          | Network (IP layer)      | Session (Application)  |
+| Security       | Encrypts entire packet  | Encrypts session data  |
+| Usage          | VPNs, site-to-site      | Web browsers, specific applications |
+| Authentication | Certificates, pre-shared keys | Certificates, often from a CA |
+| Configuration  | Complex, network-level  | Simpler, application-specific |
+| Encryption Modes | Transport and Tunnel | Secure channel per session |
+
+---
