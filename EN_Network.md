@@ -402,4 +402,18 @@ Hub & Spoke network architecture is a foundational model widely used in various 
 | Configuration  | Complex, network-level  | Simpler, application-specific |
 | Encryption Modes | Transport and Tunnel | Secure channel per session |
 
+#### SSL/TLS VPN vs IPsec VPN
+| Feature           | SSL/TLS VPN                                           | IPsec VPN                                             |
+|-------------------|-------------------------------------------------------|-------------------------------------------------------|
+| **Definition**    | A protocol used to encrypt and secure connections     | A suite of protocols used to secure Internet Protocol communications by encrypting and authenticating every IP packet in a communication session. |
+| **Encryption**    | Operates at the session layer and encrypts at the application level, securing specific applications or services. | Operates at the network layer and encrypts all traffic at the IP level, ideal for full network encryption. |
+| **Layer**         | Works at the session layer of the OSI model.          | Works at the network layer of the OSI model.          |
+| **Ease of Use**   | Generally considered easier to use and implement for standard secure web browsing via browsers. | More complex to set up and manage due to its operation at the network level and the need for more comprehensive configuration. |
+| **Authentication**| Primarily uses certificates and keys managed by a trusted certificate authority. | Can use certificates, pre-shared keys, or other authentication methods that may require more detailed configuration. |
+| **Deployment**    | Ideal for providing remote access to individual applications or services over the internet. | Best suited for full network access, site-to-site VPNs, or when secure access to an entire subnet is needed. |
+| **Flexibility**   | More flexible in web-based access and can be used without client software installation using Web SSL VPNs. | Less flexibility in terms of client setup but offers robust security features. |
+| **Typical Use Cases** | Used for secure connections to web applications, SaaS products, and other web-based resources. | Used for secure site-to-site connections, often in corporate environments where full network access is needed. |
+| **Security**      | Provides good security with easier setup and management, particularly for ad-hoc access from any internet connection. | Provides strong security at the cost of complexity, covering all data transmitted over the network. |
+
+
 ---
