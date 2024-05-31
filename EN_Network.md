@@ -392,6 +392,7 @@ Hub & Spoke network architecture is a foundational model widely used in various 
 - **Usage Scenarios**:
   - IPsec is favored for VPNs that secure all network traffic.
   - SSL/TLS is preferred for securing specific applications, particularly for web security over HTTPS.
+  
 | Feature        | IPsec                   | SSL/TLS                |
 |----------------|-------------------------|------------------------|
 | Layer          | Network (IP layer)      | Session (Application)  |
