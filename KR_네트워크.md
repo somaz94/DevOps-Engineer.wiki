@@ -494,6 +494,7 @@ SSL(and its successor, TLS - Transport Layer Security)은 네트워크로 연결
 - **인증서 관리(Management of Certificates)**: SSL은 일반적으로 신뢰할 수 있는 인증 기관의 계층 구조를 사용하여 엔드포인트의 ID를 인증한다. IPsec은 인증서를 사용할 수도 있지만 사전 공유 키나 다른 형태의 네트워크 수준 인증을 통해 관리되는 경우가 많다.
 - **유연성 및 설정(Flexibility and Setup)**: SSL은 일반적으로 애플리케이션별로 설정하고 관리하기가 더 쉬운 것으로 간주된다. 네트워크 아키텍처에 통합되는 IPsec은 더 많은 설정이 필요하고 보안 애플리케이션이 덜 세분화되어 있지만 더 넓은 적용 범위를 제공한다.
 - **사용 시나리오(Usage Scenarios)**: IPsec은 전체 네트워크 트래픽의 보안이 필요한 VPN에 선호된다. SSL은 특히 HTTP(HTTPS)를 통한 웹 사이트 보안과 같은 특정 애플리케이션에 선호된다.
+
 | Feature        | IPsec                   | SSL/TLS                |
 |----------------|-------------------------|------------------------|
 | Layer          | Network (IP layer)      | Session (Application)  |
