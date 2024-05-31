@@ -408,7 +408,7 @@ Hub & Spoke network architecture is a foundational model widely used in various 
 | **Definition**  | Protocol suite that protects Internet protocol communications by encrypting and authenticating all IP packets (TCP/UDP supported) | Protocol that encrypts and protects the connection, encrypting only the data portion (TCP/UDP supported) |
 | **Encryption**  | Works at the network layer, encrypting all traffic at the IP level and is ideal for full network encryption | Operates at the session layer and encrypts at the application level to secure specific applications or services |
 | **Protocol**    | IP        | TCP         |
-| **Tier**        | Works at the network layer of the OSI model (3) | Works at the session layer of the OSI model (6) |
+| **Tier**        | Works at the network layer of the OSI model (3 Layer) | Works at the session layer of the OSI model (6 Layer) |
 | **Ease of Use** | More complex to set up and manage. Works at network level and requires more comprehensive configuration | Easy to use and implement through your browser for standard secure web browsing |
 | **Certification** | Can use certificates, pre-shared keys, or other forms of network-level authentication | Primarily uses certificates and keys managed by a trusted certification authority |
 | **Distribution** | Best for full network access, site-to-site VPNs, or entire subnets requiring secure access | Ideal for remote access to individual applications or services via the Internet |
