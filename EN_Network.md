@@ -402,18 +402,19 @@ Hub & Spoke network architecture is a foundational model widely used in various 
 | Configuration  | Complex, network-level  | Simpler, application-specific |
 | Encryption Modes | Transport and Tunnel | Secure channel per session |
 
-#### SSL/TLS VPN vs IPsec VPN
-| Feature           | SSL/TLS VPN                                           | IPsec VPN                                             |
-|-------------------|-------------------------------------------------------|-------------------------------------------------------|
-| **Definition**    | A protocol used to encrypt and secure connections     | A suite of protocols used to secure Internet Protocol communications by encrypting and authenticating every IP packet in a communication session. |
-| **Encryption**    | Operates at the session layer and encrypts at the application level, securing specific applications or services. | Operates at the network layer and encrypts all traffic at the IP level, ideal for full network encryption. |
-| **Layer**         | Works at the session layer of the OSI model.          | Works at the network layer of the OSI model.          |
-| **Ease of Use**   | Generally considered easier to use and implement for standard secure web browsing via browsers. | More complex to set up and manage due to its operation at the network level and the need for more comprehensive configuration. |
-| **Authentication**| Primarily uses certificates and keys managed by a trusted certificate authority. | Can use certificates, pre-shared keys, or other authentication methods that may require more detailed configuration. |
-| **Deployment**    | Ideal for providing remote access to individual applications or services over the internet. | Best suited for full network access, site-to-site VPNs, or when secure access to an entire subnet is needed. |
-| **Flexibility**   | More flexible in web-based access and can be used without client software installation using Web SSL VPNs. | Less flexibility in terms of client setup but offers robust security features. |
-| **Typical Use Cases** | Used for secure connections to web applications, SaaS products, and other web-based resources. | Used for secure site-to-site connections, often in corporate environments where full network access is needed. |
-| **Security**      | Provides good security with easier setup and management, particularly for ad-hoc access from any internet connection. | Provides strong security at the cost of complexity, covering all data transmitted over the network. |
-
+#### IPsec VPN vs SSL/TLS VPN  
+| Characteristics | IPsec VPN | SSL/TLS VPN |
+|-----------------|-----------|-------------|
+| **Definition**  | Protocol suite that protects Internet protocol communications by encrypting and authenticating all IP packets (TCP/UDP supported) | Protocol that encrypts and protects the connection, encrypting only the data portion (TCP/UDP supported) |
+| **Encryption**  | Works at the network layer, encrypting all traffic at the IP level and is ideal for full network encryption | Operates at the session layer and encrypts at the application level to secure specific applications or services |
+| **Protocol**    | IP        | TCP         |
+| **Tier**        | Works at the network layer of the OSI model (3) | Works at the session layer of the OSI model (6) |
+| **Ease of Use** | More complex to set up and manage. Works at network level and requires more comprehensive configuration | Easy to use and implement through your browser for standard secure web browsing |
+| **Certification** | Can use certificates, pre-shared keys, or other forms of network-level authentication | Primarily uses certificates and keys managed by a trusted certification authority |
+| **Distribution** | Best for full network access, site-to-site VPNs, or entire subnets requiring secure access | Ideal for remote access to individual applications or services via the Internet |
+| **Flexibility** | Provides strong security features with less flexibility in client settings | More flexible for web-based access and can be used without installing client software using Web SSL VPN |
+| **Typical Use Cases** | Preferred for securing site-to-site connections, often used in corporate environments | Commonly used to secure connections to web applications, SaaS products, and other web-based resources |
+| **Security** | Offers strong security at the cost of complexity, covering all data transmitted over the network | Provides good security and is easy to set up and manage over an Internet connection, especially for temporary access |
+| **Features**  | Requires 2 server devices, requires software installation, can be used as if connected directly to a private network | Requires 1 server device, uses only a web browser, connects through SSL portal |
 
 ---
