@@ -369,7 +369,7 @@ There are several tools available to build and manage CI/CD pipelines. Some of t
 
 ---
 
-### 11. What is APM?
+### 11. What is APM(Application Performance Monitoring)?
 **Application Performance Monitoring (APM)** refers to the process of using software tools and telemetry data to monitor the performance of business-critical applications. APM helps IT professionals detect and diagnose complex application performance issues to ensure applications meet expected service levels.
 
 #### APM main components
