@@ -368,3 +368,23 @@ There are several tools available to build and manage CI/CD pipelines. Some of t
 - **TeamCity**: A build management and continuous integration server provided by JetBrains. It supports a variety of programming languages ​​and technologies and has a comprehensive feature set.
 
 ---
+
+### 11. What is APM?
+**Application Performance Monitoring (APM)** refers to the process of using software tools and telemetry data to monitor the performance of business-critical applications. APM helps IT professionals detect and diagnose complex application performance issues to ensure applications meet expected service levels.
+
+#### APM main components
+APM typically includes several key components:
+- **Performance Metrics**: APM tools collect data on various performance indicators, including response time, transaction volume, error rate, and system resource usage.
+- **Real-time monitoring**: APM provides real-time monitoring of applications to quickly detect performance abnormalities and interruptions.
+- **End User Monitoring**: Track how end users interact with your application and how application performance impacts the user experience. This may include analyzing browser and mobile app performance.
+- **Distributed tracing and transaction profiling**: APM tools can trace and visualize transactions across various services and components within a distributed architecture. This helps pinpoint where delays or failures occur in the transaction chain.
+- **Analysis and Reporting**: APM solutions provide analytics tools to process collected data, identify patterns, predict potential problems, and provide actionable insights.
+- **Application topology discovery**: Modern APM tools can automatically discover and map the various components and dependencies of an application, providing a comprehensive view of the application architecture.
+
+#### APM tools
+- **Dynatrace**: Known for its deep monitoring capabilities and extensive automation to detect and diagnose performance issues.
+- **New Relic**: Provides comprehensive application and infrastructure monitoring with powerful analytics capabilities.
+- **Datadog**: Focuses on cloud environments and provides monitoring of servers, databases, tools, and services.
+- **AppDynamics**: Focuses on detailed application performance insights and business performance monitoring.
+
+---
