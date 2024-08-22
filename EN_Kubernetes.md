@@ -840,3 +840,25 @@ spec:
 - **Performance**: Keep an eye on the performance impact of your custom controllers, especially in large-scale clusters.
 
 ---
+
+### 15. What is Kubernetes Garbage Collection (GC)?
+The Kubernetes Garbage Collection (GC) is a system that automatically manages resource cleanups, primarily with an emphasis on removing unused objects, such as pods, containers, images, and other Kubernetes resources. There are three main types of Garbage Collection in Kubernetes.
+- Garbage Collection of Pods and Controllers
+- Container Image Garbage Collection
+- Resource Finalizers
+
+#### Kubernetes Garbage Collection Workflow
+```mermaid
+flowchart TB
+    api["API Server"] -- "Receives Updates and Watches" --> ct["Controller"]
+    ct -- "Manages Resources" --> rs["ReplicaSet, Deployments, etc."]
+    rs -- "Owns" --> pods["Pods"]
+    
+    ct -- "Detects Deletions & Updates" --> gc["Garbage Collector"]
+    gc -- "Removes Orphans" --> pods
+    
+    kubelet["Kubelet"] -- "Manages Pod Lifecycle" --> node["Node"]
+    kubelet -- "Performs Image GC" --> img["Container Images"]
+```
+
+---
