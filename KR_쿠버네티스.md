@@ -936,7 +936,7 @@ Kubernetes GC(Garbage Collection)는 주로 파드, 컨테이너, 이미지 및 
 - Resource Finalizers
 
 #### Kubernetes Garbage Collection Workflow
-```Mermaid
+```mermaid
 flowchart TB
     api["API Server"] -- "Receives Updates and Watches" --> ct["Controller"]
     ct -- "Manages Resources" --> rs["ReplicaSet, Deployments, etc."]
