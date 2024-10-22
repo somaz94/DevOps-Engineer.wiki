@@ -918,3 +918,28 @@ graph LR
 ```
 
 ---
+
+### 17. Kubernetes imagePullPolicy
+
+In Kubernetes, `imagePullPolicy` is a setting that controls how and when container images are pulled from the container registry. This is configured for each container in the Pod specification and determines whether Kubernetes should pull the image from the registry or use a locally cached version. There are three main `imagePullPolicy` values:
+- Always
+- IfNotPresent
+- Never
+
+#### Always
+- Kubernetes always pulls the image from the registry whenever a Pod is created, even if the image already exists on the node.
+- This is useful if you frequently update images in your container registry without changing the image tag (e.g., using the 'latest' tag or a fixed tag for continuous deployment).
+
+#### IfNotPresent
+- Kubernetes pulls the image from the registry only if the image is not yet on the node. If the image exists locally, it uses the cached version.
+- This is the default policy if a specific image tag (other than 'latest') is used. It helps reduce the time and bandwidth required to pull the image if the same image is already available on the node.
+
+#### Never
+- Kubernetes does not pull the image from the registry and expects the image to already exist on the node.
+- This is useful in environments where you manually preload container images on nodes or want to avoid pulling images from external sources.
+
+#### Preferences
+- **Use the latest tag**: When you use the `latest` tag, Kubernetes defaults to setting the image pull policy to `Always`.
+- **Use other tags**: If you specify a tag that is not the `latest` tag, Kubernetes defaults to `IfNotPresent`.
+
+---
