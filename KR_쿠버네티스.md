@@ -995,7 +995,7 @@ lifecycle:
 3. 애플리케이션은 terminationGracePeriodSeconds 내에 SIGTERM 신호를 처리하고, 정리 작업을 수행한다.
 4. terminationGracePeriodSeconds 내에 컨테이너가 종료되지 않으면 Kubernetes는 SIGKILL을 보내 컨테이너를 강제로 종료한다.
 ```mermaid
-graph TD
+graph LR
     A[Pod termination request] --> B[SIGTERM sent to Pod]
     B --> C{preStop hook defined?}
     C -- Yes --> D[Execute preStop hook]
