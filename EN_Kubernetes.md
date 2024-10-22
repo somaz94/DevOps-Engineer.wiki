@@ -943,3 +943,44 @@ In Kubernetes, `imagePullPolicy` is a setting that controls how and when contain
 - **Use other tags**: If you specify a tag that is not the `latest` tag, Kubernetes defaults to `IfNotPresent`.
 
 ---
+
+### 18. Kubernetes Deployment Strategy
+
+In Kubernetes, **deployment strategies** define how to update a Pod (or set of Pods) when deploying a new application version or container image. There are two main deployment strategies:
+- **RollingUpdate** (default strategy)
+- **Recreate**
+
+#### RollingUpdate (default)
+- **RollingUpdate** is the default and most widely used strategy in Kubernetes. It gradually updates Pods within a deployment.
+- During a rolling update, Kubernetes creates new versions of Pods while simultaneously terminating older Pods in small batches. Downtime is minimal as some Pods continue to run during the process.
+- This strategy is ideal if you need to maintain **high availability**.
+
+Key configuration options:
+- `maxUnavailable`: Specifies the maximum number (or percentage) of Pods that can be unavailable during the update. For example, `maxUnavailable: 25%` means that up to 25% of Pods may go down during an update.
+- `maxSurge`: Specifies the maximum number (or percentage) of additional Pods that can be temporarily created beyond the desired number of replicas. For example, `maxSurge: 1` means that one additional Pod can be created temporarily during an update.
+
+- **Advantage**: Updates and deploys new Pods incrementally, so there is no service downtime.
+- **Use case**: Ideal for production environments that require continuous availability during updates.
+```yaml
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1  
+      maxSurge: 1        
+```
+
+#### Recreate
+- In the **Recreate** strategy, Kubernetes deletes all existing Pods before creating new ones.
+- This strategy ensures that old applications are fully stopped when a new version is deployed.
+
+- **Advantages**: Simple; terminates all existing instances before cleanly deploying the new version.
+- **Disadvantages**: All Pods are terminated until new Pods are created, resulting in downtime.
+- **Use case**: Suitable for applications where short downtime is acceptable or where the previous version must be fully stopped before deployment.
+```yaml
+spec:
+  strategy:
+    type: Recreate
+```
+
+---
