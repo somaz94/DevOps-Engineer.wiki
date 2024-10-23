@@ -12,6 +12,7 @@ Welcome to the DevOps Engineer's Wiki. This Wiki serves as a central repository 
 - [KR_가상화](https://github.com/somaz94/DevOps-Engineer/wiki/KR_%EA%B0%80%EC%83%81%ED%99%94)
 - [KR_클라우드](https://github.com/somaz94/DevOps-Engineer/wiki/KR_%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C)
 - [KR_IT용어](https://github.com/somaz94/DevOps-Engineer/wiki/KR_IT%EC%9A%A9%EC%96%B4)
+- [KR_AWS](https://github.com/somaz94/DevOps-Engineer/wiki/KR_AWS)
 
 <br/>
 
