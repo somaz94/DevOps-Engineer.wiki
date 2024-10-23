@@ -8,8 +8,8 @@ AWS Assume Role is a way to obtain temporary security credentials (access keys, 
 #### Example of using Assume Role
 The following is how to use Assume Role to grant account A access to account B's EKS resources.
 
-#### 1. Create IAM Role in Account B
-- 1-1. Create an IAM role in Account B with a trust policy that allows Account A to assume this role. This role grants permission to manage EKS resources in Account B.
+#### Create IAM Role in Account B
+Create an IAM role in Account B with a trust policy that allows Account A to assume this role. This role grants permission to manage EKS resources in Account B.
 
 Example of creating the AssumeRole role in Account B:
 ```json
@@ -26,10 +26,10 @@ Example of creating the AssumeRole role in Account B:
   ]
 }
 ```
-- 1-2. Attach EKS permissions to the role in Account B. Attach required EKS policies, such as AmazonEKSClusterPolicy or custom permissions, to the role to manage EKS resources.
+Attach EKS permissions to the role in Account B. Attach required EKS policies, such as AmazonEKSClusterPolicy or custom permissions, to the role to manage EKS resources.
 
-#### 2. Create an IAM policy in Account A
-- 2-1. In Account A, create an IAM policy that allows users or services in Account A to assume roles in Account B.
+#### Create an IAM policy in Account A
+In Account A, create an IAM policy that allows users or services in Account A to assume roles in Account B.
 
 Example Account A policy:
 ```json
@@ -48,8 +48,8 @@ Example Account A policy:
 ```
 - Attach this policy to the required user, group, or role in Account A.
 
-#### 3. Assuming the role in Account A
-- 3-1. A user or service that has the Assume Role policy in Account A can now assume the role in Account B using the AWS CLI, SDK, or AWS Console.
+#### Assuming the role in Account A
+A user or service that has the Assume Role policy in Account A can now assume the role in Account B using the AWS CLI, SDK, or AWS Console.
 
 AWS CLI example:
 ```bash
@@ -59,8 +59,8 @@ aws sts assume-role \
 ```
 - This command provides temporary credentials (access key, secret key, and session token) that Account A can use to access and manage EKS resources in Account B.
 
-#### 4. Using temporary credentials for access
-- 4-1. After assuming the role, you can use your temporary credentials to interact with EKS resources in Account B with the permissions of Account A.
+#### Using temporary credentials for access
+After assuming the role, you can use your temporary credentials to interact with EKS resources in Account B with the permissions of Account A.
 
 Example of updating kubeconfig to manage an EKS cluster in Account B:
 ```bash
