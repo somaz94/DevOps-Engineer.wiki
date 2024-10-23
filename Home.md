@@ -24,5 +24,5 @@ Welcome to the DevOps Engineer's Wiki. This Wiki serves as a central repository 
 - [EN_Virtualization](https://github.com/somaz94/DevOps-Engineer/wiki/EN_Virtualization)
 - [EN_Cloud](https://github.com/somaz94/DevOps-Engineer/wiki/EN_Cloud)
 - [EN_IT_Terminology](https://github.com/somaz94/DevOps-Engineer/wiki/EN_IT_Terminology)
-
+- [EN_AWS](https://github.com/somaz94/DevOps-Engineer/wiki/EN_AWS)
 
