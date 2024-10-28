@@ -135,3 +135,54 @@ Unix와 마찬가지로 다중 사용자, 다중작업 다중 스레드를 지�
 | `which` | 셸 명령어의 전체 경로를 보여준다. |
 
 ---
+
+### 6. /etc/skel
+/etc/skel 디렉토리는 Ubuntu를 포함한 Linux/Unix 시스템의 "템플릿" 디렉토리이다. useradd 또는 adduser와 같은 도구를 사용하여 새 사용자 계정을 생성하면 `/etc/skel` 의 내용이 새 사용자의 홈 디렉토리(예: `/home/username` )에 복사된된. 이렇게 하면 새 사용자가 몇 가지 기본 구성 파일과 디렉터리 구조로 시작할 수 있다.
+
+#### /etc/skel 디렉토리 목적
+- `/etc/skel` 내부의 파일과 디렉터리는 새로운 사용자에게 `.bashrc, .bash_profile` 또는 `.profile`과 같은 기본 구성 파일과 때로는 `Documents,Downloads,etc..` 와 같은 디렉토리를 제공하기 위한 것이다.
+- 이러한 기본 구성 파일은 환경 변수, 셸 동작, 기본 경로 등을 설정한다.
+- 시스템 관리자는 `/etc/skel` 의 내용을 수정하여 새로운 사용자를 위한 기본 환경을 사용자 정의할 수 있다. 예를 들어 특정 스크립트, 환경 변수 또는 사전 정의된 디렉터리 구조를 추가할 수 있다.
+
+#### /etc/skel의 공통 파일
+- `.bashrc`: 사용자가 새 셸을 열 때 실행되는 bash 셸 구성 파일
+- `.profile`: 사용자 환경을 구성하기 위해 로그인 세션 중에 실행되는 스크립트
+- `.bash_profile`: bash 쉘 사용자를 위한 .profile의 대안으로 로그인 시 실행
+- `.bash_logout`: 사용자가 셸 세션에서 로그아웃할 때 실행되는 스크립트
+
+#### /etc/skel 활용
+- 예를 들어, 모든 신규 사용자가 프롬프트를 사용자 정의하는 `.bashrc` 파일을 받도록 하려면 `.bashrc` 파일을 `/etc/skel` 에 배치할 수 있다. 새 사용자를 생성하면 이 `.bashrc` 파일이 홈 디렉토리에 복사되고 사용자는 자동으로 사용자 정의된 프롬프트를 갖게 된다.
+```bash
+somaz /etc/skel$ ls -al
+total 20
+drwxr-xr-x   2 root root 4096 Apr 21  2022 .
+drwxr-xr-x 119 root root 4096 Oct 24 17:25 ..
+-rw-r--r--   1 root root  220 Feb 25  2020 .bash_logout
+-rw-r--r--   1 root root 3771 Feb 25  2020 .bashrc
+-rw-r--r--   1 root root  807 Feb 25  2020 .profile
+```
+
+#### /etc/skel 사용방법
+`-m` 옵션과 함께 `useradd` 를 사용하거나 `adduser` 를 사용하여 새 사용자를 생성하면 `/etc/skel` 의 파일과 디렉터리가 새 사용자의 홈 디렉터리에 자동으로 복사된다.
+```bash
+sudo useradd -m somaz
+```
+- 이 명령은 새로운 사용자 somaz를 생성하고 /etc/skel의 내용을 /home/somaz에 복사된다.
+- `-m` 옵션(또는 다른 도구에서 이에 상응하는 옵션)을 사용하지 않으면 사용자의 홈 디렉터리가 생성되지 않으며 `/etc/skel` 의 파일이 복사되지 않는다.
+
+#### 이미 생성된 유저에게 /etc/skel 적용하는 방법
+가끔식 또는 실수로 인해 `-m` 옵션을 붙이지 않거나 오류로 인해 skel이 복사되지 않아서, home 디렉토리가 생성되지 않는 경우가 있다.
+해결 방법은 아래와 같다.
+```bash
+sudo su -
+
+sudo mkdir /home/somaz
+sudo cp -r /etc/skel/. /home/somaz
+sudo chown -R somaz:somaz /home/somaz
+
+# vi /etc/passwd
+somaz:x:1001:1001::/home/somaz:/bin/sh -> somaz:x:1001:1001::/home/somaz:/bin/bash
+```
+- 위와 같이 적용하면 정상적으로 home 디렉토리가 생성되면서 bash shell이 적용되고 home 디렉토리에 `/etc/skel` 의 모든 파일이 복사된다.
+
+---
