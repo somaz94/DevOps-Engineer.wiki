@@ -66,3 +66,70 @@ aws eks --region us-west-2 update-kubeconfig --name eks-cluster \
 
 ---
 
+### 2. AWS Ingress Group
+- AWS에서 ingress group은 여러 개의 ingress 리소스를 하나의 로드 밸런서(ALB)로 통합하여 관리할 수 있게 해주는 기능이이. 
+- 이를 통해 여러 Kubernetes 네임스페이스나 서로 다른 팀의 애플리케이션들이 같은 ALB를 공유하면서도 각기 다른 Ingress 규칙을 설정할 수 있다. 
+- ingress group을 사용하면 네트워크 리소스를 절약하고 관리 효율성을 높일 수 있다.
+- 기본적으로 ingress는 ingress group에 속하지 않으며, ingress는 "implicit IngressGroup" 이며 즉, 독립적인 엔터티로 존재한다.
+
+#### Ingress Group 이름 설정
+- `alb.ingress.kubernetes.io/group.name` 어노테이션을 사용하여 그룹 이름을 정의한다.
+- 동일한 그룹 이름을 가진 ingress 리소스는 하나의 ALB를 공유하게 된다.
+- ingress group에 할당된 ALB는 `ingress.k8s.aws/stack` 이이는 AWS 태그를 검색하여 찾는다.(리스너 규칙의 태그로 되어있음) 이 태그의 값으로 IngressGroup의 이름을 가지게 된다.
+- ingress group을 사용하지 않은 리소스들은 태그 값은 `namespace/ingressname` 형식으로 설정한다.
+- ingress 리소스에 할당된 groupName을 변경하면, Ingress는 기존 그룹에서 새로운 IngressGroup으로 이동하게 되며, 새로운 IngressGroup의 ALB에서 관리된다.
+- 만약 새로운 IngressGroup에 ALB가 없다면, 새로운 ALB가 자동으로 생성된다.
+- ingress group의 ALB는 ingress group의 이름을 값으로 하는 AWS 태그 `ingress.k8s.aws/` 스택 태그를 검색하여 찾을 수 있다.
+- example: `alb.ingress.kubernetes.io/group.name: my-team.awesome-group`
+
+#### Ingress Group 순위 설정
+- `alb.ingress.kubernetes.io/group.order` 어노테이션을 사용해 순서를 지정할 수 있다.
+- 낮은 숫자의 order 값을 가진ㅑingress 규칙이 우선 적용되며, 동일한 path나 host에 대해 특정 우선순위를 지정할 수 있다.
+- example: `alb.ingress.kubernetes.io/group.order: 10`
+
+#### Ingress Group 예시
+아래 예시에서 두 개의 ingress 리소스가 `my-shared-group` 이라는 그룹을 공유하게 되어 하나의 ALB에서 요청을 처리한다.
+```yaml
+# Ingress for Service A
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: service-a-ingress
+  annotations:
+    alb.ingress.kubernetes.io/group.name: "my-shared-group"
+    alb.ingress.kubernetes.io/group.order: "10"
+spec:
+  rules:
+    - host: "service-a.example.com"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: service-a
+                port:
+                  number: 80
+
+# Ingress for Service B
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: service-b-ingress
+  annotations:
+    alb.ingress.kubernetes.io/group.name: "my-shared-group"
+    alb.ingress.kubernetes.io/group.order: "20"
+spec:
+  rules:
+    - host: "service-b.example.com"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: service-b
+                port:
+                  number: 80
+```
+- `service-a` 와 `service-b` 가 각각 ingress 그룹 `my-shared-group` 에 속하게 되며, `service-a` 가 `order` 10으로 우선 적용된다.

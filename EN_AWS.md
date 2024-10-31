@@ -70,3 +70,72 @@ aws eks --region us-west-2 update-kubeconfig --name eks-cluster \
 - You can now use kubectl from Account A to manage the EKS cluster in Account B.
 
 ---
+
+### 2. AWS Ingress Group
+- In AWS, ingress group is a function that allows you to manage multiple ingress resources by consolidating them into one load balancer (ALB).
+- This allows multiple Kubernetes namespaces or applications from different teams to share the same ALB and set different Ingress rules.
+- Using an ingress group can save network resources and increase management efficiency.
+- Basically, ingress does not belong to an ingress group, and ingress is an "implicit IngressGroup", that is, it exists as an independent entity.
+
+#### Ingress Setting the group name
+- Define the group name using the `alb.ingress.kubernetes.io/group.name` annotation.
+- Ingress resources with the same group name share one ALB.
+- Ingress resources assigned to the ingress group ALB search for the AWS tag `ingress.k8s.aws/stack` (it is a tag in the listener rule). The value of this tag is the name of the IngressGroup.
+- Resources that do not use the ingress group set the tag value in the format `namespace/ingressname`.
+- If you change the groupName assigned to the ingress resource, Ingress will be moved from the existing group to the new IngressGroup and managed in the ALB of the new IngressGroup.
+- If the ALB for the new IngressGroup does not exist, a new ALB is automatically created.
+- The ALB of the ingress group can be found by searching the AWS tag `ingress.k8s.aws/stack` with the name of the ingress group as the value.
+- Example: `alb.ingress.kubernetes.io/group.name: my-team.awesome-group`
+
+#### Setting Ingress Group ranking
+- You can specify the order using the `alb.ingress.kubernetes.io/group.order` annotation.
+- Ingress rules with lower numeric order values are applied first, and specific priorities can be specified for the same path or host.
+- Example: `alb.ingress.kubernetes.io/group.order: 10`
+
+### Ingress Group Example
+In the example below, two ingress resources share a group called `my-shared-group` and requests are processed by one ALB.
+
+```yaml
+# Ingress for Service A
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: service-a-ingress
+  annotations:
+    alb.ingress.kubernetes.io/group.name: "my-shared-group"
+    alb.ingress.kubernetes.io/group.order: "10"
+spec:
+  rules:
+    - host: "service-a.example.com"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: service-a
+                port:
+                  number: 80
+
+# Ingress for Service B
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: service-b-ingress
+  annotations:
+    alb.ingress.kubernetes.io/group.name: "my-shared-group"
+    alb.ingress.kubernetes.io/group.order: "20"
+spec:
+  rules:
+    - host: "service-b.example.com"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: service-b
+                port:
+                  number: 80
+```
+- `service-a` and `service-b` will each belong to the ingress group `my-shared-group`, and `service-a` will be applied first as `order` 10.
