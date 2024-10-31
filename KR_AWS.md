@@ -1,4 +1,4 @@
-### 1. AWS Assume Role
+### 1. Assume Role
 AWS Assume Role은 다른 계정의 AWS 리소스에 액세스하거나 동일한 계정 내에서 다른 권한으로 액세스하기 위해 임시 보안 자격 증명(액세스 키, 보안 액세스 키 및 세션 토큰)을 얻는 방법이다.
 - `sts:AssumeRole` 작업을 사용하면 다른 AWS 계정이나 자신의 계정 내에 존재하는 역할을 맡을 수 있다. 역할을 맡으면 해당 역할과 관련된 권한을 일시적으로 획득하게 된다.
 - **교차 계정 액세스**: 다른 AWS 계정의 역할을 맡아 해당 계정의 리소스에 액세스할 수 있다.
@@ -66,7 +66,7 @@ aws eks --region us-west-2 update-kubeconfig --name eks-cluster \
 
 ---
 
-### 2. AWS Ingress Group
+### 2. Ingress Group
 - AWS에서 ingress group은 여러 개의 ingress 리소스를 하나의 로드 밸런서(ALB)로 통합하여 관리할 수 있게 해주는 기능이이. 
 - 이를 통해 여러 Kubernetes 네임스페이스나 서로 다른 팀의 애플리케이션들이 같은 ALB를 공유하면서도 각기 다른 Ingress 규칙을 설정할 수 있다. 
 - ingress group을 사용하면 네트워크 리소스를 절약하고 관리 효율성을 높일 수 있다.
@@ -133,6 +133,39 @@ spec:
                   number: 80
 ```
 - `service-a` 와 `service-b` 가 각각 ingress 그룹 `my-shared-group` 에 속하게 되며, `service-a` 가 `order` 10으로 우선 적용된다.
+
+#### Reference
+- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md
+
+---
+
+###  3. Ingress Traffic Listening
+
+#### listen-ports
+- ALB가 수신하는 포트를 지정헌다.
+- Example: `alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}, {"HTTP": 8080}, {"HTTPS": 8443}]'`
+- IngressGroup 내의 모든 Ingress에 적용되므로 각 Ingress는 고유한 포트를 정의할 수 있으며 규칙은 각 Ingress에 지정된 포트에만 적용된다.
+- 동일한 수신 포트가 IngressGroup 내의 여러 Ingress에 의해 정의된 경우 IngressGroup의 순서에 따라ㅈ적용된다.
+- 기본값: `listen-ports` 가 지정되지 않은 경우 인증서가 사용되지 않으면 기본값은 `{"HTTP": 80}` 이고 인증서가 제공되면 `{"HTTPS": 443}`이이다.
+- 경고: 동일한 그룹 내에서는 중복된 로드 밸런서 포트를 가질 수 없다. (예외 : `alb.ingress.kubernetes.io/group.order: 10` 지정 
+- ALB가 그룹의 모든 Ingress에 대해 이러한 설정을 통합하므로 IngressGroup 내 하나의 Ingress에서 `listen-ports` 를 정의하는 것으로 충분하다.
+
+#### ssl-redirect
+- HTTP 트래픽이 리디렉션되는 포트(일반적으로 HTTPS 포트 443)를 지정하여 SSL 리디렉션을 활성화한다.
+- Example: `alb.ingress.kubernetes.io/ssl-redirect: '443'`
+- SSL 리디렉션(ssl-redirect)는 IngressGroup에 정의된 경우 그룹 내의 모든 Ingress에 영향을 준다.
+- SSL 리디렉션이 활성화되면 모든 HTTP listener는 기본적으로 다른 HTTP 규칙을 무시하고 HTTPS로 리디렉션하도록 구성된다.
+
+#### etc
+- `alb.ingress.kubernetes.io/ip-address-type`
+  - ALB가 IPv4 및 IPv6 트래픽 지원을 위해 `ipv4` 또는 `dualstack` 을 사용해야 하는지 여부를 지정할 수 있다.
+  - Example: `alb.ingress.kubernetes.io/ip-address-type: ipv4 or dualstack`
+  - ipv4: IPv4 주소만 사용하도록 ALB를 구성합니다. 즉, IPv4 트래픽을 독점적으로 처리한다.
+  - dualstack: ALB가 IPv4 및 IPv6 트래픽을 모두 지원할 수 있다. `dualstack` 으로 설정된 경우 ALB는 IPv4 및 IPv6 주소를 갖게 되어 두 주소 유형 모두에서 트래픽을 라우팅할 수 있다.
+- `alb.ingress.kubernetes.io/customer-owned-ipv4-pool`
+  - Outpost 환경을 사용할 때 ALB에 대한 고객 소유 IPv4 주소 풀을 지정한다.
+  - 경고: 이 주석은 변경할 수 없다다 이를 변경하거나 제한하려면 Ingress를 다시 생성해야 한다.
+  - Example: `alb.ingress.kubernetes.io/customer-owned-ipv4-pool: ipv4pool-coip-xxxxxxx`
 
 #### Reference
 - [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md

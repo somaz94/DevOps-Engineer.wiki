@@ -1,4 +1,4 @@
-### 1. AWS Assume Role
+### 1. Assume Role
 AWS Assume Role is a way to obtain temporary security credentials (access keys, secret access keys, and session tokens) to access AWS resources in another account or with different permissions within the same account.
 
 - The `sts:AssumeRole` action allows you to assume a role that exists in another AWS account or within your own account. When you assume a role, you temporarily gain the permissions associated with that role.
@@ -71,7 +71,7 @@ aws eks --region us-west-2 update-kubeconfig --name eks-cluster \
 
 ---
 
-### 2. AWS Ingress Group
+### 2. Ingress Group
 - In AWS, ingress group is a function that allows you to manage multiple ingress resources by consolidating them into one load balancer (ALB).
 - This allows multiple Kubernetes namespaces or applications from different teams to share the same ALB and set different Ingress rules.
 - Using an ingress group can save network resources and increase management efficiency.
@@ -92,7 +92,7 @@ aws eks --region us-west-2 update-kubeconfig --name eks-cluster \
 - Ingress rules with lower numeric order values are applied first, and specific priorities can be specified for the same path or host.
 - Example: `alb.ingress.kubernetes.io/group.order: 10`
 
-### Ingress Group Example
+#### Ingress Group Example
 In the example below, two ingress resources share a group called `my-shared-group` and requests are processed by one ALB.
 
 ```yaml
@@ -142,5 +142,32 @@ spec:
 
 #### Reference
 - [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md
+
+---
+
+### 3. Ingress Traffic Listening
+
+#### listen-ports- Specifies the ports on which the ALB listens.
+- Example: `alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}, {"HTTP": 8080}, {"HTTPS": 8443}]'`- Applies to all Ingresses within an IngressGroup, so each Ingress can define its own port, and the rule only applies to the ports specified for each Ingress.
+- If the same listening port is defined by multiple Ingresses within an IngressGroup, it is applied according to the order of the IngressGroup.
+- Default: If `listen-ports` is not specified and no certificate is used, the default is `{"HTTP": 80}` and, if a certificate is provided, `{"HTTPS": 443}`.
+- WARNING: You cannot have duplicate load balancer ports within the same group. (Exception: Specifying `alb.ingress.kubernetes.io/group.order: 10`)
+- Defining `listen-ports` on one Ingress within an IngressGroup is sufficient, as the ALB consolidates these settings for all Ingresses in the group.
+
+#### ssl-redirect- Enables SSL redirect by specifying the port to which HTTP traffic is redirected (usually HTTPS port 443).
+- Example: `alb.ingress.kubernetes.io/ssl-redirect: '443'`- SSL redirect (`ssl-redirect`), if defined in an IngressGroup, affects all Ingresses within the group.
+- When SSL redirect is enabled, all HTTP listeners are configured to redirect to HTTPS by default, ignoring other HTTP rules.
+
+#### etc- **`alb.ingress.kubernetes.io/ip-address-type`**:
+  - Allows you to specify whether the ALB should use `ipv4` or `dualstack` to support IPv4 and IPv6 traffic.
+  - Example: `alb.ingress.kubernetes.io/ip-address-type: ipv4 or dualstack`  - **ipv4**: Configures the ALB to use only IPv4 addresses, meaning that the ALB handles IPv4 traffic exclusively.
+  - **dualstack**: The ALB will have both IPv4 and IPv6 addresses and can route traffic for both address types.
+
+- **`alb.ingress.kubernetes.io/customer-owned-ipv4-pool`**:
+  - Specifies a customer-owned IPv4 address pool for the ALB when using an Outpost environment.
+  - **Warning**: This annotation cannot be changed. To change or restrict it, you must recreate the Ingress.
+  - Example: `alb.ingress.kubernetes.io/customer-owned-ipv4-pool: ipv4pool-coip-xxxxxxx`
+
+#### Reference- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
 
 ---
