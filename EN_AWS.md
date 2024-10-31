@@ -139,3 +139,8 @@ spec:
                   number: 80
 ```
 - `service-a` and `service-b` will each belong to the ingress group `my-shared-group`, and `service-a` will be applied first as `order` 10.
+
+#### Reference
+- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md
+
+---
