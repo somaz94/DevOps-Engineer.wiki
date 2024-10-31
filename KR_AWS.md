@@ -159,7 +159,7 @@ spec:
 
 #### Reference
 
-- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md
+- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
 
 ---
 
@@ -196,6 +196,23 @@ spec:
 
 #### Reference
 
-- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md
+- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
+
+---
+
+### 4. Ingress Traffic Routing
+- `alb.ingress.kubernetes.io/load-balancer-name`
+  - IngressGroup 내의 모든 Ingress는 동일한 load balancer 이름을 사용해야 한다.
+  - 이름은 32자를 초과할 수 없으며, 초과 시 오류가 발생한다.
+- `alb.ingress.kubernetes.io/target-type`
+  - `instance` 모드는 서비스를 위해 열린 NodePort의 클러스터 내 모든 ec2 인스턴스로 트래픽을 라우팅한다.
+  - `instance` 모드 사용시에는 서비스는 반드시 `NodePort` or `Loadbalacner` type을 사용해야 한다.
+  - `ip` 모드는 모든 트래픽을 pod로 라우팅한다.
+  - 네트워크 플러그인은 pod IP가 `ip` 모드를 사용하려면 ENI의 보조 IP 주소를 사용해야 한다.
+  - [amazon-vpc-cni-k8s](https://github.com/aws/amazon-vpc-cni-k8s)
+  - sticky session이 애플리케이션 로드 밸런서와 함께 작동하려면 `ip` 모드가 필하하다. ip 모드를 사용할 때 서비스 유형은 중요하지 않다.
+- `alb.ingress.kubernetes.io/target-node-labels`
+  - 인스턴스 대상 유형의 target group 등록에 포함할 노드를 지정한다.
+  - Example: `alb.ingress.kubernetes.io/target-node-labels: label1=value1, label2=value2`
 
 ---

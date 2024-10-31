@@ -161,7 +161,7 @@ spec:
 
 #### Reference
 
-- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md
+- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
 
 ---
 
@@ -191,6 +191,8 @@ spec:
   - **Warning**: This annotation cannot be changed. To change or restrict it, you must recreate the Ingress.
   - Example: `alb.ingress.kubernetes.io/customer-owned-ipv4-pool: ipv4pool-coip-xxxxxxx`
 
-#### Reference- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
+#### Reference
+
+- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
 
 ---
