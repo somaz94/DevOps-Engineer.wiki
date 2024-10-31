@@ -1,16 +1,21 @@
 ### 1. Assume Role
+
 AWS Assume Role은 다른 계정의 AWS 리소스에 액세스하거나 동일한 계정 내에서 다른 권한으로 액세스하기 위해 임시 보안 자격 증명(액세스 키, 보안 액세스 키 및 세션 토큰)을 얻는 방법이다.
+
 - `sts:AssumeRole` 작업을 사용하면 다른 AWS 계정이나 자신의 계정 내에 존재하는 역할을 맡을 수 있다. 역할을 맡으면 해당 역할과 관련된 권한을 일시적으로 획득하게 된다.
 - **교차 계정 액세스**: 다른 AWS 계정의 역할을 맡아 해당 계정의 리소스에 액세스할 수 있다.
 - **동일 계정 내**: 현재 명령을 실행하는 사용자 또는 서비스와 다른 권한을 가진 역할을 맡는다.
 
 #### Assume Role 사용 예시
+
 - 다음은 Assume Role 을 사용하여 계정 B의 EKS 리소스에 대한 계정 A 액세스 권한을 부여하는 방법이다.
 
 #### 계정 B에서 IAM 역할 생성
+
 - 계정 B에서 계정 A가 이 역할을 맡도록 허용하는 신뢰 정책을 사용하여 IAM 역할을 생성한다. 이 역할은 계정 B에서 EKS 리소스를 관리할 수 있는 권한을 부여한다.
 
 계정 B에 AssumeRole 역할 생성 예시:
+
 ```json
 {
   "Version": "2012-10-17",
@@ -18,18 +23,22 @@ AWS Assume Role은 다른 계정의 AWS 리소스에 액세스하거나 동일�
     {
       "Effect": "Allow",
       "Principal": {
-        "AWS": "arn:aws:iam::123456789012:root"  // Account A ID
+        "AWS": "arn:aws:iam::123456789012:root" // Account A ID
       },
       "Action": "sts:AssumeRole"
     }
-  ]}
+  ]
+}
 ```
+
 - 계정 B의 역할에 EKS 권한을 연결한다. EKS 리소스를 관리하기 위해 `AmazonEKSClusterPolicy` 또는 사용자 지정 권한과 같은 필수 EKS 정책을 역할에 연결한다.
 
 #### 계정 A에서 IAM 정책 생성
+
 - 계정 A에서 계정 A의 사용자 또는 서비스가 계정 B의 역할을 맡도록 허용하는 IAM 정책을 생성한다.
 
 계정 A 정책 예시:
+
 ```json
 {
   "Version": "2012-10-17",
@@ -37,42 +46,52 @@ AWS Assume Role은 다른 계정의 AWS 리소스에 액세스하거나 동일�
     {
       "Effect": "Allow",
       "Action": "sts:AssumeRole",
-      "Resource": "arn:aws:iam::111122223333:role/EKSAdminRole"  // Role ARN in Account B
+      "Resource": "arn:aws:iam::111122223333:role/EKSAdminRole" // Role ARN in Account B
     }
-  ]}
+  ]
+}
 ```
+
 - 계정 A의 필요한 사용자, 그룹 또는 역할에 연결한다.
 
 #### 계정 A에서 역할 위임
+
 - 계정 A에서 역할 가정 정책이 있는 사용자 또는 서비스는 이제 AWS CLI, SDK 또는 AWS 콘솔을 사용하여 계정 B에서 역할을 가정할 수 있다.
 
 AWS CLI 예시:
+
 ```bash
 aws sts assume-role \
   --role-arn arn:aws:iam::111122223333:role/EKSAdminRole \
   --role-session-name eks-session
 ```
+
 - 이 명령은 계정 B에서 EKS 클러스터에 액세스하고 관리하는 데 사용할 수 있는 임시 자격 증명(액세스 키, 비밀 키 및 세션 토큰)을 제공한다.
 
 #### 액세스를 위해 임시 자격 증명 사용
+
 - 역할을 맡은 후 임시 자격 증명을 사용하여 계정A의 권한으로 계정 B의 EKS 리소스와 상호 작용할 수 있다.
 
 계정 B에서 EKS 클러스터를 관리하도록 kubeconfig를 업데이트 예시:
+
 ```bash
 aws eks --region us-west-2 update-kubeconfig --name eks-cluster \
   --role-arn arn:aws:iam::111122223333:role/EKSAdminRole
 ```
+
 - 계정 A의 kubectl을 사용하여 계정 B에서 EKS 클러스터를 관리할 수 있다.
 
 ---
 
 ### 2. Ingress Group
-- AWS에서 ingress group은 여러 개의 ingress 리소스를 하나의 로드 밸런서(ALB)로 통합하여 관리할 수 있게 해주는 기능이이. 
-- 이를 통해 여러 Kubernetes 네임스페이스나 서로 다른 팀의 애플리케이션들이 같은 ALB를 공유하면서도 각기 다른 Ingress 규칙을 설정할 수 있다. 
+
+- AWS에서 ingress group은 여러 개의 ingress 리소스를 하나의 로드 밸런서(ALB)로 통합하여 관리할 수 있게 해주는 기능이이.
+- 이를 통해 여러 Kubernetes 네임스페이스나 서로 다른 팀의 애플리케이션들이 같은 ALB를 공유하면서도 각기 다른 Ingress 규칙을 설정할 수 있다.
 - ingress group을 사용하면 네트워크 리소스를 절약하고 관리 효율성을 높일 수 있다.
 - 기본적으로 ingress는 ingress group에 속하지 않으며, ingress는 "implicit IngressGroup" 이며 즉, 독립적인 엔터티로 존재한다.
 
 #### Ingress Group 이름 설정
+
 - `alb.ingress.kubernetes.io/group.name` 어노테이션을 사용하여 그룹 이름을 정의한다.
 - 동일한 그룹 이름을 가진 ingress 리소스는 하나의 ALB를 공유하게 된다.
 - ingress group에 할당된 ALB는 `ingress.k8s.aws/stack` 이이는 AWS 태그를 검색하여 찾는다.(리스너 규칙의 태그로 되어있음) 이 태그의 값으로 IngressGroup의 이름을 가지게 된다.
@@ -83,12 +102,15 @@ aws eks --region us-west-2 update-kubeconfig --name eks-cluster \
 - example: `alb.ingress.kubernetes.io/group.name: my-team.awesome-group`
 
 #### Ingress Group 순위 설정
+
 - `alb.ingress.kubernetes.io/group.order` 어노테이션을 사용해 순서를 지정할 수 있다.
 - 낮은 숫자의 order 값을 가진ㅑingress 규칙이 우선 적용되며, 동일한 path나 host에 대해 특정 우선순위를 지정할 수 있다.
 - example: `alb.ingress.kubernetes.io/group.order: 10`
 
 #### Ingress Group 예시
+
 아래 예시에서 두 개의 ingress 리소스가 `my-shared-group` 이라는 그룹을 공유하게 되어 하나의 ALB에서 요청을 처리한다.
+
 ```yaml
 # Ingress for Service A
 apiVersion: networking.k8s.io/v1
@@ -132,31 +154,36 @@ spec:
                 port:
                   number: 80
 ```
+
 - `service-a` 와 `service-b` 가 각각 ingress 그룹 `my-shared-group` 에 속하게 되며, `service-a` 가 `order` 10으로 우선 적용된다.
 
 #### Reference
+
 - [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md
 
 ---
 
-###  3. Ingress Traffic Listening
+### 3. Ingress Traffic Listening
 
 #### listen-ports
+
 - ALB가 수신하는 포트를 지정헌다.
 - Example: `alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}, {"HTTP": 8080}, {"HTTPS": 8443}]'`
 - IngressGroup 내의 모든 Ingress에 적용되므로 각 Ingress는 고유한 포트를 정의할 수 있으며 규칙은 각 Ingress에 지정된 포트에만 적용된다.
 - 동일한 수신 포트가 IngressGroup 내의 여러 Ingress에 의해 정의된 경우 IngressGroup의 순서에 따라ㅈ적용된다.
 - 기본값: `listen-ports` 가 지정되지 않은 경우 인증서가 사용되지 않으면 기본값은 `{"HTTP": 80}` 이고 인증서가 제공되면 `{"HTTPS": 443}`이이다.
-- 경고: 동일한 그룹 내에서는 중복된 로드 밸런서 포트를 가질 수 없다. (예외 : `alb.ingress.kubernetes.io/group.order: 10` 지정 
+- 경고: 동일한 그룹 내에서는 중복된 로드 밸런서 포트를 가질 수 없다. (예외 : `alb.ingress.kubernetes.io/group.order: 10` 지정
 - ALB가 그룹의 모든 Ingress에 대해 이러한 설정을 통합하므로 IngressGroup 내 하나의 Ingress에서 `listen-ports` 를 정의하는 것으로 충분하다.
 
 #### ssl-redirect
+
 - HTTP 트래픽이 리디렉션되는 포트(일반적으로 HTTPS 포트 443)를 지정하여 SSL 리디렉션을 활성화한다.
 - Example: `alb.ingress.kubernetes.io/ssl-redirect: '443'`
 - SSL 리디렉션(ssl-redirect)는 IngressGroup에 정의된 경우 그룹 내의 모든 Ingress에 영향을 준다.
 - SSL 리디렉션이 활성화되면 모든 HTTP listener는 기본적으로 다른 HTTP 규칙을 무시하고 HTTPS로 리디렉션하도록 구성된다.
 
 #### etc
+
 - `alb.ingress.kubernetes.io/ip-address-type`
   - ALB가 IPv4 및 IPv6 트래픽 지원을 위해 `ipv4` 또는 `dualstack` 을 사용해야 하는지 여부를 지정할 수 있다.
   - Example: `alb.ingress.kubernetes.io/ip-address-type: ipv4 or dualstack`
@@ -168,6 +195,7 @@ spec:
   - Example: `alb.ingress.kubernetes.io/customer-owned-ipv4-pool: ipv4pool-coip-xxxxxxx`
 
 #### Reference
+
 - [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md
 
 ---
