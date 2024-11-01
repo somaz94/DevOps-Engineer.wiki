@@ -214,5 +214,114 @@ spec:
 - `alb.ingress.kubernetes.io/target-node-labels`
   - 인스턴스 대상 유형의 target group 등록에 포함할 노드를 지정한다.
   - Example: `alb.ingress.kubernetes.io/target-node-labels: label1=value1, label2=value2`
+- `alb.ingress.kubernetes.io/backend-protocol`
+  - 트래픽을 파드드 라우팅할 때 사용하는 프로토콜을 지정한다.
+- `alb.ingress.kubernetes.io/backend-protocol-version`
+  - 트래픽을 포드로 라우팅하는 데 사용되는 애플리케이션 프로토콜을 지정합니다. HTTP 또는 HTTPS가 백엔드 프로토콜로 사용될 때만 유효하다.
+  - Example: 
+    - `alb.ingress.kubernetes.io/backend-protocol-version: HTTP2`
+    - `alb.ingress.kubernetes.io/backend-protocol-version: GRPC`
+- `alb.ingress.kubernetes.io/actions.${action-name}`
+  - redirecton 작업과 같이 loadbalancer listener 규칙을 구성하는 방법을 제공한다.
+  - annotation의 serviceName은 ingress rule의 serviceName과 일칙해야 하며, servicePort는 무조건 `use-annotation` 을 줘야 한다.
+- `alb.ingress.kubernetes.io/conditions.${conditions-name}`
+  - ingress의 호스트/경로 조건 외에 라우팅 조건을 지정하는 방법을 제공한다.
+  - annotation의 serviceName은 ingress rule의 serviceName과 일칙해야 하며, servicePort는 무조건 `use-annotation` 을 줘야 한다.
+```yaml
+  apiVersion: networking.k8s.io/v1
+  kind: Ingress
+  metadata:
+    namespace: default
+    name: ingress
+    annotations:
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/actions.rule-path1: >
+        {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"Host is www.example.com OR anno.example.com"}}
+      alb.ingress.kubernetes.io/conditions.rule-path1: >
+        [{"field":"host-header","hostHeaderConfig":{"values":["anno.example.com"]}}]
+      alb.ingress.kubernetes.io/actions.rule-path2: >
+        {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"Path is /path2 OR /anno/path2"}}
+      alb.ingress.kubernetes.io/conditions.rule-path2: >
+        [{"field":"path-pattern","pathPatternConfig":{"values":["/anno/path2"]}}]
+      alb.ingress.kubernetes.io/actions.rule-path3: >
+        {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"Http header HeaderName is HeaderValue1 OR HeaderValue2"}}
+      alb.ingress.kubernetes.io/conditions.rule-path3: >
+        [{"field":"http-header","httpHeaderConfig":{"httpHeaderName": "HeaderName", "values":["HeaderValue1", "HeaderValue2"]}}]
+      alb.ingress.kubernetes.io/actions.rule-path4: >
+        {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"Http request method is GET OR HEAD"}}
+      alb.ingress.kubernetes.io/conditions.rule-path4: >
+        [{"field":"http-request-method","httpRequestMethodConfig":{"Values":["GET", "HEAD"]}}]
+      alb.ingress.kubernetes.io/actions.rule-path5: >
+        {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"Query string is paramA:valueA1 OR paramA:valueA2"}}
+      alb.ingress.kubernetes.io/conditions.rule-path5: >
+        [{"field":"query-string","queryStringConfig":{"values":[{"key":"paramA","value":"valueA1"},{"key":"paramA","value":"valueA2"}]}}]
+      alb.ingress.kubernetes.io/actions.rule-path6: >
+        {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"Source IP is 192.168.0.0/16 OR 172.16.0.0/16"}}
+      alb.ingress.kubernetes.io/conditions.rule-path6: >
+        [{"field":"source-ip","sourceIpConfig":{"values":["192.168.0.0/16", "172.16.0.0/16"]}}]
+      alb.ingress.kubernetes.io/actions.rule-path7: >
+        {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"multiple conditions applies"}}
+      alb.ingress.kubernetes.io/conditions.rule-path7: >
+        [{"field":"http-header","httpHeaderConfig":{"httpHeaderName": "HeaderName", "values":["HeaderValue"]}},{"field":"query-string","queryStringConfig":{"values":[{"key":"paramA","value":"valueA"}]}},{"field":"query-string","queryStringConfig":{"values":[{"key":"paramB","value":"valueB"}]}}]
+  spec:
+    ingressClassName: alb
+    rules:
+      - host: www.example.com
+        http:
+          paths:
+            - path: /path1
+              pathType: Exact
+              backend:
+                service:
+                  name: rule-path1
+                  port:
+                    name: use-annotation
+            - path: /path2
+              pathType: Exact
+              backend:
+                service:
+                  name: rule-path2
+                  port:
+                    name: use-annotation
+            - path: /path3
+              pathType: Exact
+              backend:
+                service:
+                  name: rule-path3
+                  port:
+                    name: use-annotation
+            - path: /path4
+              pathType: Exact
+              backend:
+                service:
+                  name: rule-path4
+                  port:
+                    name: use-annotation
+            - path: /path5
+              pathType: Exact
+              backend:
+                service:
+                  name: rule-path5
+                  port:
+                    name: use-annotation
+            - path: /path6
+              pathType: Exact
+              backend:
+                service:
+                  name: rule-path6
+                  port:
+                    name: use-annotation
+            - path: /path7
+              pathType: Exact
+              backend:
+                service:
+                  name: rule-path7
+                  port:
+                    name: use-annotation
+  ```
+
+#### Reference
+
+- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
 
 ---

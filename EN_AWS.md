@@ -196,3 +196,137 @@ spec:
 - [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
 
 ---
+
+### 4. Ingress Traffic Routing
+
+- `alb.ingress.kubernetes.io/load-balancer-name`  
+  - All Ingresses within an IngressGroup must use the same load balancer name.  
+  - The name must not exceed 32 characters, otherwise, it will result in an error.
+
+- `alb.ingress.kubernetes.io/target-type`  
+  - `instance` mode routes traffic to all EC2 instances in the cluster with an open NodePort for the service.  
+  - When using `instance` mode, the service must be of type `NodePort` or `LoadBalancer`.  
+  - `ip` mode routes all traffic directly to pods.  
+  - The network plugin must use secondary IP addresses of ENIs for pod IPs when using `ip` mode.  
+  - [amazon-vpc-cni-k8s](https://github.com/aws/amazon-vpc-cni-k8s)  
+  - To make sticky sessions work with an application load balancer, `ip` mode is required. The service type is not important when using `ip` mode.
+
+- `alb.ingress.kubernetes.io/target-node-labels`  
+  - Specifies the nodes to include in the target group for instances with the `target` type.  
+  - Example: `alb.ingress.kubernetes.io/target-node-labels: label1=value1, label2=value2`
+
+- `alb.ingress.kubernetes.io/backend-protocol`  
+  - Specifies the protocol used when routing traffic to the pods.
+
+- `alb.ingress.kubernetes.io/backend-protocol-version`  
+  - Specifies the application protocol used when routing traffic to pods. Valid only when HTTP or HTTPS is used as the backend protocol.  
+  - Example:  
+    - `alb.ingress.kubernetes.io/backend-protocol-version: HTTP2`  
+    - `alb.ingress.kubernetes.io/backend-protocol-version: GRPC`
+
+- `alb.ingress.kubernetes.io/actions.${action-name}`  
+  - Provides a way to configure load balancer listener rules, such as for redirection actions.  
+  - The `serviceName` in the annotation must match the `serviceName` in the Ingress rule, and the `servicePort` must always be set to `use-annotation`.
+
+- `alb.ingress.kubernetes.io/conditions.${conditions-name}`  
+  - Provides a way to specify routing conditions beyond the host/path conditions in the Ingress.  
+  - The `serviceName` in the annotation must match the `serviceName` in the Ingress rule, and the `servicePort` must always be set to `use-annotation`.
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  namespace: default
+  name: ingress
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/actions.rule-path1: >
+      {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"Host is www.example.com OR anno.example.com"}}
+    alb.ingress.kubernetes.io/conditions.rule-path1: >
+      [{"field":"host-header","hostHeaderConfig":{"values":["anno.example.com"]}}]
+    alb.ingress.kubernetes.io/actions.rule-path2: >
+      {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"Path is /path2 OR /anno/path2"}}
+    alb.ingress.kubernetes.io/conditions.rule-path2: >
+      [{"field":"path-pattern","pathPatternConfig":{"values":["/anno/path2"]}}]
+    alb.ingress.kubernetes.io/actions.rule-path3: >
+      {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"Http header HeaderName is HeaderValue1 OR HeaderValue2"}}
+    alb.ingress.kubernetes.io/conditions.rule-path3: >
+      [{"field":"http-header","httpHeaderConfig":{"httpHeaderName": "HeaderName", "values":["HeaderValue1", "HeaderValue2"]}}]
+    alb.ingress.kubernetes.io/actions.rule-path4: >
+      {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"Http request method is GET OR HEAD"}}
+    alb.ingress.kubernetes.io/conditions.rule-path4: >
+      [{"field":"http-request-method","httpRequestMethodConfig":{"Values":["GET", "HEAD"]}}]
+    alb.ingress.kubernetes.io/actions.rule-path5: >
+      {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"Query string is paramA:valueA1 OR paramA:valueA2"}}
+    alb.ingress.kubernetes.io/conditions.rule-path5: >
+      [{"field":"query-string","queryStringConfig":{"values":[{"key":"paramA","value":"valueA1"},{"key":"paramA","value":"valueA2"}]}}]
+    alb.ingress.kubernetes.io/actions.rule-path6: >
+      {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"Source IP is 192.168.0.0/16 OR 172.16.0.0/16"}}
+    alb.ingress.kubernetes.io/conditions.rule-path6: >
+      [{"field":"source-ip","sourceIpConfig":{"values":["192.168.0.0/16", "172.16.0.0/16"]}}]
+    alb.ingress.kubernetes.io/actions.rule-path7: >
+      {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"200","messageBody":"multiple conditions applies"}}
+    alb.ingress.kubernetes.io/conditions.rule-path7: >
+      [{"field":"http-header","httpHeaderConfig":{"httpHeaderName": "HeaderName", "values":["HeaderValue"]}},{"field":"query-string","queryStringConfig":{"values":[{"key":"paramA","value":"valueA"}]}},{"field":"query-string","queryStringConfig":{"values":[{"key":"paramB","value":"valueB"}]}}]
+spec:
+  ingressClassName: alb
+  rules:
+    - host: www.example.com
+      http:
+        paths:
+          - path: /path1
+            pathType: Exact
+            backend:
+              service:
+                name: rule-path1
+                port:
+                  name: use-annotation
+          - path: /path2
+            pathType: Exact
+            backend:
+              service:
+                name: rule-path2
+                port:
+                  name: use-annotation
+          - path: /path3
+            pathType: Exact
+            backend:
+              service:
+                name: rule-path3
+                port:
+                  name: use-annotation
+          - path: /path4
+            pathType: Exact
+            backend:
+              service:
+                name: rule-path4
+                port:
+                  name: use-annotation
+          - path: /path5
+            pathType: Exact
+            backend:
+              service:
+                name: rule-path5
+                port:
+                  name: use-annotation
+          - path: /path6
+            pathType: Exact
+            backend:
+              service:
+                name: rule-path6
+                port:
+                  name: use-annotation
+          - path: /path7
+            pathType: Exact
+            backend:
+              service:
+                name: rule-path7
+                port:
+                  name: use-annotation
+```
+
+#### Reference
+
+- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
+
+---
