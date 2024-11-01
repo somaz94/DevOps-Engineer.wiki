@@ -330,3 +330,39 @@ spec:
 - [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
 
 ---
+
+### 5. Ingress Access Control
+
+- `alb.ingress.kubernetes.io/scheme`
+  - Used to define load balancer access types in Kubernetes Ingress configurations with AWS Application Load Balancer (ALB).
+  - This annotation tells AWS whether the ALB is Internet-facing (public) or internal (private).
+    - `internet-facing`: Makes the ALB publicly accessible via the internet.
+    - `internal`: Makes the ALB private by restricting its access to only within the VPC or connected network.
+
+- `alb.ingress.kubernetes.io/inbound-cidrs`
+  - Allows only specified IP ranges (CIDRs) to connect to the ALB, restricting access.
+  - Particularly useful for controlling access to private applications or internal resources by limiting the range of IPs that can access the ALB.
+  - If the Ingress is part of an IngressGroup, the `inbound-cidrs` annotation applies to all Ingress resources in the group.
+  - However, `inbound-cidrs` applies only to ports defined for the corresponding Ingress.
+    - Therefore, to avoid collisions when multiple Ingresses share the same listening port, `inbound-cidrs` must be defined for only one of those Ingresses.
+  - If you specify `alb.ingress.kubernetes.io/security-groups` in Ingress, the `inbound-cidrs` annotation is ignored.
+  - If you do not specify the `inbound-cidrs` annotation:
+    - `0.0.0.0/0` (all IPv4 addresses) will be allowed if the ALB’s **IPAddressType** is set to `ipv4`.
+    - `0.0.0.0/0` and `::/0` (all IPv4 and IPv6 addresses) will be allowed if the ALB's **IPAddressType** is set to `dualstack`.
+
+- `alb.ingress.kubernetes.io/security-groups`
+  - Specify the security group to connect to the load balancer.
+  - If there is no corresponding annotation, the controller automatically creates a security group, connects the security group to the load balancer, and allows `listen-ports` access to `inbound-cidrs` and `security-group-prefix-lists`.
+  - Additionally, the Node/Pod security group is modified to allow inbound traffic in this security group.
+  - In other words, if you want to apply the security group you created to Pods and Nodes, you can use it.
+  - Example: `alb.ingress.kubernetes.io/security-groups: sg-xxxx, nameOfSg1, nameOfSg2`
+
+- `alb.ingress.kubernetes.io/manage-backend-security-group-rules`
+  - Specifies whether the controller will configure security group rules on the Node/Pod for traffic access.
+  - Applies only when a security group is specified through `alb.ingress.kubernetes.io/security-groups`.
+  - Example: `alb.ingress.kubernetes.io/manage-backend-security-group-rules: "true"`
+
+#### Reference
+- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
+
+---

@@ -325,3 +325,33 @@ spec:
 - [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
 
 ---
+
+### 5. Ingress Access Control
+- `alb.ingress.kubernetes.io/scheme`
+  - AWS Application Load Balancer(ALB)와 함께 Kubernetes Ingress 구성에서 로드 밸런서 Access 유형을 정의하는 데 사용용다. 이 주석은 ALB가 인터넷 연결(퍼블릭)인지 내부(프라이빗)인지 여부를 AWS에 알려준다.
+  - `internet-facing`: 인터넷을 통해 ALB에 공개적으로 액세스할 수 있도록 한다.
+  - `internal`: ALB가 VPC 또는 연결된 네트워크 내에서만 액세스 가능하도록 제한하여 비공개로 만든다.
+- `alb.ingress.kubernetes.io/inbound-cidrs`
+  - 지정된 IP 범위(CIDR)만 연결하도록 허용하여 ALB에 대한 액세스를 제한한다.
+  - ALB에 액세스할 수 있는 IP 범위를 제한하여 개인 애플리케이션 또는 내부 리소스에 대한 액세스를 제어하는 ​​데 특히 유용하다.
+  - Ingress가 IngressGroup의 일부인 경우 `inbound-cidrs` 주석은 그룹의 모든 Ingress 리소스에 적용된다.
+  - 그러나 `inbound-cidrs` 은 해당 Ingress에 정의된 포트에만 적용된다.
+  - 따라서 여러 인그레스가 동일한 수신 포트를 공유하는 경우 충돌을 방지하려면 해당 인그레스 중 하나에만 `inbound-cidrs` 을 정의해야 한다.
+  - Ingress에서 `alb.ingress.kubernetes.io/security-groups`을 지정하면 inbound-cidrs 주석이 무시된다.
+  - If you do not specify the `inbound-cidrs` annotation:
+    - 0.0.0.0/0 (all IPv4 addresses) will be allowed if the ALB’s **IPAddressType** is set to ipv4.
+    - 0.0.0.0/0 and ::/0 (all IPv4 and IPv6 addresses) will be allowed if the ALB’s **IPAddressType** is set to dualstack.
+- `alb.ingress.kubernetes.io/security-groups` 
+  - 로드밸런서에 연결할 보안 그룹을 지정한다.
+  - 해당 annotation이 없으면 컨트롤러가 자동으로 하나의 보안 그룹을 생성하고 보안 그룹이 로드밸런서에 연결되며 `inbound-cidrs` 과 `security-group-prefix-lists` 에 `listen-ports` 액세스를 허용한다. 또한 Node/Pod 보안 그룹은 이 보안 그룹에서 인바운드 트래픽을 허용하도록 수정한다. 즉, 내가 생성한 보안그룹을 Pod와 Node에 적용하고 싶으면 사용하면 된다.
+  - Example: `alb.ingress.kubernetes.io/security-groups: sg-xxxx, nameOfSg1, nameOfSg2`
+- `alb.ingress.kubernetes.io/manage-backend-security-group-rules`
+  - 보안안그룹을 지정할 때 트래픽 액세스를 위해 컨트롤러가 Node/Pod에 보안 그룹 규칙을 구성할지 여부를 지정한다.
+  - `alb.ingress.kubernetes.io/security-groups` 을 통해 보안 그룹을 지정한 경우에만 적용된다.
+  - Example: `alb.ingress.kubernetes.io/manage-backend-security-group-rules: "true"`
+
+#### Reference
+
+- [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
+
+---
