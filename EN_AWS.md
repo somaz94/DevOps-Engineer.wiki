@@ -375,7 +375,7 @@ spec:
 
 ### 6. AWS Network ACL vs Security Group
 
-| Security Group                                | AWS Network ACL                                  |
+| Security Group(Stateful)                      | AWS Network ACL(Stateless)                       |
 |-----------------------------------------------|--------------------------------------------------|
 | Applied per instance (first layer of security) | Applied per subnet (second layer of security)     |
 | Only supports allow rules                       | Supports both allow and deny rules                |

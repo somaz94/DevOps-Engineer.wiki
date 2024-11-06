@@ -373,7 +373,7 @@ spec:
 
 ### 6. AWS Network ACL vs Security Group
 
-| Security Group                             | AWS Network ACL                               |
+| Security Group(Stateful)                   | AWS Network ACL(Stateless)                    |
 |--------------------------------------------|-----------------------------------------------|
 | 인스턴스 기준 적용(1차 보안 계층)                | 서브넷 기준 적용(2차 보안 계층)               |
 | 룰에 대한 허용 규칙만 지원                     | 룰에 대한 허용 및 거부 규칙 지원               |
@@ -419,5 +419,16 @@ flowchart TB
         end
     end
 ```
+
+#### 제한 사항
+
+- Network ACL
+  - 1개의 VPC에 Network ACL은 최대 200개 까지 생성 가능
+  - 1개의 Network ACL에 등록 가능한 규칙은 기본 거부 규칙을 포함하여 인바운드 최대 20개, 아웃바운드 최대 20개 등록 가능. 한도는 최대 40개까지 늘릴 수 있으나 추가 규칙을 처리하기 위해 워크로드가 증가되어 네트워크 성능에 영향을 줄 수 있음
+
+- Security Group
+  - 1개의 VPC에 Security Group은 최대 2500개 까지 생성 가능
+  - Security Group별 인바운드 규칙은 최대 60개, 아웃바운드 규칙은 최대 60개 등록 가능
+  - 1개의 Instance Network Interface에 설정할 수 있는 SG는 최대 5개 설정 가능
 
 ---
