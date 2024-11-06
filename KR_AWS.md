@@ -370,3 +370,76 @@ spec:
 - [Ingress annotations](https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/guide/ingress/annotations.md)
 
 ---
+
+### 6. AWS Network ACL vs Security Group
+
+| Security Group                             | AWS Network ACL                               |
+|--------------------------------------------|-----------------------------------------------|
+| 인스턴스 기준 적용(1차 보안 계층)                | 서브넷 기준 적용(2차 보안 계층)               |
+| 룰에 대한 허용 규칙만 지원                     | 룰에 대한 허용 및 거부 규칙 지원               |
+| 아웃바운드 요청에 대한 응답 자동 허용            | 아웃바운드 요청에 대한 응답 규칙 정의 필요    |
+| 등록된 모든 규칙을 평가하여 트래픽 허용           | 등록된 규칙의 번호순으로 트래픽 허용 및 거부   |
+| 특정 그룹을 지정시에만 Instance에 적용됨        | 설정된 서브넷 하단의 모든 Instance에 자동 적용됨 |
+
+```mermaid
+flowchart TB
+    subgraph Region
+        style Region fill:#87CEEB,stroke:#000,stroke-width:2px
+
+        subgraph VPC ["VPC (10.0.0.0/16)"]
+            style VPC fill:#90EE90,stroke:#000,stroke-width:2px
+
+            IGW((("Internet Gateway")))
+            Router[("Router")]
+            IGW <--> Router
+
+            subgraph Subnet1 ["Subnet"]
+                SG1["Security Group"]
+                EC2_1A(["EC2"])
+                EC2_1B(["EC2"])
+                SG1 <--> EC2_1A
+                SG1 <--> EC2_1B
+
+                style Subnet1 fill:#FFFFFF,stroke:#000,stroke-width:1px
+            end
+
+            subgraph Subnet2 ["Subnet"]
+                SG2["Security Group"]
+                EC2_2A(["EC2"])
+                EC2_2B(["EC2"])
+                SG2 <--> EC2_2A
+                SG2 <--> EC2_2B
+
+                style Subnet2 fill:#FFFFFF,stroke:#000,stroke-width:1px
+            end
+
+            RouteTable1["Route Table"]
+            RouteTable2["Route Table"]
+
+            ACL1[("Network ACL")]
+            ACL2[("Network ACL")]
+
+            Router <--> RouteTable1 <--> ACL1 <--> Subnet1
+            Router <--> RouteTable2 <--> ACL2 <--> Subnet2
+
+            %% Styling VPC components
+            style IGW fill:#9370DB,stroke:#000,stroke-width:2px
+            style Router fill:#9370DB,stroke:#000,stroke-width:2px
+            style RouteTable1 fill:#9370DB,stroke:#000,stroke-width:2px
+            style RouteTable2 fill:#9370DB,stroke:#000,stroke-width:2px
+            style ACL1 fill:#9370DB,stroke:#000,stroke-width:2px
+            style ACL2 fill:#9370DB,stroke:#000,stroke-width:2px
+
+            %% Styling Subnet components
+            style SG1 fill:#FFA500,stroke:#000,stroke-width:2px
+            style EC2_1A fill:#FFA500,stroke:#000,stroke-width:2px
+            style EC2_1B fill:#FFA500,stroke:#000,stroke-width:2px
+
+            style SG2 fill:#FFA500,stroke:#000,stroke-width:2px
+            style EC2_2A fill:#FFA500,stroke:#000,stroke-width:2px
+            style EC2_2B fill:#FFA500,stroke:#000,stroke-width:2px
+        end
+    end
+```
+
+---
