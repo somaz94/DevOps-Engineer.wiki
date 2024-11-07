@@ -89,6 +89,27 @@ aws eks --region us-west-2 update-kubeconfig --name eks-cluster \
 ```
 - This lets you use kubectl from Account A to manage the EKS cluster in Account B.
 
+#### `sts:AssumeRoleWithWebIdentity`
+Used to temporarily acquire a role based on a federated identity from an external provider (OIDC or SAML) such as Google, GitHub Actions, AWS Cognito, or an OIDC-compatible identity provider.
+
+### Authentication Method
+Requires an OIDC token or SAML assertion instead of AWS IAM credentials.
+
+##### Key Use Cases
+- **OIDC Integrated Access**: Used with GitHub Actions, Kubernetes service accounts, AWS Cognito, or external identity providers.
+- Enables secure, short-term access to AWS resources without long-term IAM credentials.
+- An OIDC provider issues an OIDC token to a user or service, which is included in the `AssumeRoleWithWebIdentity` API call to access AWS resources.
+- AWS validates the token against the configured OIDC provider and, if the token and conditions are valid, issues temporary credentials for the role.
+
+### `sts:AssumeRole` vs `sts:AssumeRoleWithWebIdentity`
+
+| Features                      | `sts:AssumeRole`                          | `sts:AssumeRoleWithWebIdentity`                 |
+|-------------------------------|-------------------------------------------|-------------------------------------------------|
+| **Authentication Method**     | AWS IAM Credentials (Access Key and Secret Key) | OIDC token or SAML assertion                   |
+| **Use Case**                  | Cross-account access within AWS           | Integrated access from external providers       |
+| **Supported ID Types**        | AWS IAM entities (users, groups, roles)   | Federated ID (e.g., Google, GitHub, Cognito)    |
+| **CI/CD Integration**         | Rarely used                               | Frequently used in GitHub Actions, Kubernetes, etc. |
+
 ---
 
 ### 2. Ingress Group
