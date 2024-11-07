@@ -96,6 +96,27 @@ aws eks --region us-west-2 update-kubeconfig --name eks-cluster \
 
 - 이를 계정 A의 kubectl을 사용하여 계정 B에서 EKS 클러스터를 관리할 수 있다.
 
+#### `sts:AssumeRoleWithWebIdentity`
+Google, GitHub Actions, AWS Cognito 또는 OIDC 호환 ID 공급자와 같은 외부 공급자(OIDC 또는 SAML)로부터 연합된 ID를 기반으로 역할을 임시로 획득하기 위해 사용된다.
+
+##### 인증 방식
+AWS IAM 자격 증명 대신 OIDC 토큰 또는 SAML 어설션이 필요하다.
+
+##### 주요 사용 사례
+- **OIDC 통합 액세스**: GitHub Actions, Kubernetes 서비스 계정, AWS Cognito 또는 외부 ID 공급자와 같은 CI/CD 시스템.
+- 장기 IAM 자격 증명 없이 AWS 리소스에 안전하고 단기적으로 접근할 수 있다.
+- OIDC 공급자가 사용자나 서비스에 OIDC 토큰을 발급하고, 해당 토큰을 `AssumeRoleWithWebIdentity` API 호출에 포함하여 AWS로 전송한다.
+- AWS는 구성된 OIDC 공급자를 기준으로 토큰을 검증하고, 토큰 및 조건이 유효한 경우 역할에 대한 임시 자격 증명을 발급한다.
+
+##### `sts:AssumeRole` vs `sts:AssumeRoleWithWebIdentity`
+
+| 특징                          | `sts:AssumeRole`                              | `sts:AssumeRoleWithWebIdentity`                   |
+|-------------------------------|-----------------------------------------------|---------------------------------------------------|
+| **인증 방식**                 | AWS IAM 자격 증명 (액세스 키와 비밀 키)       | OIDC 토큰 또는 SAML 어설션                        |
+| **사용 사례**                 | AWS 내 계정 간 접근                          | 외부 공급자로부터 통합 접근                       |
+| **지원 ID 유형**              | AWS IAM 엔터티(사용자, 그룹, 역할)           | 연합 ID(예: Google, GitHub, Cognito)              |
+| **CI/CD 통합**                | 드물게 사용됨                               | GitHub Actions, Kubernetes 등에서 자주 사용됨     |
+
 ---
 
 ### 2. Ingress Group
