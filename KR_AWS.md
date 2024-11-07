@@ -100,7 +100,7 @@ aws eks --region us-west-2 update-kubeconfig --name eks-cluster \
 
 ### 2. Ingress Group
 
-- AWS에서 ingress group은 여러 개의 ingress 리소스를 하나의 로드 밸런서(ALB)로 통합하여 관리할 수 있게 해주는 기능이이.
+- AWS에서 ingress group은 여러 개의 ingress 리소스를 하나의 로드 밸런서(ALB)로 통합하여 관리할 수 있게 해주는 기능이다.
 - 이를 통해 여러 Kubernetes 네임스페이스나 서로 다른 팀의 애플리케이션들이 같은 ALB를 공유하면서도 각기 다른 Ingress 규칙을 설정할 수 있다.
 - ingress group을 사용하면 네트워크 리소스를 절약하고 관리 효율성을 높일 수 있다.
 - 기본적으로 ingress는 ingress group에 속하지 않으며, ingress는 "implicit IngressGroup" 이며 즉, 독립적인 엔터티로 존재한다.
@@ -185,7 +185,7 @@ spec:
 - ALB가 수신하는 포트를 지정헌다.
 - Example: `alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}, {"HTTP": 8080}, {"HTTPS": 8443}]'`
 - IngressGroup 내의 모든 Ingress에 적용되므로 각 Ingress는 고유한 포트를 정의할 수 있으며 규칙은 각 Ingress에 지정된 포트에만 적용된다.
-- 동일한 수신 포트가 IngressGroup 내의 여러 Ingress에 의해 정의된 경우 IngressGroup의 순서에 따라ㅈ적용된다.
+- 동일한 수신 포트가 IngressGroup 내의 여러 Ingress에 의해 정의된 경우 IngressGroup의 순서에 따라 적용된다.
 - 기본값: `listen-ports` 가 지정되지 않은 경우 인증서가 사용되지 않으면 기본값은 `{"HTTP": 80}` 이고 인증서가 제공되면 `{"HTTPS": 443}`이이다.
 - 경고: 동일한 그룹 내에서는 중복된 로드 밸런서 포트를 가질 수 없다. (예외 : `alb.ingress.kubernetes.io/group.order: 10` 지정
 - ALB가 그룹의 모든 Ingress에 대해 이러한 설정을 통합하므로 IngressGroup 내 하나의 Ingress에서 `listen-ports` 를 정의하는 것으로 충분하다.
@@ -232,7 +232,7 @@ spec:
 - `alb.ingress.kubernetes.io/backend-protocol`
   - 트래픽을 파드드 라우팅할 때 사용하는 프로토콜을 지정한다.
 - `alb.ingress.kubernetes.io/backend-protocol-version`
-  - 트래픽을 포드로 라우팅하는 데 사용되는 애플리케이션 프로토콜을 지정합니다. HTTP 또는 HTTPS가 백엔드 프로토콜로 사용될 때만 유효하다.
+  - 트래픽을 포드로 라우팅하는 데 사용되는 애플리케이션 프로토콜을 지정한다. HTTP 또는 HTTPS가 백엔드 프로토콜로 사용될 때만 유효하다.
   - Example: 
     - `alb.ingress.kubernetes.io/backend-protocol-version: HTTP2`
     - `alb.ingress.kubernetes.io/backend-protocol-version: GRPC`
