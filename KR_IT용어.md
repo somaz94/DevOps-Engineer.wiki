@@ -356,6 +356,34 @@ HMACSHA256(
 
 - **인증(Authentication)**: 사용자가 로그인한 후, 각 후속 요청에는 JWT가 포함되어, 해당 토큰으로 허용된 경로, 서비스 및 리소스에 접근할 수 있다.
 - **정보 교환(Information Exchange)**: JWT는 예를 들어 공개/개인 키 쌍을 사용하여 서명할 수 있기 때문에, 발신자가 그들이 주장하는 사람인지 확신할 수 있다. 또한, 서명은 헤더와 페이로드를 사용하여 계산되므로, 내용이 변경되지 않았는지도 검증할 수 있다.
+```mermaid
+sequenceDiagram
+    participant User
+    participant Client
+    participant Server
+    participant Protected Resource
+
+    %% 인증 프로세스
+    Note over User,Protected Resource: Authentication Flow
+    User->>Client: Login with credentials
+    Client->>Server: Send credentials
+    Server->>Server: Validate credentials
+    Server->>Client: Generate & return JWT
+    Client->>Protected Resource: Request with JWT
+    Protected Resource->>Protected Resource: Validate JWT
+    Protected Resource->>Client: Return requested resource
+
+    %% 정보 교환 프로세스
+    Note over User,Protected Resource: Information Exchange Flow
+    Client->>Server: Request with JWT
+    Server->>Server: Verify signature
+    Server->>Server: Validate claims
+    alt Signature valid
+        Server->>Client: Process request
+    else Signature invalid
+        Server->>Client: Return error
+    end
+```
 
 ---
 
