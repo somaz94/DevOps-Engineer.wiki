@@ -346,6 +346,34 @@ HMACSHA256(
 
 - **Authentication**: After a user logs in, each subsequent request includes the JWT, allowing access to the routes, services, and resources permitted by that token.
 - **Information Exchange**: Since JWTs can be signed—for example, with public/private key pairs—you can be sure the sender is who they claim to be. Additionally, since the signature is calculated using the header and the payload, it can also be verified that the content has not been tampered with.
+```mermaid
+sequenceDiagram
+    participant User
+    participant Client
+    participant Server
+    participant Protected Resource
+
+    %% 인증 프로세스
+    Note over User,Protected Resource: Authentication Flow
+    User->>Client: Login with credentials
+    Client->>Server: Send credentials
+    Server->>Server: Validate credentials
+    Server->>Client: Generate & return JWT
+    Client->>Protected Resource: Request with JWT
+    Protected Resource->>Protected Resource: Validate JWT
+    Protected Resource->>Client: Return requested resource
+
+    %% 정보 교환 프로세스
+    Note over User,Protected Resource: Information Exchange Flow
+    Client->>Server: Request with JWT
+    Server->>Server: Verify signature
+    Server->>Server: Validate claims
+    alt Signature valid
+        Server->>Client: Process request
+    else Signature invalid
+        Server->>Client: Return error
+    end
+```
 
 ---
 
