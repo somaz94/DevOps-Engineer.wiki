@@ -318,7 +318,7 @@ SSO 구현은 여러 방식으로 이루어질 수 있으며, 일반적으로 OA
 
 #### 구조
 
-WT는 일반적으로 헤더(Header), 페이로드(Payload), 서명(Signature)의 세 부분으로 구성되며, 점(`.`)으로 구분됩니다. 그 구조는 `header.payload.signature`이다.
+JWT는 일반적으로 헤더(Header), 페이로드(Payload), 서명(Signature)의 세 부분으로 구성되며, 점(`.`)으로 구분됩니다. 그 구조는 `header.payload.signature`이다.
 
 - **헤더(Header)**: 헤더는 보통 토큰의 유형(JWT)과 사용되는 서명 알고리즘(예: HMAC SHA256 또는 RSA)의 두 부분으로 구성된다.
 
