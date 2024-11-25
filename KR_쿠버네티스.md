@@ -1152,7 +1152,7 @@ Kubernetes에서 `imagePullPolicy` 는 컨테이너 레지스트리에서 컨테
 
 ### 18. Kubernetes Deployment Strategy
 
-Kubernetes에서 **배포 전략(deployment strategies)** 은 새로운 애플리케이션 버전 또는 컨테이너 이미지를 배포할 때, Pod(또는 Pod 집합)를 어떻게 업데이트할지 정의합니다. 주요 배포 전략은 두 가지이이다.
+Kubernetes에서 **배포 전략(deployment strategies)** 은 새로운 애플리케이션 버전 또는 컨테이너 이미지를 배포할 때, Pod(또는 Pod 집합)를 어떻게 업데이트할지 정의합니다. 주요 배포 전략은 두 가지이다.
 
 - **RollingUpdate** (기본 전략)
 - **Recreate**
