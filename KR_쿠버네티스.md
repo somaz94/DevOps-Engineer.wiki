@@ -1,17 +1,17 @@
 ### 1. 왜 쿠버네티스를 사용해야 할까?
 
-Kubernetes를 사용하면서도 **“왜 Kubernetes를 사용해야 할까?”** 에 대한 의문점에 대해서 크게 생각해본 적이 없었다.
+Kubernetes를 사용하면서도 **"왜 Kubernetes를 사용해야 할까?"** 에 대한 의문점에 대해서 크게 생각해본 적이 없었다.
 
 그렇다면 Kubernetes를 사용해야만 하는 이유에 대해서 알아보자.
 
-Kubernetes는 애플리케이션 컨테이너 배포, 확장 및 운영을 자동화하도록 설계된 오픈 소스 컨테이너 오케스트레이션 플랫폼이다. Google에서 개발했으며 현재 Cloud Native Computing Foundation에서 유지관리 하고 있다.
+Kubernetes는 애플리케이션 컨테이너 배포, 확장 및 운영을 자동화하도록 설계된 오픈 소스 컨테이너 오케스트레이션 플랫폼이다. Google에서 개발했으며 현재 Cloud Native Computing Foundation에서 유지관리 하고 있다.
 
 주요 이점은 아래와 같다.
 
 - **Container Orchestration(컨테이너 오케스트레이션)**
   - Kubernetes는 컨테이너의 수명주기를 효율적으로 관리하여 머신 클러스터 전반에 걸쳐 배포, 확장, 종료를 처리한다. 이는 격리되고 자체 종속성이 번들로 포함된 컨테이너에서 애플리케이션을 실행하는 프로세스를 단순화한다.
 - **Scalability(확장성)**
-  - Kubernetes를 사용하면 간단한 명령이나 UI를 사용하거나 CPU 사용량에 따라 자동으로 애플리케이션을 자동으로 확장 및 축소할 수 있다.
+  - Kubernetes를 사용하면 간단한 명령이나 UI를 사용하거나 CPU/메모리 사용량에 따라 자동으로 애플리케이션을 자동으로 확장 및 축소할 수 있다.
 - **Load Balancing(로드 밸런싱)**
   - Kubernetes는 배포가 안정적이도록 네트워크 트래픽을 분산할 수 있다. 즉, 애플리케이션의 단일 실패 지점에 대해 걱정할 필요가 없다.
 - **High Availability(고가용성)**
@@ -24,6 +24,10 @@ Kubernetes는 애플리케이션 컨테이너 배포, 확장 및 운영을 자�
   - Kubernetes를 사용하면 로컬 스토리지, 퍼블릭 클라우드 공급자 등 원하는 스토리지 시스템을 자동으로 마운트할 수 있다.
 - **Secret and Configuration Management(Secret 및 Configmap 관리)**
   - Kubernetes는 비밀번호, OAuth 토큰, SSH 키와 같은 민감한 정보를 관리할 수 있다. 컨테이너 이미지를 다시 빌드하거나 스택 구성에 Secret을 노출하지 않고도 비밀과 애플리케이션 구성을 배포하고 업데이트할 수 있다.
+- **Self-healing(자가 치유)**
+  - Kubernetes는 실패한 컨테이너를 다시 시작하고, 사용자 정의 상태 검사에 응답하지 않는 컨테이너를 교체하며, 서비스 준비가 될 때까지 클라이언트에 알리지 않는다.
+- **Declarative Configuration(선언적 구성)**
+  - 시스템의 원하는 상태를 YAML 또는 JSON 파일로 선언적으로 정의할 수 있으며, Kubernetes는 자동으로 이 상태를 유지한다.
 
 #### 컨테이너 오케스트레이션(Container Orchestration)이란?
 
@@ -68,7 +72,7 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 
 - 전체 Kubernetes 클러스터의 중앙 제어를 담당한다.
 - 내부 시스템 구성 요소는 물론 외부 사용자가 사용하는 Kubernetes API를 제공한다.
-- Pod가 생성되면 `kube-apiserver`는 요청을 처리하고  Pod 정보를 etcd 데이터베이스에 저장한다.
+- Pod가 생성되면 `kube-apiserver`는 요청을 처리하고  Pod 정보를 etcd 데이터베이스에 저장한다.
 
 
 
@@ -185,7 +189,7 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 
 #### API Group
 
-쿠버네티스 API 그룹(API Group)은 쿠버네티스 API 리소스들을 관리하기 위해 그룹화한 것이다. API 그룹을 통해 관련된 리소스를 분류하고, 버전 관리를 효율적으로 수행할 수 있다.
+쿠버네티스 API 그룹(API Group)은 쿠버네티스 API 리소스들을 관리하기 위해 그룹화한 것이다. API 그룹을 통해 관련된 리소스를 분류하고, 버전 관리를 효율적으로 수행할 수 있다.
 
 쿠버네티스 API는 크게 Core Group과 Named Group으로 나뉜다.
 ![Kubernetes API Group](./img/Kubernetes_API_Group.png)
@@ -200,7 +204,7 @@ Core Group은 기본적인 쿠버네티스 리소스를 포함하는 그룹으�
 
 
 
-예를들어 Core Group의 `pods` 리소스에 대한 권한을 설정할 때 다음과 같이 작성한다.
+예를들어 Core Group의 `pods` 리소스에 대한 권한을 설정할 때 다음과 같이 작성한다.
 
 ```yaml
 apiGroups: [""]
@@ -302,15 +306,22 @@ roleRef:
 
 Kubernetes 시크릿은 비밀번호, API 키, 토큰 또는 인증서와 같은 민감한 정보를 Kubernetes 클러스터 내에 안전하게 저장하는 데 사용된다. 민감한 데이터를 애플리케이션 코드 및 구성 파일과 분리하는 데 도움이 된다. 시크릿은 클러스터의 포드 및 컨테이너에서 사용할 파일 또는 환경 변수로 마운트할 수 있다.
 
-Kubernetes Secrets으로 저장할 수 있는 리소는 아래와 같다.
+Kubernetes Secrets으로 저장할 수 있는 리소스는 아래와 같다.
 
-- Opaque Secrets
-- Service account token Secrets
-- Docker config Secrets
-- Basic authentication Secret
-- SSH authentication secrets
-- TLS secrets
-- External Secrets
+- **Opaque Secrets**: 임의의 사용자 정의 데이터를 저장하는 일반적인 목적의 시크릿
+- **Service account token Secrets**: 서비스 계정 인증을 위한 토큰을 저장
+- **Docker config Secrets**: 프라이빗 레지스트리 인증 정보를 저장
+- **Basic authentication Secret**: 기본 인증 자격 증명을 저장
+- **SSH authentication secrets**: SSH 인증 키를 저장
+- **TLS secrets**: TLS 인증서와 키를 저장
+- **Bootstrap token Secrets**: 부트스트랩 토큰을 저장
+- **External Secrets**: 외부 시크릿 관리 시스템과 통합하기 위한 시크릿
+
+시크릿 사용 시 주의사항:
+- 시크릿은 base64로 인코딩되어 저장되지만, 이는 암호화가 아님
+- ETCD에 저장될 때 암호화를 활성화하는 것을 권장
+- RBAC를 통해 시크릿 접근 권한을 제한해야 함
+- 필요한 경우에만 시크릿을 Pod에 마운트
 
 #### Reference
 
@@ -918,7 +929,7 @@ Operator는 애플리케이션을 관리하기 위해 Kubernetes의 `control loo
 
 먼저 간단하게 User Account와 Service Account에 대해 설명해보자면, 사용자 어카운트는 사람을 위한 것이다. 서비스 어카운트는 파드에서 실행되는 프로세스를 위한 것이다.
 
-Kubernetes Service Account는 쿠버네티스 클러스터 내에서 실행되는 팟(Pod)이 API 서버와 상호 작용할 수 있도록 권한을 부여하는 데 사용되는 자격증명이다. 서비스 어카운트는 특정 네임스페이스(namespace)에 속하며, 자동으로 생성되거나 사용자가 직접 생성할 수 있다.  그리고 네임스페이스 생성시 디폴트 서비스 어카운트가 생성된다.
+Kubernetes Service Account는 쿠버네티스 클러스터 내에서 실행되는 팟(Pod)이 API 서버와 상호 작용할 수 있도록 권한을 부여하는 데 사용되는 자격증명이다. 서비스 어카운트는 특정 네임스페이스(namespace)에 속하며, 자동으로 생성되거나 사용자가 직접 생성할 수 있다.  그리고 네임스페이스 생성시 디폴트 서비스 어카운트가 생성된다.
 
 > **주의**
 >
@@ -927,9 +938,9 @@ Kubernetes Service Account는 쿠버네티스 클러스터 내에서 실행되�
 
 #### Service Account 주요 요소
 
-- **ServiceAccount admission 컨트롤러**: ServiceAccount admission 컨트롤러는 default Service account를 지정하지 않은 Pod에 할당하는 역할을 한다. `api-server`에 포함된다.
+- **ServiceAccount admission 컨트롤러**: ServiceAccount admission 컨트롤러는 default Service account를 지정하지 않은 Pod에 할당하는 역할을 한다. `api-server`에 포함된다.
 - **ServiceAccount Token 컨트롤러**: Token 컨트롤러는 클러스터의 각 ServiceAccount에 대한 토큰 생성 및 관리를 담당한다. `controller-manager`에 포함된다.
-- **ServiceAccount 컨트롤러**: ServiceAccount 컨트롤러는 ServiceAccount 및 관련 Secret 생성 및 삭제를 관리한다. `controller-manager`에 포함된다.
+- **ServiceAccount 컨트롤러**: ServiceAccount 컨트롤러는 ServiceAccount 및 관련 Secret 생성 및 삭제를 관리한다. `controller-manager`에 포함된다.
 
 #### Service Account Secret 주요 요소
 
