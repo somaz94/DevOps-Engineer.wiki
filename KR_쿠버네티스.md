@@ -390,6 +390,318 @@ Reclaim Policy가 Retain이면 PVC 삭제 후 PV가 Released 상태로 남으므
 
 <br/>
 
+## 보안 & 컴플라이언스 (36~40번)
+
+<br/>
+
+### Q36. Pod Security Standards(PSS)와 PSA의 enforce/audit/warn 모드 차이는?
+Pod Security Standards는 3가지 정책 레벨을 제공한다: 
+- **Privileged**(제한 없음), **Baseline**(알려진 권한 상승 방지), **Restricted**(강력한 보안). 
+
+Pod Security Admission(PSA)은 네임스페이스 레벨에서 적용되며 3가지 모드가 있다: 
+- **enforce**(위반 시 Pod 생성 거부), **audit**(위반 로그 기록, 생성 허용), **warn**(사용자에게 경고, 생성 허용). 
+
+실무에서는 개발 환경은 warn, 스테이징은 audit, 프로덕션은 enforce를 사용한다. 
+
+Baseline으로 시작해 점진적으로 Restricted로 전환하며, `pod-security.kubernetes.io/enforce: restricted` 레이블을 네임스페이스에 설정한다.
+
+<br/>
+
+### Q37. Network Policy의 Egress 규칙과 DNS 허용 패턴은?
+NetworkPolicy의 Egress는 Pod에서 나가는 트래픽을 제어한다. 
+
+기본 deny-all 정책 후 필요한 트래픽만 허용하는 화이트리스트 방식을 권장한다. 
+
+#### DNS 허용 필수 패턴:
+```yaml
+egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53
+```
+
+#### 특정 외부 API만 허용:
+- CIDR 기반 제한, Pod/Namespace Selector 조합 사용. 
+- Calico GlobalNetworkPolicy는 클러스터 전체 정책을 지원하며, Cilium은 L7(HTTP) 레벨 필터링과 FQDN 기반 Egress를 제공한다.
+
+<br/>
+
+### Q38. IRSA(IAM Roles for Service Accounts)의 동작 원리와 구현 방법은?
+IRSA는 Pod가 AWS 리소스에 접근할 때 IAM Role을 사용하도록 하는 메커니즘이다. 
+
+#### 동작 원리: 
+- ① EKS 클러스터에 OIDC Provider 생성 → 
+- ② IAM Role에 Trust Relationship 설정(OIDC Provider + ServiceAccount 조건) → 
+- ③ ServiceAccount에 `eks.amazonaws.com/role-arn` annotation 추가 → 
+- ④ Pod 생성 시 Webhook이 AWS_ROLE_ARN, AWS_WEB_IDENTITY_TOKEN_FILE 환경변수 주입 → 
+- ⑤ AWS SDK가 자동으로 STS AssumeRoleWithWebIdentity 호출. 
+
+장점: Node IAM Role보다 세밀한 권한 제어, Pod별 권한 분리, 보안 강화. 
+
+eksctl, Terraform으로 자동 구성 가능하며, S3, DynamoDB, RDS 접근에 필수적이다.
+
+<br/>
+
+### Q39. Container 보안 스캔과 Admission Controller 통합 전략은?
+컨테이너 이미지 보안 스캔은 CI/CD 파이프라인과 런타임 양쪽에서 수행해야 한다. 
+
+#### CI/CD 단계: 
+- Trivy, Clair, Anchore로 빌드 시 취약점 스캔, 심각도 기준(Critical/High)으로 빌드 실패 처리. 
+
+#### 런타임 단계: 
+- Admission Webhook(Kyverno, OPA Gatekeeper)으로 배포 전 검증, 서명되지 않은 이미지 차단(Sigstore/Cosign). 
+
+#### 정책 예시:
+- 특정 레지스트리만 허용, latest 태그 금지, 루트 사용자 실행 금지, privileged 컨테이너 차단. 
+
+Falco로 런타임 이상 행위 탐지, Aqua Security/Sysdig로 통합 보안 관리.
+
+<br/>
+
+### Q40. Secrets 암호화와 Sealed Secrets vs External Secrets Operator 비교는?
+Kubernetes Secret은 기본적으로 etcd에 평문 저장되므로 암호화가 필수다. 
+
+#### 옵션 비교:
+
+**etcd 암호화 (EncryptionConfiguration)**:
+- kube-apiserver 설정으로 etcd 저장 시 암호화, KMS(AWS/GCP) 통합 가능, 키 로테이션 복잡.
+
+**Sealed Secrets (Bitnami)**:
+- 공개키로 암호화된 SealedSecret을 Git 저장 가능, 컨트롤러가 복호화 후 Secret 생성, GitOps 친화적, 단일 클러스터 종속.
+
+**External Secrets Operator**:
+- AWS Secrets Manager, Vault, GCP Secret Manager와 동기화, 중앙 집중식 관리, 자동 로테이션, 멀티 클러스터 지원, 외부 의존성.
+
+선택 기준: GitOps 환경은 Sealed Secrets, 멀티 클러스터/엔터프라이즈는 External Secrets Operator, 간단한 환경은 etcd 암호화.
+
+<br/>
+
+## 모니터링 & 옵저버빌리티 (41~45번)
+
+<br/>
+
+### Q41. Prometheus의 Service Discovery와 relabel_configs 활용은?
+Prometheus는 Kubernetes Service Discovery를 통해 동적으로 타겟을 발견한다. 
+
+#### 주요 SD 메커니즘:
+- **kubernetes_sd_configs**: Pod, Service, Endpoint, Node, Ingress 자동 발견.
+- **relabel_configs**: 메트릭 수집 전 레이블 변환/필터링.
+
+#### 실무 패턴:
+```yaml
+- source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+  action: keep
+  regex: true
+- source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+  action: replace
+  target_label: __metrics_path__
+  regex: (.+)
+```
+
+불필요한 메트릭 drop으로 카디널리티 감소, Pod annotation 기반 자동 스크래핑, 네임스페이스별 필터링으로 멀티 테넌시 지원.
+
+<br/>
+
+### Q42. Distributed Tracing에서 OpenTelemetry Collector의 역할과 구성은?
+OpenTelemetry Collector는 traces, metrics, logs를 수집/처리/전송하는 벤더 중립 에이전트다. 
+
+#### 주요 구성:
+- **Receivers**: OTLP, Jaeger, Zipkin 프로토콜 수신
+- **Processors**: Batch(배치 처리), Attributes(메타데이터 추가), Sampling(샘플링)
+- **Exporters**: Jaeger, Tempo, DataDog, Elastic APM 전송
+
+#### 배포 패턴:
+- **Agent**: DaemonSet으로 각 노드에 배포, 애플리케이션 → Agent → Collector
+- **Gateway**: Deployment로 중앙 집중, 여러 Agent → Gateway → Backend
+
+Tail-based sampling으로 에러/느린 트레이스만 수집, Head-based sampling으로 전체 트래픽 감소. 
+
+Context Propagation(W3C Trace Context)으로 서비스 간 추적 연결.
+
+<br/>
+
+### Q43. Kubernetes Events를 장기 보관하고 분석하는 방법은?
+Kubernetes Events는 기본적으로 1시간만 보관되므로 장기 보관 전략이 필요하다. 
+
+#### 옵션 비교:
+
+**Event Exporter + Elasticsearch/Loki**:
+- Event Exporter(Bitnami)가 Events를 감시하여 로그 시스템으로 전송, Elasticsearch로 인덱싱 후 Kibana로 시각화, 또는 Grafana Loki + LogQL로 쿼리.
+
+**Kubernetes Event Exporter → S3**:
+- Fluentd/Fluent Bit로 Events를 JSON 형태로 S3에 저장, Athena로 쿼리, 비용 효율적.
+
+**Prometheus Metrics로 변환**:
+- kube-state-metrics가 Event를 메트릭으로 노출, AlertManager로 중요 이벤트 알림.
+
+실무에서는 경고용 Event(Warning, Error)만 별도 수집하고, Pod OOMKilled, ImagePullBackOff, NodeNotReady 등 패턴 분석에 활용.
+
+<br/>
+
+### Q44. Metrics Server vs Prometheus vs Custom Metrics API 차이는?
+Kubernetes는 3가지 메트릭 시스템을 가진다.
+
+#### Metrics Server:
+- 경량 메트릭 수집, kubelet에서 CPU/메모리만 수집, kubectl top 명령어 지원, HPA의 Resource Metrics 소스, 15초 간격 수집, 히스토리 없음.
+
+#### Prometheus:
+- 풀스택 모니터링, 모든 메트릭 수집 가능, PromQL로 복잡한 쿼리, 장기 보관, HPA의 Custom Metrics 소스(Prometheus Adapter 필요), Alert 기능.
+
+#### Custom Metrics API:
+- HPA가 커스텀 메트릭 사용하도록 표준 인터페이스 제공, Prometheus Adapter, DataDog Cluster Agent가 구현, 애플리케이션 메트릭(RPS, Queue Length) 기반 스케일링.
+
+선택: 기본 모니터링은 Metrics Server, 프로덕션은 Prometheus, 비즈니스 메트릭 기반 스케일링은 Custom Metrics API.
+
+<br/>
+
+### Q45. Grafana의 Dashboard as Code와 Jsonnet 활용 전략은?
+Grafana Dashboard를 코드로 관리하여 버전 관리와 자동화를 구현한다.
+
+#### 방법:
+
+**JSON Export/Import**:
+- 기존 대시보드를 JSON으로 export, Git 저장, ConfigMap으로 자동 프로비저닝, 간단하지만 중복 많음.
+
+**Jsonnet + Grafonnet**:
+- Jsonnet 템플릿 언어로 대시보드 정의, 변수/함수/라이브러리 재사용, Grafonnet 라이브러리로 타입 안전성, 100개 대시보드도 관리 용이.
+
+**Terraform Grafana Provider**:
+- Terraform으로 대시보드, DataSource, Alert 관리, 인프라와 통합 관리.
+
+실무 패턴: 템플릿 대시보드(Node, Pod, Ingress)를 Jsonnet으로 작성, 환경별 변수(dev/staging/prod) 주입, CI/CD로 자동 배포, 팀별 폴더 분리.
+
+<br/>
+
+## 고급 스케줄링 (46~50번)
+
+<br/>
+
+### Q46. Pod Priority와 Preemption의 실무 적용 전략은?
+Pod Priority는 리소스 부족 시 어떤 Pod를 먼저 종료할지 결정한다.
+
+#### PriorityClass 정의:
+```yaml
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high-priority
+value: 1000000
+globalDefault: false
+description: "Critical system pods"
+```
+
+#### 우선순위 전략:
+- **System-critical**(1억): kube-system 컴포넌트
+- **Production-high**(100만): 핵심 서비스
+- **Production-normal**(10만): 일반 서비스  
+- **Best-effort**(0): 배치 작업
+
+Preemption(선점)은 높은 우선순위 Pod를 위해 낮은 우선순위 Pod를 축출한다. 
+
+주의사항: PDB와 함께 사용하여 과도한 Preemption 방지, preemptionPolicy: Never로 선점 비활성화 가능, 리소스 할당량과 조합하여 공정성 보장.
+
+<br/>
+
+### Q47. Topology Spread Constraints vs Pod Anti-Affinity 선택 기준은?
+두 메커니즘 모두 Pod 분산을 제어하지만 접근 방식이 다르다.
+
+#### Pod Anti-Affinity:
+- 특정 Label Pod와 같은 노드/AZ에 배치되지 않도록 제한, 이진법적(배치 가능/불가능), 엄격한 분리.
+
+#### Topology Spread Constraints:
+- Pod를 토폴로지 도메인(노드/AZ/리전)에 균등 분산, maxSkew로 불균형 허용 범위 설정, 유연한 분산.
+
+```yaml
+topologySpreadConstraints:
+- maxSkew: 1
+  topologyKey: topology.kubernetes.io/zone
+  whenUnsatisfiable: DoNotSchedule
+  labelSelector:
+    matchLabels:
+      app: web
+```
+
+선택 기준: 절대적 분리(DB Primary/Replica)는 Anti-Affinity, 균등 분산(Stateless 앱)은 Topology Spread, 멀티 AZ 고가용성은 Topology Spread with maxSkew=1.
+
+<br/>
+
+### Q48. Node의 Taint Effect(NoSchedule/PreferNoSchedule/NoExecute) 차이와 활용은?
+Taint는 노드에 설정하여 특정 Pod만 스케줄되도록 제한한다.
+
+#### Effect 종류:
+
+**NoSchedule**:
+- Toleration 없는 Pod는 스케줄 안 됨, 기존 Pod는 영향 없음, 신규 워크로드 차단.
+
+**PreferNoSchedule**:
+- 가능하면 스케줄 안 하지만 리소스 부족 시 허용, 소프트 제약, 우선순위 낮은 워크로드.
+
+**NoExecute**:
+- 기존 Pod도 축출, Toleration 없으면 즉시 종료, tolerationSeconds로 유예 시간 설정, 노드 유지보수 시 사용.
+
+#### 실무 활용:
+```bash
+# GPU 노드에 Taint 설정
+kubectl taint nodes gpu-node nvidia.com/gpu=true:NoSchedule
+
+# 유지보수 모드
+kubectl taint nodes node-1 maintenance=true:NoExecute
+```
+
+Spot 인스턴스는 NoSchedule, 장애 노드는 NoExecute, 특수 하드웨어(GPU/ARM)는 Taint + Toleration 조합.
+
+<br/>
+
+### Q49. Scheduler Profile과 Multiple Schedulers 활용 시나리오는?
+Kubernetes는 기본 스케줄러 외에 커스텀 스케줄러를 추가할 수 있다.
+
+#### Scheduler Profile:
+- 하나의 스케줄러가 여러 프로파일 제공, 플러그인 조합으로 다른 스케줄링 로직 구현.
+
+```yaml
+apiVersion: kubescheduler.config.k8s.io/v1
+kind: KubeSchedulerConfiguration
+profiles:
+- schedulerName: default-scheduler
+- schedulerName: no-scoring-scheduler
+  plugins:
+    score:
+      disabled:
+      - name: '*'
+```
+
+#### Multiple Schedulers:
+- 완전히 독립적인 스케줄러 배포, ML 워크로드용 GPU 최적화 스케줄러, 배치 작업용 빈패킹 스케줄러.
+
+Pod에서 `schedulerName` 지정하여 선택. 
+
+실무: 기본 스케줄러로 대부분 처리, 특수 요구사항(Volcano for Batch, Yunikorn for Multi-tenancy)만 별도 스케줄러 사용.
+
+<br/>
+
+### Q50. Large Scale 클러스터(1000+ 노드)에서의 성능 튜닝 포인트는?
+대규모 클러스터는 API Server, etcd, Scheduler 병목이 발생한다.
+
+#### API Server 튜닝:
+- `--max-requests-inflight` 증가(400 → 800), `--max-mutating-requests-inflight` 증가(200 → 400), API Priority and Fairness 활용, 읽기 전용 쿼리는 캐시 사용.
+
+#### etcd 튜닝:
+- SSD 필수, `--quota-backend-bytes=8GB`, Compaction 자동화, 별도 물리 서버 배치, 5노드 클러스터로 확장.
+
+#### Scheduler 튜닝:
+- `--kube-api-qps`, `--kube-api-burst` 증가, Informer cache 최적화, IPVS 모드 사용(iptables 대신).
+
+#### 기타:
+- Node lease 메커니즘으로 heartbeat 최적화, CoreDNS 캐시 증가 및 replicas 증가, Webhook 타임아웃 단축, ResourceQuota로 폭탄 배포 방지.
+
+Prometheus로 apiserver_request_duration_seconds, etcd_disk_backend_commit_duration_seconds 모니터링.
+
+<br/>
+
 ---
 
 ### 1. 왜 쿠버네티스를 사용해야 할까?
