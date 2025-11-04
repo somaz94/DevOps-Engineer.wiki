@@ -1,3 +1,126 @@
+# Kubernetes 심화 면접 질문 및 답변
+
+## 핵심 개념 (1~10번)
+
+### Q1. Kubernetes의 주요 구성요소와 Pod 생성 전체 흐름을 설명하세요.
+Control Plane(kube-apiserver, etcd, kube-scheduler, kube-controller-manager)과 Node 컴포넌트(kubelet, kube-proxy, Container Runtime, CoreDNS)로 구성된다. Pod 생성 흐름: kubectl 요청 → kube-apiserver가 etcd에 저장 → kube-controller-manager가 Pod 리소스 생성 → kube-scheduler가 적합한 노드 선택 → 해당 노드의 kubelet이 CRI 데몬 호출 → 컨테이너 생성 → kubelet이 상태를 kube-apiserver에 업데이트 → etcd에 최종 상태 저장된다.
+
+### Q2. RBAC과 API Group의 관계를 설명하고, ServiceAccount의 동작 원리는?
+RBAC은 API Group(Core Group, Named Group)별로 세밀한 권한 제어를 제공한다. Role은 특정 API Group의 리소스에 대한 verbs(get, list, create 등)를 정의하고, RoleBinding으로 ServiceAccount에 할당한다. ServiceAccount는 Pod가 API 서버와 통신하기 위한 인증 자격증명으로, Token(JWT), ca.crt(CA 인증서), Namespace를 포함하며, K8s 1.24 이후 자동 토큰 생성이 비활성화되어 명시적 생성이 필요하다.
+
+### Q3. Secret 관리 시 보안 강화 방법과 External Secrets Operator의 역할은?
+Secret은 base64 인코딩(암호화 아님)되므로 etcd 암호화 활성화, RBAC 권한 최소화, 필요시에만 Pod 마운트가 필수다. External Secrets Operator는 AWS Secrets Manager, HashiCorp Vault, GCP Secret Manager 등 외부 시크릿 저장소와 연동하여 K8s Secret을 동기화하며, 중앙 집중식 관리와 자동 로테이션을 지원한다.
+
+### Q4. Service의 ExternalTrafficPolicy와 InternalTrafficPolicy의 차이와 사용 시나리오는?
+ExternalTrafficPolicy는 외부 트래픽 라우팅을 제어한다. Cluster(기본값)는 모든 노드로 분산하지만 소스 IP가 손실되고, Local은 Pod 있는 노드로만 라우팅하여 소스 IP를 유지하지만 불균형이 발생한다. InternalTrafficPolicy(K8s 1.22+)는 클러스터 내부 트래픽에 동일한 정책을 적용하며, Local 설정 시 같은 노드 내 Pod로만 트래픽을 보내 네트워크 홉을 줄인다.
+
+### Q5. PV Reclaim Policy와 Storage Class의 Volume Binding Mode를 설명하세요.
+Reclaim Policy는 PVC 삭제 후 PV 처리 방식이다. Retain(수동 정리, 데이터 보존), Delete(자동 삭제, 동적 프로비저닝 기본값), Recycle(Deprecated, 기본 삭제 후 재사용). Volume Binding Mode는 Immediate(PVC 생성 즉시 바인딩)와 WaitForFirstConsumer(Pod 스케줄링 후 바인딩, 토폴로지 제약 고려)가 있다. WaitForFirstConsumer는 멀티 AZ 환경에서 Pod와 같은 AZ에 볼륨을 생성하여 성능을 최적화한다.
+
+### Q6. HPA의 메트릭 타입과 스케일링 알고리즘을 설명하세요.
+HPA는 Resource Metrics(CPU/Memory), Custom Metrics(Prometheus 등), External Metrics(외부 시스템)을 지원한다. 스케일링 알고리즘: desiredReplicas = ceil[currentReplicas * (currentMetricValue / targetMetricValue)]. stabilizationWindowSeconds로 플래핑 방지, behavior 설정으로 scale up/down 속도 제어, 여러 메트릭 사용 시 가장 큰 replica 수를 선택한다. KEDA(Kubernetes Event-Driven Autoscaling)는 이벤트 기반 0→N 스케일링을 지원한다.
+
+### Q7. Liveness, Readiness, Startup Probe의 최적 설정 전략은?
+Startup Probe는 느린 시작 애플리케이션용으로 initialDelaySeconds를 길게 설정하며, 성공 전까지 Liveness 비활성화한다. Liveness Probe는 애플리케이션 데드락 감지용으로 failureThreshold를 3 이상으로 설정하여 오탐을 방지한다. Readiness Probe는 트래픽 수신 준비 확인용으로 즉시 실패 처리(failureThreshold=1)하여 불량 Pod으로 트래픽이 가지 않도록 한다. 모든 Probe는 timeoutSeconds를 애플리케이션 응답 시간보다 길게 설정한다.
+
+### Q8. Node Affinity의 requiredDuringSchedulingIgnoredDuringExecution vs preferredDuringSchedulingIgnoredDuringExecution의 실무 활용은?
+required는 하드 제약으로 조건 불만족 시 Pod가 Pending 상태로 남는다. GPU 노드, 특정 인스턴스 타입, 규제 준수가 필요한 경우 사용한다. preferred는 소프트 제약으로 조건 불만족 시에도 다른 노드에 스케줄되며, weight로 우선순위를 정한다. 비용 최적화(Spot 인스턴스 선호), 성능 최적화(SSD 노드 선호), 지역 선호도에 사용한다. Pod Anti-Affinity와 함께 사용하여 고가용성을 보장한다.
+
+### Q9. Deployment의 RollingUpdate 전략에서 maxUnavailable과 maxSurge의 최적값은?
+maxUnavailable은 업데이트 중 사용 불가한 Pod 비율이고, maxSurge는 초과 생성 가능한 Pod 비율이다. 기본값(25%, 25%)은 일반적 상황에 적합하다. 빠른 배포: maxSurge=100%, maxUnavailable=0 (리소스 2배 필요, 무중단). 리소스 제약: maxSurge=0, maxUnavailable=1 (느리지만 추가 리소스 불필요). Blue-Green 유사: maxSurge=100%, maxUnavailable=0 후 완료되면 이전 버전 종료. Canary: replica 수 조정과 progressDeadlineSeconds로 문제 감지 시 롤백한다.
+
+### Q10. Graceful Shutdown에서 preStop Hook과 terminationGracePeriodSeconds의 관계는?
+Pod 종료 흐름: ① preStop Hook 실행(블로킹) → ② SIGTERM 전송 → ③ terminationGracePeriodSeconds(기본 30초) 대기 → ④ 시간 초과 시 SIGKILL 강제 종료. preStop Hook은 로드밸런서 등록 해제, 진행 중 요청 완료 대기, 연결 정리 등에 사용한다. preStop 실행 시간도 terminationGracePeriodSeconds에 포함되므로, 전체 정리 시간을 고려하여 60초 이상으로 설정한다. sleep을 추가하여 Endpoint 업데이트 전파 시간을 확보한다.
+
+## 네트워크 심화 (11~20번)
+
+### Q11. 같은 노드 내 Pod 통신에서 ARP Proxy의 동작 원리는?
+Pod의 veth pair는 호스트의 caliXXX 인터페이스와 연결되는데, caliXXX는 IP 없이 MAC 주소만 가진다. Pod가 목적지 Pod의 MAC 주소를 알기 위해 ARP 요청을 보내면, 호스트 커널의 ARP Proxy가 자신의 MAC 주소로 응답한다. Pod는 호스트 MAC으로 패킷을 보내고, 호스트의 라우팅 테이블이 목적지 Pod의 veth 인터페이스로 패킷을 전달한다. 이를 통해 L2 브리지 없이도 효율적인 Pod 간 통신이 가능하다.
+
+### Q12. Overlay Network의 VXLAN 캡슐화 과정과 성능 영향은?
+VXLAN은 L2 over L3 터널링으로 동작한다. ① Pod의 원본 패킷(Inner Ethernet + IP) → ② VXLAN 헤더 추가(VNID 포함) → ③ 외부 UDP 헤더(포트 4789) 추가 → ④ 외부 IP 헤더(노드 IP) 추가 → ⑤ 외부 Ethernet 헤더. MTU는 1500에서 50바이트 감소하여 1450이 되며, CPU 오버헤드(캡슐화/역캡슐화)와 대역폭 오버헤드(약 3%)가 발생한다. AWS VPC CNI는 이를 해결하기 위해 Pod가 VPC IP를 직접 사용한다.
+
+### Q13. iptables vs IPVS 모드의 성능 차이와 선택 기준은?
+iptables는 순차 검색으로 O(n) 복잡도를 가지며, 1000개 이상 Service에서 성능 저하가 발생한다. Rule 업데이트 시 전체 재작성이 필요하다. IPVS는 해시 테이블로 O(1) 복잡도를 가지며, 대규모 클러스터에 적합하다. rr(라운드 로빈), lc(최소 연결), sh(소스 해싱) 등 다양한 로드밸런싱 알고리즘을 지원한다. 100개 이하 Service는 iptables, 그 이상은 IPVS를 권장한다. IPVS는 ipvsadm으로 실시간 연결 상태를 확인할 수 있다.
+
+### Q14. kube-proxy의 iptables 체인 구조와 DNAT/SNAT 과정은?
+Service 생성 시 kube-proxy가 iptables 규칙을 생성한다. PREROUTING → KUBE-SERVICES → KUBE-SVC-XXX → KUBE-SEP-XXX (각 Pod Endpoint). ClusterIP 트래픽: DNAT로 Pod IP로 변환. NodePort 트래픽: KUBE-MARK-MASQ로 마킹 후 SNAT로 노드 IP로 변환(externalTrafficPolicy: Cluster), Local 설정 시 SNAT 생략. conntrack으로 연결 추적하여 응답 패킷도 올바르게 라우팅한다. iptables-save로 전체 규칙을 확인하고, KUBE-SERVICES 체인부터 추적한다.
+
+### Q15. CoreDNS의 캐싱 전략과 ndots 설정의 영향은?
+CoreDNS는 /etc/resolv.conf의 ndots(기본값 5) 설정에 따라 DNS 쿼리를 처리한다. FQDN이 아닌 경우 search 도메인을 순차적으로 붙여 조회하므로, my-service 조회 시 최대 6번의 쿼리가 발생할 수 있다. ndots를 낮추거나 FQDN(my-service.namespace.svc.cluster.local)을 사용하여 쿼리 수를 줄인다. CoreDNS는 cache plugin으로 TTL 기반 캐싱을 하며, 응답 시간을 ms 단위로 단축한다. autopath plugin은 search 순서를 최적화한다.
+
+### Q16. Calico의 BGP 라우팅과 Route Reflector의 역할은?
+Calico는 BGP로 Pod CIDR 정보를 노드 간 광고한다. Full-mesh 모드는 모든 노드가 서로 피어링하여 N(N-1)/2 개의 연결이 생성되므로, 100개 이상 노드에서는 확장성 문제가 발생한다. Route Reflector 모드는 중앙 RR 노드가 라우팅 정보를 집중 관리하여 N개의 연결만 필요하다. RR은 SPOF 방지를 위해 다중화하며, Kubernetes Node를 RR로 설정하거나 전용 RR을 구성한다. calicoctl node status로 BGP 피어 상태를 확인한다.
+
+### Q17. Service Mesh 없이 Pod 간 mTLS 구현 방법은?
+① Cert-Manager로 CA 인증서 생성 → ② 각 Pod에 TLS Secret 마운트 → ③ 애플리케이션에서 TLS 핸드셰이크 구현. NetworkPolicy로 특정 Label Pod만 통신 허용하고, PSP(Pod Security Policy) 또는 PSA(Pod Security Admission)로 권한 제한한다. Linkerd/Istio 같은 Service Mesh는 이를 자동화하여 애플리케이션 코드 수정 없이 mTLS를 제공하며, 트래픽 암호화, 인증, 인가, Observability를 통합 관리한다.
+
+### Q18. Ingress Controller의 동작 원리와 NGINX vs Traefik vs Istio Gateway 비교는?
+Ingress Controller는 Ingress 리소스를 감시하여 리버스 프록시 설정을 자동 생성한다. NGINX Ingress: 가장 성숙하고 안정적, annotation 기반 설정, ConfigMap으로 글로벌 설정. Traefik: 동적 설정, 자동 SSL(Let's Encrypt), 미들웨어 체인, Kubernetes CRD 지원. Istio Gateway: Service Mesh 통합, L7 라우팅, 트래픽 분할(Canary), mTLS, Observability 내장. 단순한 L7 라우팅은 NGINX, 동적 환경은 Traefik, 마이크로서비스 고급 기능은 Istio를 선택한다.
+
+### Q19. AWS LoadBalancer Controller vs Legacy Cloud Provider의 차이는?
+Legacy(in-tree)는 K8s 코어에 포함되어 업데이트가 느리고, Classic LB만 지원한다. AWS LoadBalancer Controller(out-of-tree)는 ALB/NLB를 네이티브 지원하고, IP 모드, TargetGroupBinding, WAF 통합, Subnet Discovery(태그 기반), NLB의 Client IP 보존을 제공한다. Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Service로 NLB 생성 시 Instance/IP 타입을 선택할 수 있다. IP 타입은 Pod IP를 직접 등록하여 노드 홉을 제거한다.
+
+### Q20. 외부 클라이언트 Source IP 확인 방법과 X-Forwarded-For vs Proxy Protocol 차이는?
+- **AWS**: externalTrafficPolicy: Local + NLB(Proxy Protocol v2)로 클라이언트 IP 유지. ALB는 X-Forwarded-For 헤더 사용. 
+- **On-Premise**: externalTrafficPolicy: Local + MetalLB(Layer2/BGP 모드). 
+- **X-Forwarded-For**: HTTP 헤더, L7에서만 동작, 애플리케이션 파싱 필요, 여러 프록시 거칠 때 체인 형성. 
+- **Proxy Protocol**: TCP 연결 시작 시 바이너리 헤더 전송, L4에서 동작, NGINX/HAProxy 지원, 성능 우수. externalTrafficPolicy: Local은 불균형 문제가 있으므로 Pod가 모든 노드에 고르게 분산되도록 Anti-Affinity 설정이 필요하다.
+
+### Q21. 외부에서 Pod까지 전체 패킷 흐름을 단계별로 설명하세요.
+① **External Traffic** → Ingress Controller/LoadBalancer(AWS ELB, NLB, ALB) 진입 → ② **Service ClusterIP**(Virtual IP, Endpoints 관리) → ③ **kube-proxy**(iptables KUBE-SERVICES 체인, DNAT로 Pod IP 변환, IPVS 모드는 해시 테이블 사용) → ④ **CNI Network**(Calico/Flannel이 라우팅, 같은 노드는 veth pair + ARP Proxy) → ⑤ **Overlay Network**(다른 노드는 VXLAN/IPIP 캡슐화, 터널링 인터페이스) → ⑥ **Pod Container Port** 도착. 디버깅: kubectl logs, tcpdump, iptables-save, Endpoints 확인, NetworkPolicy 검증.
+
+## 고급 운영 (22~31번)
+
+### Q22. etcd의 Compaction과 Defragmentation을 자동화하는 방법은?
+etcd는 revision 기반 MVCC로 모든 변경 이력을 저장하여 디스크가 증가한다. Compaction은 오래된 revision을 삭제하고, Defragmentation은 실제 디스크 공간을 회수한다. CronJob으로 주기적 실행: ① etcdctl endpoint status로 DB 크기 확인 → ② etcdctl compact로 3시간 이전 revision 삭제 → ③ etcdctl defrag로 모든 멤버 defrag → ④ etcd_quota_backend_bytes를 8GB로 증설. --auto-compaction-retention=1h 옵션으로 자동 compaction 활성화. Prometheus로 etcd_mvcc_db_total_size_in_bytes 모니터링한다.
+
+### Q22. Kubernetes Control Plane HA 구성과 etcd 쿼럼 전략은?
+etcd는 Raft 합의 알고리즘으로 쿼럼(과반수)이 필요하다. 3노드(장애 허용 1), 5노드(장애 허용 2)가 일반적이며, 짝수는 홀수보다 장애 허용이 낮아 비권장이다. kube-apiserver는 여러 개 실행하고 LoadBalancer로 분산한다. kube-scheduler와 kube-controller-manager는 리더 선출(leader election)로 Active-Standby 구성한다. 멀티 AZ 배치 시 etcd는 홀수 AZ에 배치하고, 네트워크 지연이 낮은 AZ를 선택한다. etcd 백업은 etcdctl snapshot save로 주기적 실행하고 S3에 저장한다.
+
+### Q23. Pod Disruption Budget(PDB)의 실무 설정 전략은?
+PDB는 자발적 중단(voluntary disruption) 시 최소 가용 Pod 수를 보장한다. minAvailable vs maxUnavailable: minAvailable=2는 항상 2개 이상 유지, maxUnavailable=1은 최대 1개만 중단 허용. 중요 서비스는 minAvailable=replicas-1로 설정하여 최소한의 중단만 허용한다. Drain 중 PDB 위반 시 Pod가 eviction되지 않아 Drain이 block된다. 이때 --disable-eviction 옵션으로 강제 삭제하거나, PDB를 임시로 수정한다. 클러스터 업그레이드 시 PDB를 고려하여 노드를 순차적으로 Drain한다.
+
+### Q24. Resource Requests vs Limits의 QoS 클래스와 OOMKilled 문제 해결은?
+QoS 클래스: ① Guaranteed(Requests=Limits) - 최우선 보호, ② Burstable(Requests<Limits) - 중간 보호, ③ BestEffort(미설정) - 먼저 종료. 메모리 부족 시 OOM Killer가 낮은 QoS 클래스부터 종료한다. OOMKilled 해결: ① Requests를 실제 사용량 기준으로 설정(VPA 권장값 참고) → ② Limits를 여유있게 설정하여 spike 허용 → ③ LimitRange로 네임스페이스 기본값 설정 → ④ ResourceQuota로 전체 리소스 제한. JVM은 -XX:MaxRAMPercentage로 컨테이너 메모리 인식하도록 설정한다.
+
+### Q25. Cluster Autoscaler vs Karpenter의 차이와 선택 기준은?
+Cluster Autoscaler는 Node Group 단위로 스케일하며, Pending Pod 감지 후 10초마다 확인하여 느리다. 특정 인스턴스 타입만 사용하고, 다운스케일은 10분 후 발생한다. Karpenter는 Pod 요구사항(CPU, 메모리, GPU)을 보고 최적의 인스턴스를 즉시 프로비저닝한다. Spot/On-Demand 혼합, 다양한 인스턴스 타입 자동 선택, Consolidation으로 리소스 최적화, 빠른 스케일(초 단위)을 제공한다. 소규모는 CA, 대규모/복잡한 워크로드는 Karpenter를 권장한다.
+
+### Q26. StatefulSet의 Headless Service와 Persistent Volume 관리는?
+Headless Service(clusterIP: None)는 개별 Pod DNS(pod-0.service.namespace.svc.cluster.local)를 제공하여 StatefulSet Pod를 직접 접근한다. volumeClaimTemplates는 각 Pod에 독립적인 PVC를 자동 생성하고, Pod 재시작 시 동일한 PVC를 재연결한다. Pod 삭제 시 PVC는 보존되며, StatefulSet 삭제 시에도 수동 삭제가 필요하다. 순서 보장: pod-0부터 순차 생성, 역순 삭제. podManagementPolicy: OrderedReady(순차) vs Parallel(병렬). partition을 사용한 Canary 업데이트가 가능하다.
+
+### Q27. CronJob의 시간대 문제와 실패 처리 전략은?
+CronJob은 UTC 기준으로 동작하므로 한국 시간(KST, UTC+9) 고려가 필요하다. timeZone 필드(K8s 1.25+)로 명시적 설정 가능하다. concurrencyPolicy: Allow(중복 실행 허용), Forbid(이전 Job 완료 전 skip), Replace(이전 Job 종료 후 실행). startingDeadlineSeconds는 스케줄 놓쳤을 때 재시도 기한이다. 실패 처리: backoffLimit으로 재시도 횟수 제한, restartPolicy: OnFailure로 Pod 재시작. 멱등성 보장이 중요하며, 분산 락(Redis, etcd)으로 중복 실행 방지한다.
+
+### Q28. DaemonSet의 업데이트 전략과 노드 선택 방법은?
+DaemonSet은 모든(또는 특정) 노드에 정확히 1개 Pod를 실행한다. updateStrategy: RollingUpdate(순차 업데이트, maxUnavailable로 제어) vs OnDelete(수동 삭제 시 업데이트). RollingUpdate는 한 번에 하나씩 업데이트하여 안전하다. 노드 선택: nodeSelector(단순), nodeAffinity(고급), tolerations(Taint 허용)를 조합한다. 특정 노드 제외는 nodeName AntiAffinity로 설정한다. Monitoring Agent(node-exporter), CNI, kube-proxy는 DaemonSet으로 배포하며, 마스터 노드도 포함하려면 Toleration을 추가한다.
+
+### Q29. Admission Webhook(Mutating/Validating)의 실무 활용과 구현 방법은?
+Admission Webhook은 리소스 생성/수정 시 검증/변환을 수행한다. Mutating Webhook은 리소스를 수정(sidecar 주입, label 추가)하고, Validating Webhook은 검증(naming 규칙, 보안 정책)한다. 실무 활용: ① Istio/Linkerd의 sidecar 자동 주입 → ② OPA Gatekeeper의 정책 검증 → ③ Vault의 Secret 주입 → ④ 커스텀 검증(팀별 네임스페이스 규칙). 구현: Webhook 서버(Go/Python) + TLS 인증서 + MutatingWebhookConfiguration/ValidatingWebhookConfiguration 리소스. failurePolicy: Ignore(실패 시 허용) vs Fail(실패 시 거부).
+
+### Q30. Kubernetes API 서버의 Rate Limiting과 Priority & Fairness는?
+API Priority & Fairness(APF, K8s 1.20+)는 클라이언트 요청을 분류하여 공정하게 처리한다. FlowSchema는 요청을 분류하고, PriorityLevelConfiguration은 동시 실행 수와 큐 길이를 정의한다. system-leader-election(높음), workload-high(중간), workload-low(낮음) 등 우선순위를 부여한다. Rate Limiting은 --max-requests-inflight(기본 400), --max-mutating-requests-inflight(기본 200)로 제어한다. 대규모 클러스터에서 List 요청이 API 서버를 과부하시킬 수 있으므로, Informer의 resync period를 늘리고, Pagination을 사용한다.
+
+## 트러블슈팅 실전 (31~35번)
+
+### Q31. CPU Throttling 문제와 CFS Quota 최적화는?
+CPU Limits 설정 시 CFS(Completely Fair Scheduler) Quota로 제한되며, 실제 사용률이 낮아도 throttling이 발생할 수 있다. container_cpu_cfs_throttled_seconds_total 메트릭으로 감지한다. 해결: ① Limits를 제거하거나 충분히 높게 설정(Guaranteed QoS 필요 없으면) → ② CPU Requests만 설정하여 스케줄링 보장 → ③ --cpu-cfs-quota=false로 Quota 비활성화(비권장). Java 애플리케이션은 -XX:ActiveProcessorCount로 CPU 개수 인식 조정한다. Requests는 실제 평균 사용량, Limits는 spike 허용 범위로 설정한다.
+
+### Q32. DNS 해석 지연과 ndots=5 문제 해결은?
+Pod의 /etc/resolv.conf에 ndots:5 설정으로 인해 최대 6번의 DNS 쿼리가 발생한다. example.com 조회 시 example.com.ns.svc.cluster.local → example.com.svc.cluster.local → example.com.cluster.local → example.com 순서로 조회한다. 해결: ① FQDN 사용(예: api.example.com.) → ② dnsConfig로 ndots:2 설정 → ③ CoreDNS autopath plugin 활성화 → ④ NodeLocal DNSCache 사용(노드별 DNS 캐시, UDP → eBPF). coredns_dns_request_duration_seconds 메트릭으로 응답 시간 모니터링한다.
+
+### Q33. ImagePullBackOff vs ErrImagePull 차이와 Private Registry 인증 문제는?
+ErrImagePull은 첫 번째 이미지 pull 실패, ImagePullBackOff는 재시도 중 백오프 상태다. 원인: ① 이미지 존재 안 함 → ② Private Registry 인증 실패 → ③ Rate Limit(Docker Hub) → ④ 네트워크 문제. 해결: ① imagePullSecrets로 Registry 인증(docker-registry Secret 생성) → ② ServiceAccount에 imagePullSecrets 추가하여 자동 적용 → ③ ImagePullPolicy를 IfNotPresent로 변경하여 로컬 이미지 우선 사용 → ④ Registry Mirror 또는 Harbor 구축. kubectl describe pod로 정확한 에러 확인한다.
+
+### Q34. Node NotReady 상태의 원인 분석과 복구 절차는?
+Node NotReady 원인: ① kubelet 중지/crash → ② 네트워크 파티션 → ③ 디스크/메모리 부족 → ④ CNI 문제. 진단: ① kubectl describe node로 Condition 확인(DiskPressure, MemoryPressure, PIDPressure) → ② 노드 SSH 접속 후 systemctl status kubelet → ③ journalctl -u kubelet로 로그 확인 → ④ df -h, free -m로 리소스 확인. 복구: ① systemctl restart kubelet → ② 디스크 정리(docker system prune, /var/log/* 삭제) → ③ CNI Pod 재시작 → ④ 복구 안 되면 노드 교체. Pod는 --pod-eviction-timeout(기본 5분) 후 다른 노드로 재스케줄된다.
+
+### Q35. Persistent Volume이 Terminating 상태에서 멈춘 경우 해결 방법은?
+PV/PVC가 Terminating 상태로 멈추는 원인은 Finalizer 때문이다. Finalizer는 리소스 삭제 전 정리 작업을 보장한다. 해결: ① kubectl patch pv <pv-name> -p '{"metadata":{"finalizers":null}}' → ② kubectl patch pvc <pvc-name> -p '{"metadata":{"finalizers":null}}'. 사용 중인 Pod가 있으면 먼저 삭제한다. AWS EBS의 경우 Volume이 실제로 detach되지 않아 멈출 수 있으므로, AWS Console에서 수동 detach한다. Reclaim Policy가 Retain이면 PVC 삭제 후 PV가 Released 상태로 남으므로 수동 정리가 필요하다. volumeBindingMode: WaitForFirstConsumer는 Pod 없이 PVC만 생성 시 Pending 상태로 유지된다.
+
+---
+
 ### 1. 왜 쿠버네티스를 사용해야 할까?
 
 Kubernetes를 사용하면서도 **"왜 Kubernetes를 사용해야 할까?"** 에 대한 의문점에 대해서 크게 생각해본 적이 없었다.
@@ -1200,5 +1323,237 @@ spec:
   strategy:
     type: Recreate
 ```
+
+---
+
+### 19. Kubernetes Network Packet Flow (외부 → 클러스터)
+
+Kubernetes 클러스터로 외부 트래픽이 전달되는 과정을 이해하면 네트워킹 문제를 효과적으로 디버깅할 수 있다. 패킷이 외부에서 Pod까지 전달되는 전체 흐름을 단계별로 살펴보자.
+
+#### 패킷 흐름 단계
+
+```mermaid
+graph LR
+    A[External Traffic] --> B[Ingress Controller / LoadBalancer]
+    B --> C[Service ClusterIP]
+    C --> D[kube-proxy iptables/IPVS]
+    D --> E[CNI Network]
+    E --> F[Pod Container Port]
+    
+    D -.DNAT.-> E
+    E -.Overlay Network.-> F
+```
+
+#### 1. 외부 트래픽 진입점
+
+외부 트래픽은 먼저 **Ingress Controller** 또는 **LoadBalancer**를 통해 클러스터로 진입한다.
+
+- **Ingress Controller**: HTTP/HTTPS 트래픽을 처리하며, 도메인 기반 라우팅을 제공한다.
+  - 예: NGINX Ingress, Traefik, HAProxy
+- **LoadBalancer**: 클라우드 환경에서 제공하는 외부 로드 밸런서
+  - 예: AWS ELB, GCP Load Balancer, Azure Load Balancer
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80
+      targetPort: 8080
+  selector:
+    app: my-app
+```
+
+#### 2. Service 객체로 전달
+
+트래픽은 **Service** 객체의 **ClusterIP**로 전달된다.
+
+- **ClusterIP**는 실제 물리적 IP가 아닌 **가상 IP(Virtual IP)**이다.
+- 이 가상 IP는 클러스터 내부에서만 유효하며, 실제 네트워크 인터페이스에 할당되지 않는다.
+- Service는 Selector를 통해 매칭되는 Pod들을 찾고, 이들의 IP를 **Endpoints** 객체로 관리한다.
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  selector:
+    app: my-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: ClusterIP
+```
+
+#### 3. kube-proxy에 의한 패킷 라우팅
+
+**kube-proxy**가 각 노드에서 iptables 또는 IPVS 규칙을 관리하며, Service IP로 오는 패킷을 실제 Pod IP로 변환한다.
+
+##### kube-proxy 동작 모드
+
+- **iptables 모드** (기본값):
+  - Service IP를 Pod IP로 **DNAT(Destination NAT)** 변환
+  - 랜덤 방식으로 Pod 선택
+  - 대규모 클러스터에서는 성능 저하 가능성
+
+- **IPVS 모드**:
+  - Linux 커널의 IPVS(IP Virtual Server) 활용
+  - 더 효율적인 로드 밸런싱 알고리즘 제공
+  - 대규모 클러스터에 적합
+
+```bash
+# kube-proxy 모드 확인
+kubectl get configmap kube-proxy -n kube-system -o yaml | grep mode
+
+# iptables 규칙 확인 (노드에서 실행)
+sudo iptables -t nat -L -n | grep my-service
+```
+
+#### 4. CNI를 통한 Pod 네트워크 전달
+
+**CNI(Container Network Interface)**가 구성한 네트워크를 통해 해당 Pod의 Container 포트로 패킷이 전달된다.
+
+##### CNI 역할
+
+- Pod에 IP 주소 할당
+- Pod 간 네트워크 연결 구성
+- 네트워크 정책(NetworkPolicy) 적용
+
+##### 주요 CNI 플러그인
+
+- **Calico**: NetworkPolicy 지원, 확장성 우수
+- **Flannel**: 간단한 오버레이 네트워크
+- **Weave Net**: 암호화 지원
+- **Cilium**: eBPF 기반, 고성능
+
+```yaml
+# NetworkPolicy 예제
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-frontend
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: frontend
+      ports:
+        - protocol: TCP
+          port: 8080
+```
+
+#### 5. 노드 간 통신 (Overlay Network)
+
+Pod가 다른 노드에 있는 경우, **Overlay 네트워크**를 통해 노드 간 통신이 이루어진다.
+
+##### Overlay Network 기술
+
+- **VXLAN**: 가장 일반적으로 사용되는 오버레이 프로토콜
+- **IPIP**: IP-in-IP 터널링
+- **WireGuard**: 암호화된 터널링
+
+```bash
+# VXLAN 인터페이스 확인
+ip -d link show type vxlan
+
+# CNI 설정 확인
+cat /etc/cni/net.d/10-calico.conflist
+```
+
+#### 일반적인 네트워킹 문제와 디버깅
+
+##### 1. Service Endpoints 문제
+
+Service가 Selector와 매칭되는 Pod가 없으면 Endpoints가 생성되지 않아 **503 에러** 발생
+
+```bash
+# Endpoints 확인
+kubectl get endpoints my-service
+
+# Service와 Pod Selector 매칭 확인
+kubectl get pods -l app=my-app
+```
+
+##### 2. NetworkPolicy로 인한 통신 차단
+
+NetworkPolicy 설정으로 Pod 간 트래픽이 차단될 수 있다.
+
+```bash
+# NetworkPolicy 확인
+kubectl get networkpolicies
+
+# NetworkPolicy 상세 확인
+kubectl describe networkpolicy allow-from-frontend
+```
+
+##### 3. CNI 문제
+
+CNI 장애 시 노드 간 통신이 불가능하다.
+
+```bash
+# CNI Pod 상태 확인 (Calico 예시)
+kubectl get pods -n kube-system | grep calico
+
+# CNI 로그 확인
+kubectl logs -n kube-system calico-node-xxxxx
+```
+
+##### 4. kube-proxy 장애
+
+kube-proxy 장애 시 Service 라우팅이 불가능하다.
+
+```bash
+# kube-proxy Pod 상태 확인
+kubectl get pods -n kube-system | grep kube-proxy
+
+# kube-proxy 로그 확인
+kubectl logs -n kube-system kube-proxy-xxxxx
+```
+
+#### 패킷 흐름 디버깅 도구
+
+```bash
+# 1. Pod 연결 테스트
+kubectl exec -it my-pod -- curl http://my-service:80
+
+# 2. DNS 확인
+kubectl exec -it my-pod -- nslookup my-service
+
+# 3. 네트워크 추적 (tcpdump)
+kubectl exec -it my-pod -- tcpdump -i any -n port 8080
+
+# 4. Service 상세 정보
+kubectl describe service my-service
+
+# 5. Pod 네트워크 인터페이스 확인
+kubectl exec -it my-pod -- ip addr show
+```
+
+#### 전체 패킷 흐름 요약
+
+1. **External Traffic** → Ingress/LoadBalancer로 진입
+2. **Ingress/LoadBalancer** → Service ClusterIP로 라우팅
+3. **Service (Virtual IP)** → kube-proxy가 인식
+4. **kube-proxy** → iptables/IPVS 규칙으로 Pod IP로 DNAT 변환
+5. **CNI Network** → Pod가 있는 노드로 패킷 전달 (필요시 Overlay Network)
+6. **Pod Container Port** → 최종 목적지 도착
+
+이 흐름을 이해하면 Kubernetes 네트워킹 문제를 체계적으로 디버깅할 수 있으며, 각 단계에서 발생할 수 있는 문제를 빠르게 파악할 수 있다.
+
+#### Reference
+
+- [Kubernetes Network Deep Dive](https://kubernetes.io/docs/concepts/services-networking/)
+- [CNI Plugin Overview](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/)
 
 ---
