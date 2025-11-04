@@ -179,10 +179,10 @@ Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Ser
 <br/>
 
 ### Q20. 외부 클라이언트 Source IP 확인 방법과 X-Forwarded-For vs Proxy Protocol 차이는?
-- **AWS**: externalTrafficPolicy: Local + NLB(Proxy Protocol v2)로 클라이언트 IP 유지. ALB는 X-Forwarded-For 헤더 사용. 
-- **On-Premise**: externalTrafficPolicy: Local + MetalLB(Layer2/BGP 모드). 
+- **AWS**: `externalTrafficPolicy: Local` + NLB(Proxy Protocol v2)로 클라이언트 IP 유지. ALB는 X-Forwarded-For 헤더 사용. 
+- **On-Premise**: `externalTrafficPolicy: Local` + MetalLB(Layer2/BGP 모드). 
 - **X-Forwarded-For**: HTTP 헤더, L7에서만 동작, 애플리케이션 파싱 필요, 여러 프록시 거칠 때 체인 형성. 
-- **Proxy Protocol**: TCP 연결 시작 시 바이너리 헤더 전송, L4에서 동작, NGINX/HAProxy 지원, 성능 우수. externalTrafficPolicy: Local은 불균형 문제가 있으므로 Pod가 모든 노드에 고르게 분산되도록 Anti-Affinity 설정이 필요하다.
+- **Proxy Protocol**: TCP 연결 시작 시 바이너리 헤더 전송, L4에서 동작, NGINX/HAProxy 지원, 성능 우수. `externalTrafficPolicy: Local` 은 불균형 문제가 있으므로 Pod가 모든 노드에 고르게 분산되도록 Anti-Affinity 설정이 필요하다.
 
 <br/>
 
@@ -501,7 +501,7 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 ##### kube-proxy
 
 - 각 노드에서 실행되며 네트워크 프록시로, 클러스터 내부 또는 외부의 네트워크 세션에서 Pod로의 네트워크 통신을 허용하는 네트워크 규칙을 유지한다.
-- Pod가 생성되면 `kube-proxy`는 포드의 IP 주소로 IP 전달을 허용하도록 노드의 네트워크 규칙을 업데이트 한다.
+- Pod가 생성되면 `kube-proxy`는 파드의 IP 주소로 IP 전달을 허용하도록 노드의 네트워크 규칙을 업데이트 한다.
 
 
 
@@ -698,7 +698,7 @@ roleRef:
 
 ### 5. Kubernetes Secret
 
-Kubernetes 시크릿은 비밀번호, API 키, 토큰 또는 인증서와 같은 민감한 정보를 Kubernetes 클러스터 내에 안전하게 저장하는 데 사용된다. 민감한 데이터를 애플리케이션 코드 및 구성 파일과 분리하는 데 도움이 된다. 시크릿은 클러스터의 포드 및 컨테이너에서 사용할 파일 또는 환경 변수로 마운트할 수 있다.
+Kubernetes 시크릿은 비밀번호, API 키, 토큰 또는 인증서와 같은 민감한 정보를 Kubernetes 클러스터 내에 안전하게 저장하는 데 사용된다. 민감한 데이터를 애플리케이션 코드 및 구성 파일과 분리하는 데 도움이 된다. 시크릿은 클러스터의 파드 및 컨테이너에서 사용할 파일 또는 환경 변수로 마운트할 수 있다.
 
 Kubernetes Secrets으로 저장할 수 있는 리소스는 아래와 같다.
 
@@ -741,7 +741,7 @@ Kubernetes에서 서비스는 논리적 Pod 세트와 이에 액세스하는 정
 `externalTrafficPolicy`는 수신 트래픽이 라우팅되는 방식을 제어하는 `​​LoadBalancer` 또는 `NodePort` 유형의 서비스 옵션이다. `Cluster` 또는 `Local`이라는 두 가지 값을 가질 수 있다.
 
 - **Cluster**: 트래픽은 임의의 노드로 라우팅되며, 해당 노드에 서비스용 Pod가 없으면 트래픽은 있는 노드로 전달된다. 이로 인해 추가 홉이 발생하고 소스 IP 주소가 모호해질 수 있다.
-- **Local**: 트래픽은 서비스용 Pod가 있는 노드로만 라우팅된다. 트래픽이 포드 없이 노드에 도달하면 전달되지 않고 삭제된다. 이렇게 하면 원래 소스 IP 주소가 유지되지만 포드 전체에 트래픽이 고르지 않게 분산될 수 있다.
+- **Local**: 트래픽은 서비스용 Pod가 있는 노드로만 라우팅된다. 트래픽이 파드 없이 노드에 도달하면 전달되지 않고 삭제된다. 이렇게 하면 원래 소스 IP 주소가 유지되지만 파드 전체에 트래픽이 고르지 않게 분산될 수 있다.
 
 ---
 
@@ -814,7 +814,7 @@ graph TD
 
   - **저장소 요청**: 사용자는 특정 크기와 접근 모드를 요청한다.
   - **바인딩**: PVC는 클러스터 내의 적합한 PV에 자동으로 바인딩된다.
-  - **파드에서의 사용**: PVC는 포드 내에서 볼륨으로 사용되며 이름으로 참조한다.
+  - **파드에서의 사용**: PVC는 파드 내에서 볼륨으로 사용되며 이름으로 참조한다.
 
 - persistentVolumeReclaimPolicy
 
@@ -829,7 +829,7 @@ graph TD
 
 - **Provisioning(프로비저닝)**: 영구 볼륨(PV)은 스토리지 클래스를 통해 동적으로 프로비저닝되거나 관리자에 의해 수동으로 사전 프로비저닝될 수 있다.
 - **Binding(바인딩)**: 사용자는 특정 크기 및 접근 모드를 요청하는 영구 볼륨 클레임(PVC)을 생성한다. PVC는 사용 가능한 PV에 바인딩된다.
-- **Using(사용)**: 바인딩되면 PVC는 포드에 의해 사용될 수 있습니다. 포드는 PVC를 참조하고 기본 PV를 볼륨으로 마운트 한다.
+- **Using(사용)**: 바인딩되면 PVC는 파드에 의해 사용될 수 있습니다. 파드는 PVC를 참조하고 기본 PV를 볼륨으로 마운트 한다.
 - **Releasing(릴리스)**: 사용자가 볼륨을 완료하면 PVC를 삭제할 수 있습니다. 회수 정책에 따라 기본 PV가 다시 사용 가능해지거나 삭제된다.
 - **Reclaiming(회수)**: Reclaim 정책이 `Retain`로 설정된 경우 PVC 삭제 후 PV는 클러스터에 유지되며, `Delete`인 경우 PV 및 외부 인프라의 관련 스토리지 자산이 삭제된다.
 
@@ -878,8 +878,8 @@ Kubernetes Auto Scaling은 Kubernetes 클러스터가 워크로드에 따라 용
 VPA는 리소스를 변경하는 과정에서 pod의 재시작이 불가피하고, 하나의 node가 가질 수 있는 리소스(CPU, 메모리)에는 한계가 있기 때문이다.
 
 - **HPA(Horizontal Pod Autoscaler)**: CPU 사용률 또는 메트릭을 기반으로 `Replication Controller, Deployment, Replication set, Statefulset`의 Pod 수를 자동으로 조정한다. 메트릭을 주기적으로 확인하고 관찰된 메트릭 값이 설정된 목표에서 벗어나는 경우 Replica 수를 조정한다. Scale out 하는 오토스케일러 이다.
-- **VPA(Vertical Pod Autoscaler)**: Pod의 CPU 및 메모리 예약을 자동으로 조정하여 리소스 효율성을 보장한다. request 리소스 사용 기록을 기반으로 컨테이너의 값을 업데이트하여 각 포드가 효과적으로 실행하기에 충분한 리소스만 갖도록 한다. 변경 사항을 권장하거나 이러한 변경 사항을 자동으로 적용하도록 구성할 수 있다. Scale up 하는 오토스케일러 이다.
-- **CA(Cluster Autoscaler)**: Kubernetes 클러스터 자체의 크기를 자동으로 조정한다. 리소스가 부족하여 실행에 실패한 클러스터에 포드가 있는 경우 더 많은 노드를 추가할 수 있다. 노드 사용률이 낮고 해당 포드가 다른 노드에서 예약될 수 있는 경우 이러한 노드를 제거할 수 있다.
+- **VPA(Vertical Pod Autoscaler)**: Pod의 CPU 및 메모리 예약을 자동으로 조정하여 리소스 효율성을 보장한다. request 리소스 사용 기록을 기반으로 컨테이너의 값을 업데이트하여 각 파드가 효과적으로 실행하기에 충분한 리소스만 갖도록 한다. 변경 사항을 권장하거나 이러한 변경 사항을 자동으로 적용하도록 구성할 수 있다. Scale up 하는 오토스케일러 이다.
+- **CA(Cluster Autoscaler)**: Kubernetes 클러스터 자체의 크기를 자동으로 조정한다. 리소스가 부족하여 실행에 실패한 클러스터에 파드가 있는 경우 더 많은 노드를 추가할 수 있다. 노드 사용률이 낮고 해당 파드가 다른 노드에서 예약될 수 있는 경우 이러한 노드를 제거할 수 있다.
 
 #### Scale up vs Scale out
 
@@ -904,13 +904,13 @@ Kubernetes 프로브는 Kubernetes 클러스터 내의 Pod 상태를 관리하�
 
 Kubernetes가 사용하는 세 가지 주요 프로브 유형이 있다.
 
-- **Liveness Probes**: Liveness Probe는 컨테이너가 제대로 실행되고 있는지 확인한다. Liveness Probes가 실패하면 Kubernetes는 포드의 다시 시작 정책에 따라 컨테이너를 종료하고 새 컨테이너를 시작한다. 애플리케이션이 실행 중이지만 진행할 수 없는 상황(e.g., a deadlock)을 포착하고 처리하는 데 사용된다.
+- **Liveness Probes**: Liveness Probe는 컨테이너가 제대로 실행되고 있는지 확인한다. Liveness Probes가 실패하면 Kubernetes는 파드의 다시 시작 정책에 따라 컨테이너를 종료하고 새 컨테이너를 시작한다. 애플리케이션이 실행 중이지만 진행할 수 없는 상황(e.g., a deadlock)을 포착하고 처리하는 데 사용된다.
 - **Readiness Probes**: Readiness Probe는 컨테이너가 트래픽 수신을 시작할 준비가 되었는지 확인한다. Readiness Probes에 실패한 컨테이너는 Kubernetes Service로부터 트래픽을 수신하지 않는다. 이는 트래픽을 실제로 처리할 준비가 된 파드에만 트래픽이 전송되도록 하는 데 중요하며, 이는 시작 중이나 버전 업그레이드 후에 특히 유용하다.
-- **Startup Probes**: Startup Probe는 컨테이너 애플리케이션이 시작된 시기를 확인하는 데 사용됩니다. 파드를 시작하는 데 오랜 시간이 걸리는 경우(예: 긴 초기화 프로세스로 인해) 시작 프로브를 사용하여 포드가 시작 단계에서 활성 프로브에 의해 종료되는 것을 방지할 수 있다. Startup Probe가 처음으로 성공하면 자체적으로 비활성화되고 Liveness Probe가 후속 검사를 대신한다.
+- **Startup Probes**: Startup Probe는 컨테이너 애플리케이션이 시작된 시기를 확인하는 데 사용됩니다. 파드를 시작하는 데 오랜 시간이 걸리는 경우(예: 긴 초기화 프로세스로 인해) 시작 프로브를 사용하여 파드가 시작 단계에서 활성 프로브에 의해 종료되는 것을 방지할 수 있다. Startup Probe가 처음으로 성공하면 자체적으로 비활성화되고 Liveness Probe가 후속 검사를 대신한다.
 
 #### Configuring Probes
 
-Probe는 포드 사양에서 구성될 수 있다.
+Probe는 파드 사양에서 구성될 수 있다.
 
 각 Probe 유형은 검사를 수행하는 여러 가지 방법을 지원한다.
 
@@ -920,7 +920,7 @@ Probe는 포드 사양에서 구성될 수 있다.
 
 #### Prode 동작 순서
 
-Kubernetes 프로브는 포드 사양(일반적으로 .spec.containers[] 필드 아래)에서 구성된다. Pod의 YAML 파일 내에서 각 프로브 유형을 구성하는 방법을 살펴보고 이러한 프로브가 작동하는 순서에 대해 알아본다.
+Kubernetes 프로브는 파드 사양(일반적으로 .spec.containers[] 필드 아래)에서 구성된다. Pod의 YAML 파일 내에서 각 프로브 유형을 구성하는 방법을 살펴보고 이러한 프로브가 작동하는 순서에 대해 알아본다.
 
 ```yaml
 apiVersion: v1
@@ -1164,7 +1164,7 @@ spec:
 
 - **API 서버 보안**: API 서버는 쿠버네티스 클러스터의 핵심이며, 적절한 인증, 승인 및 인가를 통해 보호되어야 한다.
 - **노드 보안**: 노드는 클러스터의 일부이며, 이들에 대한 접근은 엄격하게 통제되어야 한다.
-- **네트워크 정책**: 포드 간의 통신을 제어하기 위한 네트워크 정책을 구현해야 한다.
+- **네트워크 정책**: 파드 간의 통신을 제어하기 위한 네트워크 정책을 구현해야 한다.
 
 #### 컨테이너 보안
 
@@ -1221,7 +1221,7 @@ spec:
           port: 3306
 ```
 
-- 해당 정책은 프런트엔드 파드(role: frontend)만 TCP 포트 3306에서 액세스할 수 있도록 데이터베이스 포드(role: db)로 들어오는 트래픽을 제한한다.
+- 해당 정책은 프런트엔드 파드(role: frontend)만 TCP 포트 3306에서 액세스할 수 있도록 데이터베이스 파드(role: db)로 들어오는 트래픽을 제한한다.
 
 #### 예시 2: 역할 기반 액세스 제어(RBAC)
 
@@ -1350,7 +1350,7 @@ Kubernetes Service Account는 쿠버네티스 클러스터 내에서 실행되�
 
 ### 14. Kubernetes Custom Resource Definitions (CRDs)란?
 
-Kubernetes 사용자 정의 리소스 정의(CRD)는 사용자 정의 리소스로 Kubernetes 기능을 확장할 수 있는 강력한 기능이다. CRD를 사용하면 포드, 배포 또는 서비스와 같은 표준 Kubernetes 리소스가 처리되는 방식과 유사한 방식으로 Kubernetes 클러스터 내에 고유한 특정 리소스를 생성할 수 있다. 이는 Kubernetes 플랫폼을 기반으로 맞춤형 애플리케이션이나 통합을 개발하는 데 매우 유용할 수 있다.
+Kubernetes 사용자 정의 리소스 정의(CRD)는 사용자 정의 리소스로 Kubernetes 기능을 확장할 수 있는 강력한 기능이다. CRD를 사용하면 파드, 배포 또는 서비스와 같은 표준 Kubernetes 리소스가 처리되는 방식과 유사한 방식으로 Kubernetes 클러스터 내에 고유한 특정 리소스를 생성할 수 있다. 이는 Kubernetes 플랫폼을 기반으로 맞춤형 애플리케이션이나 통합을 개발하는 데 매우 유용할 수 있다.
 
 #### 커스텀 리소스(Custom Resource)란?
 
