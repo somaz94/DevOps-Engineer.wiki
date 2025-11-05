@@ -2,6 +2,384 @@
 
 <br/>
 
+## 주요 용어 통합 정리
+
+<br/>
+
+### 아키텍처 & 구성요소
+
+#### Control Plane
+- **kube-apiserver**: 쿠버네티스 API를 제공하는 컴포넌트로, 모든 클러스터 작업의 중심점
+- **etcd**: 분산 키-값 저장소로 클러스터의 모든 데이터를 저장하며 Raft 합의 알고리즘 사용
+- **kube-scheduler**: Pod를 실행할 최적의 노드를 선택하는 컴포넌트
+- **kube-controller-manager**: ReplicaSet, Deployment 등 다양한 컨트롤러를 실행하는 컴포넌트
+
+#### Node 컴포넌트
+- **kubelet**: 각 노드에서 실행되며 Pod와 컨테이너의 상태를 관리
+- **kube-proxy**: 서비스 추상화를 구현하고 네트워크 규칙을 관리
+- **Container Runtime**: 실제 컨테이너를 실행하는 소프트웨어 (containerd, CRI-O 등)
+
+<br/>
+
+### 네트워킹
+
+#### Service 관련
+- **ClusterIP (Virtual IP)**: 클러스터 내부에서만 접근 가능한 가상 IP 주소로, 실제 네트워크 인터페이스에 바인딩되지 않고 iptables/IPVS 규칙으로만 존재
+- **NodePort**: 각 노드의 특정 포트를 통해 서비스를 외부에 노출
+- **LoadBalancer**: 클라우드 제공자의 외부 로드밸런서를 프로비저닝
+- **Endpoints**: Service에 연결된 실제 Pod들의 IP 주소와 포트 목록으로, Pod 생성/삭제 시 자동 업데이트
+- **ExternalTrafficPolicy**: 외부 트래픽 라우팅 방식 제어 (Cluster: 모든 노드 분산, Local: Pod 있는 노드만)
+- **InternalTrafficPolicy**: 클러스터 내부 트래픽 라우팅 방식 제어 (K8s 1.22+)
+
+#### 네트워크 변환 및 라우팅
+- **DNAT (Destination Network Address Translation)**: 목적지 IP 주소를 변환하는 NAT 기술로, Service의 ClusterIP를 실제 Pod IP로 변환
+- **SNAT (Source Network Address Translation)**: 소스 IP 주소를 변환하는 NAT 기술
+- **iptables**: 리눅스 커널의 패킷 필터링 및 NAT 기능을 제공하는 방화벽 도구
+- **iptables KUBE-SERVICES 체인**: kube-proxy가 생성하는 iptables 규칙의 시작점으로, 모든 Service 트래픽이 통과
+- **IPVS (IP Virtual Server)**: 리눅스 커널의 Layer 4 로드밸런서로, iptables보다 성능 우수하고 O(1) 시간복잡도로 룩업 수행
+
+#### CNI (Container Network Interface)
+- **CNI**: 컨테이너 네트워크를 구성하기 위한 표준 인터페이스로, Pod에 IP 할당 및 네트워크 연결 설정
+- **Calico**: BGP 라우팅 기반 CNI로 NetworkPolicy 지원 및 확장성 우수
+- **Flannel**: 간단한 오버레이 네트워크를 제공하는 CNI
+- **Cilium**: eBPF 기반의 고성능 CNI
+
+#### 가상 네트워크 기술
+- **veth pair (Virtual Ethernet Pair)**: 두 개의 가상 네트워크 인터페이스가 쌍으로 연결된 구조로, 한쪽은 Pod 네임스페이스, 다른 쪽은 호스트 브리지에 연결
+- **Bridge**: 여러 네트워크 인터페이스를 연결하는 가상 스위치
+- **ARP Proxy (Address Resolution Protocol Proxy)**: IP 주소를 MAC 주소로 변환하는 ARP 요청을 대신 응답하여 같은 노드 내 Pod 간 통신 단순화
+- **Overlay Network**: 물리 네트워크 위에 구성되는 가상 네트워크로, 서로 다른 노드의 Pod 간 통신에 사용
+
+#### 터널링 프로토콜
+- **VXLAN (Virtual Extensible LAN)**: Layer 2 이더넷 프레임을 UDP 패킷(포트 4789)으로 캡슐화하는 터널링 프로토콜로, 최대 1600만 개의 논리 네트워크 지원
+- **IPIP (IP in IP)**: IP 패킷을 다른 IP 패킷 안에 캡슐화하는 터널링 프로토콜로, VXLAN보다 오버헤드가 적지만 Layer 3만 지원
+- **캡슐화 (Encapsulation)**: 원본 패킷을 새로운 헤더로 감싸는 과정으로, 목적지 노드에서 디캡슐화하여 원본 패킷 추출
+- **MTU (Maximum Transmission Unit)**: 한 번에 전송할 수 있는 최대 패킷 크기
+
+#### DNS 및 서비스 디스커버리
+- **CoreDNS**: 쿠버네티스 클러스터의 DNS 서버로, Service와 Pod의 DNS 이름 해석 제공
+- **ndots**: /etc/resolv.conf의 설정으로, FQDN이 아닌 경우 search 도메인을 순차적으로 조회하는 기준 (기본값 5)
+- **FQDN (Fully Qualified Domain Name)**: 전체 도메인 이름 (예: my-service.namespace.svc.cluster.local)
+
+#### 네트워크 보안
+- **NetworkPolicy**: Pod 간 네트워크 트래픽을 제어하는 쿠버네티스 리소스로, Ingress(들어오는)와 Egress(나가는) 규칙 정의
+- **Ingress**: 클러스터 외부에서 내부 서비스로 들어오는 HTTP/HTTPS 트래픽 라우팅 규칙
+- **Ingress Controller**: Ingress 리소스를 감시하여 실제 트래픽 라우팅을 수행 (NGINX, Traefik, Istio Gateway 등)
+
+#### BGP 및 라우팅
+- **BGP (Border Gateway Protocol)**: 네트워크 간 라우팅 정보를 교환하는 프로토콜
+- **Route Reflector**: BGP에서 중앙 집중식 라우팅 정보 관리를 위한 노드
+- **Full-mesh**: 모든 노드가 서로 직접 연결되는 토폴로지
+
+#### 로드밸런싱 및 프록시
+- **X-Forwarded-For**: HTTP 헤더로 클라이언트 원본 IP 전달 (Layer 7)
+- **Proxy Protocol**: TCP 연결 시작 시 바이너리 헤더로 클라이언트 IP 전달 (Layer 4)
+- **Client IP Preservation**: 클라이언트의 원본 IP 주소를 유지하는 기술
+
+<br/>
+
+### 스토리지
+
+#### Persistent Volume 관련
+- **PV (Persistent Volume)**: 클러스터 수준의 스토리지 리소스로, 관리자가 프로비저닝하거나 StorageClass를 통해 동적 생성
+- **PVC (Persistent Volume Claim)**: 사용자의 스토리지 요청으로, PV와 바인딩되어 Pod에서 사용
+- **StorageClass**: 스토리지 프로비저닝 방식을 정의하는 클래스로, 동적 프로비저닝 지원
+- **CSI (Container Storage Interface)**: 컨테이너 오케스트레이터와 스토리지 시스템 간의 표준 인터페이스
+
+#### Reclaim Policy
+- **Retain**: PVC 삭제 후 PV를 보존하여 데이터 유지 (수동 정리 필요)
+- **Delete**: PVC 삭제 시 PV와 연결된 스토리지도 자동 삭제
+- **Recycle** (Deprecated): 기본 데이터 삭제 후 PV 재사용
+
+#### Volume Binding Mode
+- **Immediate**: PVC 생성 즉시 PV 바인딩
+- **WaitForFirstConsumer**: Pod 스케줄링 시점에 PV 바인딩하여 토폴로지 제약 고려
+
+#### Access Mode
+- **ReadWriteOnce (RWO)**: 단일 노드에서 읽기-쓰기 마운트
+- **ReadOnlyMany (ROX)**: 여러 노드에서 읽기 전용 마운트
+- **ReadWriteMany (RWX)**: 여러 노드에서 읽기-쓰기 마운트
+
+<br/>
+
+### 스케줄링 및 리소스 관리
+
+#### 스케줄링 정책
+- **nodeSelector**: 레이블 기반의 간단한 노드 선택
+- **Node Affinity**: 노드의 레이블을 기반으로 Pod 배치 규칙 정의
+- **Pod Affinity**: 다른 Pod의 위치를 기반으로 Pod 배치
+- **Pod Anti-Affinity**: 특정 Pod와 떨어져서 배치
+- **Topology Spread Constraints**: 토폴로지 도메인에 걸쳐 Pod를 균등 분산
+- **Taint**: 노드에 설정하여 특정 Pod만 스케줄되도록 제한
+- **Toleration**: Taint가 설정된 노드에 스케줄될 수 있도록 Pod에 설정
+
+#### Taint Effect
+- **NoSchedule**: Toleration 없는 Pod는 스케줄 안 됨
+- **PreferNoSchedule**: 가능하면 스케줄 안 하지만 리소스 부족 시 허용
+- **NoExecute**: 기존 Pod도 축출
+
+#### 리소스 관리
+- **Requests**: Pod가 최소한 보장받아야 하는 리소스 양 (스케줄링 기준)
+- **Limits**: Pod가 사용할 수 있는 최대 리소스 양
+- **QoS (Quality of Service) 클래스**:
+  - **Guaranteed**: Requests = Limits (최우선 보호)
+  - **Burstable**: Requests < Limits (중간 보호)
+  - **BestEffort**: 미설정 (먼저 종료)
+- **OOM (Out Of Memory) Killer**: 메모리 부족 시 낮은 QoS 클래스부터 종료
+- **CPU Throttling**: CPU Limits 도달 시 프로세스 실행 제한
+- **CFS (Completely Fair Scheduler) Quota**: CPU 사용량을 제어하는 리눅스 커널 기능
+
+#### 오토스케일링
+- **HPA (Horizontal Pod Autoscaler)**: Pod 개수를 자동 조정 (Scale Out)
+- **VPA (Vertical Pod Autoscaler)**: Pod의 리소스 요청을 자동 조정 (Scale Up)
+- **Cluster Autoscaler**: 노드 개수를 자동 조정
+- **Karpenter**: AWS 전용의 빠르고 효율적인 노드 프로비저닝 솔루션
+- **KEDA (Kubernetes Event-Driven Autoscaling)**: 이벤트 기반 0→N 스케일링
+
+#### Priority 및 Preemption
+- **PriorityClass**: Pod의 우선순위를 정의하는 클러스터 수준 리소스
+- **Preemption**: 높은 우선순위 Pod를 위해 낮은 우선순위 Pod 축출
+
+<br/>
+
+### 워크로드 리소스
+
+#### 컨트롤러
+- **ReplicaSet**: 지정된 수의 Pod 복제본 유지
+- **Deployment**: ReplicaSet을 관리하며 선언적 업데이트 제공
+- **StatefulSet**: 상태를 가진 애플리케이션을 위한 컨트롤러로, Pod에 안정적인 네트워크 ID와 영구 스토리지 제공
+- **DaemonSet**: 모든(또는 특정) 노드에 정확히 1개 Pod 실행
+- **Job**: 한 번 실행되고 완료되는 작업
+- **CronJob**: 주기적으로 실행되는 Job
+
+#### 배포 전략
+- **RollingUpdate**: 점진적으로 Pod 업데이트 (무중단 배포)
+  - **maxUnavailable**: 업데이트 중 사용 불가능한 최대 Pod 수
+  - **maxSurge**: 초과 생성 가능한 최대 Pod 수
+- **Recreate**: 기존 Pod를 모두 삭제 후 새로운 Pod 생성 (다운타임 발생)
+- **Blue-Green**: 새 버전을 완전히 배포 후 트래픽 전환
+- **Canary**: 일부 트래픽만 새 버전으로 라우팅하여 테스트
+
+#### StatefulSet 관련
+- **Headless Service**: clusterIP가 None인 서비스로, 개별 Pod DNS 제공
+- **volumeClaimTemplates**: 각 Pod에 독립적인 PVC 자동 생성
+- **podManagementPolicy**: OrderedReady(순차) vs Parallel(병렬)
+- **partition**: Canary 업데이트를 위한 파티션 설정
+
+<br/>
+
+### 보안 및 인증
+
+#### 인증 (Authentication)
+- **ServiceAccount**: Pod가 API 서버와 통신하기 위한 인증 자격증명
+- **X.509 Client Certs**: kubeconfig의 인증서 기반 인증
+- **Token**: JWT(JSON Web Token) 형식의 인증 토큰
+- **OIDC (OpenID Connect)**: 표준 인증 프로토콜
+
+#### 인가 (Authorization)
+- **RBAC (Role-Based Access Control)**: 역할 기반 접근 제어
+- **Role**: 네임스페이스 수준의 권한 정의
+- **ClusterRole**: 클러스터 수준의 권한 정의
+- **RoleBinding**: Role과 사용자/그룹/ServiceAccount 연결
+- **ClusterRoleBinding**: ClusterRole과 사용자/그룹/ServiceAccount 연결
+
+#### API Groups 및 리소스
+- **API Group**: 관련 API 리소스를 그룹화 (예: apps, batch, networking.k8s.io)
+- **Core Group**: 기본 리소스 그룹 (apiGroup이 "")
+- **Named Group**: 특정 이름을 가진 API 그룹
+- **verbs**: API 작업 (get, list, create, update, patch, delete, watch)
+
+#### 보안 정책
+- **Pod Security Standards (PSS)**: Pod 보안 정책의 표준화된 레벨
+  - **Privileged**: 제한 없음
+  - **Baseline**: 알려진 권한 상승 방지
+  - **Restricted**: 강력한 보안
+- **Pod Security Admission (PSA)**: PSS를 적용하는 admission controller
+  - **enforce**: 위반 시 Pod 생성 거부
+  - **audit**: 위반 로그 기록
+  - **warn**: 사용자에게 경고
+- **PodSecurityPolicy (PSP)** (Deprecated): Pod 보안 정책 (K8s 1.25에서 제거)
+
+#### Secrets 관리
+- **Secret**: 민감한 정보를 base64로 인코딩하여 저장
+- **etcd 암호화**: etcd에 저장 시 Secret 암호화
+- **Sealed Secrets**: 공개키로 암호화된 Secret을 Git에 저장 가능
+- **External Secrets Operator**: 외부 Secret 저장소(AWS Secrets Manager, Vault 등)와 동기화
+- **IRSA (IAM Roles for Service Accounts)**: AWS EKS에서 ServiceAccount에 IAM Role 부여
+
+#### 네트워크 보안
+- **mTLS (mutual TLS)**: 양방향 TLS 인증
+- **Service Mesh**: Istio, Linkerd 등 서비스 간 통신 보안 및 관리
+- **Cert-Manager**: TLS 인증서 자동 발급 및 갱신
+
+<br/>
+
+### 모니터링 및 로깅
+
+#### Health Check
+- **Liveness Probe**: 컨테이너가 정상 실행 중인지 확인 (실패 시 재시작)
+- **Readiness Probe**: 컨테이너가 트래픽 수신 준비되었는지 확인 (실패 시 Service에서 제거)
+- **Startup Probe**: 컨테이너 애플리케이션이 시작되었는지 확인 (성공 전까지 Liveness 비활성화)
+
+#### Probe 메커니즘
+- **HTTP GET**: HTTP 엔드포인트로 GET 요청 (200-399 응답 시 성공)
+- **TCP Socket**: TCP 소켓 연결 시도
+- **exec**: 컨테이너 내부에서 명령 실행 (종료 코드 0이면 성공)
+
+#### Probe 설정
+- **initialDelaySeconds**: 첫 probe까지 대기 시간
+- **periodSeconds**: probe 실행 주기
+- **timeoutSeconds**: probe 타임아웃
+- **failureThreshold**: 연속 실패 허용 횟수
+- **successThreshold**: 실패 후 성공으로 간주할 연속 성공 횟수
+
+#### 메트릭
+- **Metrics Server**: 리소스 사용량(CPU/메모리) 수집
+- **Prometheus**: 풀스택 모니터링 시스템
+- **Custom Metrics API**: 커스텀 메트릭을 HPA에서 사용
+- **Resource Metrics**: CPU, 메모리 사용량
+- **Custom Metrics**: 애플리케이션별 메트릭
+- **External Metrics**: 외부 시스템 메트릭
+
+#### 로깅
+- **kubectl logs**: Pod의 로그 확인
+- **Fluentd/Fluent Bit**: 로그 수집 및 전달
+- **Elasticsearch**: 로그 저장 및 검색
+- **Kibana**: 로그 시각화
+- **Grafana Loki**: 로그 집계 시스템
+
+#### 추적
+- **Distributed Tracing**: 마이크로서비스 간 요청 추적
+- **OpenTelemetry**: 통합 관측성 프레임워크
+- **Jaeger**: 분산 추적 시스템
+- **Zipkin**: 분산 추적 시스템
+
+<br/>
+
+### 고급 운영
+
+#### etcd 관리
+- **MVCC (Multi-Version Concurrency Control)**: 다중 버전 동시성 제어
+- **Compaction**: 오래된 revision 삭제
+- **Defragmentation**: 실제 디스크 공간 회수
+- **Snapshot**: etcd 백업
+- **Quorum**: 과반수 합의 (Raft 알고리즘)
+
+#### 고가용성
+- **Leader Election**: Active-Standby 구성을 위한 리더 선출
+- **Control Plane HA**: 다중 마스터 노드 구성
+- **Multi-AZ**: 여러 가용 영역에 노드 분산 배치
+- **PodDisruptionBudget (PDB)**: 자발적 중단 시 최소 가용 Pod 수 보장
+
+#### 노드 관리
+- **Cordon**: 노드를 스케줄 불가능 상태로 표시
+- **Drain**: 노드에서 모든 Pod 제거 (유지보수용)
+- **Node NotReady**: kubelet 장애, 네트워크 파티션 등으로 노드 사용 불가
+- **Node Condition**: DiskPressure, MemoryPressure, PIDPressure 등
+
+#### Admission Control
+- **Admission Webhook**: 리소스 생성/수정 시 검증/변환 수행
+- **Mutating Webhook**: 리소스를 수정 (sidecar 주입, label 추가 등)
+- **Validating Webhook**: 리소스 검증 (naming 규칙, 보안 정책 등)
+- **OPA (Open Policy Agent) Gatekeeper**: 정책 기반 리소스 검증
+
+#### API 서버 관리
+- **API Priority and Fairness (APF)**: 클라이언트 요청을 분류하여 공정하게 처리
+- **FlowSchema**: 요청 분류 규칙
+- **PriorityLevelConfiguration**: 동시 실행 수와 큐 길이 정의
+- **Rate Limiting**: API 서버 과부하 방지
+
+#### 리소스 정리
+- **Garbage Collection**: 사용되지 않는 리소스 자동 제거
+- **Finalizer**: 리소스 삭제 전 정리 작업 보장
+- **Owner Reference**: 리소스 간 소유 관계 정의
+
+<br/>
+
+### 개발 및 확장
+
+#### Custom Resources
+- **CRD (Custom Resource Definition)**: 커스텀 리소스 타입 정의
+- **Custom Controller**: 커스텀 리소스의 동작을 구현하는 컨트롤러
+- **Operator**: 애플리케이션 관리를 자동화하는 커스텀 컨트롤러
+- **Operator Pattern**: 운영 지식을 소프트웨어로 코드화
+
+#### API 확장
+- **API Aggregation**: 추가 API를 쿠버네티스 API에 통합
+- **Webhook**: 외부 시스템과 통합
+- **kubectl 플러그인**: kubectl 기능 확장
+
+#### 개발 도구
+- **Operator SDK**: Operator 개발 프레임워크
+- **Kubebuilder**: 쿠버네티스 API 확장 개발 도구
+- **Helm**: 쿠버네티스 패키지 관리자
+- **Kustomize**: YAML 구성 관리 도구
+
+<br/>
+
+### 클라우드 통합
+
+#### AWS 통합
+- **AWS LoadBalancer Controller**: ALB/NLB 네이티브 지원
+- **EBS CSI Driver**: EBS 볼륨을 PV로 사용
+- **EFS CSI Driver**: EFS를 PV로 사용
+- **IAM Roles for Service Accounts (IRSA)**: ServiceAccount에 IAM Role 부여
+
+#### 클라우드 리소스
+- **Cloud Provider**: 클라우드별 통합 기능 제공
+- **CSI (Container Storage Interface)**: 스토리지 플러그인 표준
+- **CCM (Cloud Controller Manager)**: 클라우드 특화 컨트롤러
+
+<br/>
+
+### 문제 해결
+
+#### 일반 문제
+- **ImagePullBackOff**: 이미지 pull 실패 후 재시도 중 백오프 상태
+- **ErrImagePull**: 첫 번째 이미지 pull 실패
+- **CrashLoopBackOff**: 컨테이너가 반복적으로 실패하여 재시작
+- **Pending**: Pod가 스케줄되지 않음
+- **Terminating**: Pod 종료 중
+- **OOMKilled**: 메모리 부족으로 컨테이너 종료
+
+#### 디버깅 도구
+- **kubectl describe**: 리소스 상세 정보 및 이벤트 확인
+- **kubectl logs**: Pod 로그 확인
+- **kubectl exec**: 컨테이너 내부 명령 실행
+- **tcpdump**: 네트워크 패킷 캡처
+- **iptables-save**: iptables 규칙 확인
+- **conntrack**: 연결 추적 정보 확인
+
+<br/>
+
+### 기타 중요 개념
+
+#### Graceful Shutdown
+- **terminationGracePeriodSeconds**: SIGTERM과 SIGKILL 사이의 유예 시간
+- **preStop Hook**: 컨테이너 종료 전 실행할 명령
+- **SIGTERM**: 정상 종료 요청 신호
+- **SIGKILL**: 강제 종료 신호
+
+#### Image 관리
+- **imagePullPolicy**: 이미지를 가져오는 정책
+  - **Always**: 항상 레지스트리에서 가져옴
+  - **IfNotPresent**: 로컬에 없을 때만 가져옴
+  - **Never**: 레지스트리에서 가져오지 않음
+- **imagePullSecrets**: Private 레지스트리 인증 정보
+
+#### 설정 관리
+- **ConfigMap**: 설정 데이터를 키-값 쌍으로 저장
+- **Environment Variable**: 컨테이너 환경 변수
+- **Volume Mount**: 파일로 마운트
+
+#### CronJob 관련
+- **Schedule**: Cron 표현식으로 실행 주기 정의
+- **concurrencyPolicy**: 동시 실행 정책 (Allow, Forbid, Replace)
+- **startingDeadlineSeconds**: 스케줄 놓쳤을 때 재시도 기한
+- **timeZone**: 시간대 설정 (K8s 1.25+)
+
+---
+
 ## 핵심 개념 (1~10번)
 
 <br/>
@@ -193,6 +571,8 @@ Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Ser
 - ④ **CNI Network**(Calico/Flannel이 라우팅, 같은 노드는 veth pair + ARP Proxy) → 
 - ⑤ **Overlay Network**(다른 노드는 VXLAN/IPIP 캡슐화, 터널링 인터페이스) → 
 - ⑥ **Pod Container Port** 도착. 디버깅: kubectl logs, tcpdump, iptables-save, Endpoints 확인, NetworkPolicy 검증.
+
+> **💡 용어 설명**: 위 답변에 사용된 네트워크 관련 용어들(ClusterIP, Endpoints, DNAT, IPVS, CNI, veth pair, ARP Proxy, Overlay Network, VXLAN, IPIP, 캡슐화, NetworkPolicy 등)에 대한 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 네트워킹](#네트워킹)** 섹션을 참고하세요.
 
 <br/>
 
