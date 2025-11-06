@@ -1,3 +1,1617 @@
+# 네트워크 심화 면접 질문 및 답변
+
+<br/>
+
+## 주요 용어 통합 정리
+
+<br/>
+
+### 프로토콜 & 통신
+
+#### HTTP/HTTPS
+- **HTTP (HyperText Transfer Protocol)**: 웹 브라우저와 서버 간 데이터를 암호화 없이 전송하는 프로토콜
+- **HTTPS (HTTP Secure)**: SSL/TLS를 사용하여 암호화된 HTTP 통신
+- **SSL (Secure Sockets Layer)**: 데이터 암호화 및 인증을 제공하는 보안 프로토콜 (현재는 TLS로 대체)
+- **TLS (Transport Layer Security)**: SSL의 후속 버전으로 더 강력한 암호화 제공
+
+#### HTTP 메서드
+- **GET**: 서버로부터 리소스 조회 (Read)
+- **POST**: 서버에 새로운 리소스 생성 (Create)
+- **PUT**: 서버의 리소스 전체 업데이트 (Update)
+- **PATCH**: 서버의 리소스 부분 업데이트 (Partial Update)
+- **DELETE**: 서버의 리소스 삭제 (Delete)
+- **HEAD**: GET과 동일하지만 응답 본문 없이 헤더만 반환
+- **OPTIONS**: 리소스가 지원하는 메서드 확인
+- **TRACE**: 요청 경로 진단 (루프백 테스트)
+- **CONNECT**: 프록시를 통한 터널링 (주로 HTTPS)
+
+#### HTTP 상태 코드
+- **1xx (Informational)**: 요청 수신, 처리 계속 진행
+- **2xx (Successful)**: 요청 성공 (200 OK, 201 Created, 204 No Content)
+- **3xx (Redirection)**: 추가 동작 필요 (301 Moved Permanently, 302 Found, 304 Not Modified)
+- **4xx (Client Error)**: 클라이언트 오류 (400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found)
+- **5xx (Server Error)**: 서버 오류 (500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable)
+
+#### VPN 프로토콜
+- **IPsec (Internet Protocol Security)**: IP 계층에서 작동하는 VPN 프로토콜로 전체 패킷 암호화
+- **SSL/TLS VPN**: 세션 계층에서 작동하며 웹 기반 VPN 제공
+- **Transport Mode**: IPsec에서 페이로드만 암호화
+- **Tunnel Mode**: IPsec에서 전체 IP 패킷 암호화
+
+<br/>
+
+### OSI 7계층 & TCP/IP 4계층
+
+#### OSI 7계층
+- **물리 계층 (Physical Layer)**: 전기적, 물리적 신호 전송 (Ethernet, Wi-Fi, Bluetooth)
+- **데이터 링크 계층 (Data Link Layer)**: 신뢰성 있는 데이터 전송 (Ethernet, PPP, HDLC)
+- **네트워크 계층 (Network Layer)**: 경로 선택 및 패킷 전송 (IP, ICMP, ARP, OSPF, BGP)
+- **전송 계층 (Transport Layer)**: 데이터 전송 보장 및 오류 복구 (TCP, UDP, SCTP)
+- **세션 계층 (Session Layer)**: 연결 관리 및 통신 방식 제어 (NetBIOS, RPC)
+- **표현 계층 (Presentation Layer)**: 데이터 형식 변환, 암호화/복호화 (JPEG, MPEG, SSL)
+- **응용 계층 (Application Layer)**: 응용 프로그램 서비스 제공 (HTTP, FTP, SMTP, DNS)
+
+#### TCP/IP 4계층
+- **네트워크 인터페이스 계층 (Network Interface Layer)**: 물리적 네트워크 관리 (OSI 1~2계층)
+- **인터넷 계층 (Internet Layer)**: IP 주소 기반 데이터 전송 (IP, ICMP, ARP)
+- **전송 계층 (Transport Layer)**: 데이터 전송 보장 (TCP, UDP)
+- **응용 계층 (Application Layer)**: 응용 서비스 제공 (OSI 5~7계층 통합)
+
+<br/>
+
+### 라우팅 & 네트워크 아키텍처
+
+#### AS (Autonomous System)
+- **AS**: 하나의 관리 정책 아래 운영되는 라우터 집단
+- **AS Number (ASN)**: 각 AS를 식별하는 고유 번호
+- **ASBR (Autonomous System Boundary Router)**: AS 간 경계에 위치한 라우터
+
+#### 라우팅 프로토콜
+- **IGP (Interior Gateway Protocol)**: AS 내부 라우팅 프로토콜
+  - **RIP (Routing Information Protocol)**: 홉 카운트 기반 Distance Vector
+  - **OSPF (Open Shortest Path First)**: Link State 알고리즘 사용
+  - **EIGRP (Enhanced Interior Gateway Routing Protocol)**: Cisco 독점 하이브리드 프로토콜
+- **EGP (Exterior Gateway Protocol)**: AS 간 라우팅 프로토콜
+  - **BGP (Border Gateway Protocol)**: 인터넷 백본의 표준 라우팅 프로토콜
+
+#### BGP 관련
+- **iBGP (Internal BGP)**: 같은 AS 내의 BGP 라우터 간 통신
+- **eBGP (External BGP)**: 서로 다른 AS의 BGP 라우터 간 통신
+- **BGP Peer (Neighbor)**: BGP 세션을 맺은 라우터
+- **Prefix Advertisement**: BGP를 통한 네트워크 경로 정보 광고
+- **AS-PATH**: BGP 경로 속성으로 AS 순서 표시
+
+#### 네트워크 통신 방식
+- **유니캐스트 (Unicast)**: 1:1 통신, 특정 목적지 하나에 데이터 전송
+- **브로드캐스트 (Broadcast)**: 1:All 통신, 같은 네트워크의 모든 장비에 전송
+- **멀티캐스트 (Multicast)**: 1:Group 통신, 특정 그룹에만 전송
+- **애니캐스트 (Anycast)**: 1:Nearest 통신, 가장 가까운 노드와 통신
+
+#### 네트워크 아키텍처
+- **Hub & Spoke**: 중앙 허브와 여러 스포크로 구성된 네트워크 토폴로지
+- **Full Mesh**: 모든 노드가 서로 직접 연결된 토폴로지
+- **Partial Mesh**: 일부 노드만 직접 연결된 토폴로지
+
+<br/>
+
+### DNS (Domain Name System)
+
+#### DNS 서버 계층
+- **Root DNS 서버**: 최상위 DNS 서버로 TLD DNS 서버 IP 주소 관리
+- **TLD DNS 서버 (Top-Level Domain)**: 최상위 도메인(.com, .org 등) 관리
+- **Second-Level DNS 서버 (Authoritative DNS)**: 실제 도메인의 IP 주소 정보 제공
+- **Recursive DNS 서버**: 클라이언트 대신 DNS 쿼리를 수행하는 서버
+
+#### DNS 레코드 타입
+- **A 레코드**: 도메인을 IPv4 주소로 매핑
+- **AAAA 레코드**: 도메인을 IPv6 주소로 매핑
+- **CNAME 레코드**: 도메인을 다른 도메인으로 매핑 (별칭)
+- **MX 레코드**: 메일 서버 지정 및 우선순위 설정
+- **NS 레코드**: 권한 DNS 서버 지정
+- **TXT 레코드**: 텍스트 정보 저장 (SPF, DKIM 등)
+- **SOA 레코드**: 도메인의 기본 설정 및 관리 정보
+- **PTR 레코드**: IP 주소를 도메인으로 역매핑 (Reverse DNS)
+- **SRV 레코드**: 특정 서비스의 위치 정보
+- **SPF 레코드**: 이메일 발송 권한 검증
+
+#### DNS 쿼리
+- **Recursive Query**: DNS 서버가 최종 답을 찾을 때까지 쿼리
+- **Iterative Query**: 각 단계마다 참조 정보만 반환
+- **DNS Cache**: DNS 응답을 임시 저장하여 성능 향상
+- **TTL (Time To Live)**: DNS 레코드의 캐시 유효 시간
+
+<br/>
+
+### 프록시 & 로드밸런싱
+
+#### 프록시 서버
+- **Forward Proxy**: 클라이언트 대신 외부 서버에 요청 (클라이언트 보호)
+- **Reverse Proxy**: 서버 앞에서 클라이언트 요청을 받아 서버로 전달 (서버 보호)
+- **Transparent Proxy**: 클라이언트가 인지하지 못하는 프록시
+- **Anonymous Proxy**: 클라이언트 IP를 숨기는 프록시
+
+#### Reverse Proxy 기능
+- **Load Balancing**: 트래픽을 여러 서버로 분산
+- **SSL Termination**: SSL 암호화/복호화 중앙 처리
+- **Caching**: 정적 콘텐츠 캐싱으로 서버 부하 감소
+- **Compression**: 응답 데이터 압축
+- **Security**: 백엔드 서버 정보 은닉
+
+#### 로드밸런싱 알고리즘
+- **Round Robin**: 순차적으로 균등 분배
+- **Least Connections**: 연결 수가 가장 적은 서버 선택
+- **IP Hash**: 클라이언트 IP 기반 해싱으로 서버 선택
+- **Weighted Round Robin**: 서버 가중치에 따라 분배
+
+<br/>
+
+### 마이크로서비스 & 아키텍처
+
+#### Service Mesh
+- **Service Mesh**: 마이크로서비스 간 통신을 관리하는 인프라 계층
+- **Sidecar Pattern**: 각 서비스에 프록시 컨테이너 배치
+- **Data Plane**: 실제 트래픽을 처리하는 프록시 (Envoy, Linkerd-proxy)
+- **Control Plane**: 프록시를 관리하고 설정하는 계층
+- **Service Discovery**: 서비스 인스턴스 자동 발견
+- **Circuit Breaker**: 장애 전파 방지
+- **Retry & Timeout**: 재시도 및 타임아웃 정책
+- **mTLS (Mutual TLS)**: 서비스 간 양방향 TLS 인증
+- **Distributed Tracing**: 요청 흐름 추적
+
+#### API Gateway
+- **API Gateway**: 모든 클라이언트 요청의 단일 진입점
+- **Rate Limiting**: API 호출 속도 제한
+- **Authentication & Authorization**: 인증 및 권한 검증
+- **Request Routing**: 요청을 적절한 서비스로 라우팅
+- **Protocol Translation**: 프로토콜 변환 (REST ↔ gRPC)
+- **Response Aggregation**: 여러 서비스 응답 통합
+
+<br/>
+
+### 스위칭 & VLAN
+
+#### STP (Spanning Tree Protocol)
+- **STP**: 네트워크 루프 방지 프로토콜 (IEEE 802.1D)
+- **RSTP (Rapid STP)**: 빠른 수렴을 제공하는 STP 개선 버전 (IEEE 802.1w)
+- **Root Bridge**: STP 토폴로지의 루트 역할을 하는 스위치
+- **Bridge Priority**: 루트 브리지 선출에 사용되는 우선순위
+- **Port States**: Blocking, Listening, Learning, Forwarding, Disabled
+- **Port Roles**: Root Port, Designated Port, Alternate Port, Backup Port
+- **BPDU (Bridge Protocol Data Unit)**: STP 정보 교환 프레임
+- **Edge Port**: 엔드 디바이스에 연결된 포트 (PortFast)
+- **Convergence**: STP 토폴로지 재계산 및 안정화 시간
+
+#### VLAN & 트렁킹
+- **VLAN (Virtual LAN)**: 논리적으로 분리된 브로드캐스트 도메인
+- **Trunk Port**: 여러 VLAN 트래픽을 전달하는 포트
+- **Access Port**: 단일 VLAN에 속한 포트
+- **Native VLAN**: 태그 없이 전송되는 VLAN (기본 VLAN 1)
+- **802.1Q**: VLAN 태깅 표준 프로토콜
+
+<br/>
+
+### 보안 & 암호화
+
+#### 암호화 프로토콜
+- **AES (Advanced Encryption Standard)**: 대칭키 암호화 표준
+- **RSA**: 공개키 암호화 알고리즘
+- **DH (Diffie-Hellman)**: 키 교환 알고리즘
+- **PKI (Public Key Infrastructure)**: 공개키 기반 구조
+- **CA (Certificate Authority)**: 인증서 발급 기관
+
+#### 네트워크 보안
+- **Firewall**: 네트워크 트래픽 필터링
+- **IDS (Intrusion Detection System)**: 침입 탐지 시스템
+- **IPS (Intrusion Prevention System)**: 침입 방지 시스템
+- **NAT (Network Address Translation)**: IP 주소 변환
+- **PAT (Port Address Translation)**: 포트 기반 주소 변환
+
+<br/>
+
+---
+
+## HTTP & HTTPS (1~5번)
+
+<br/>
+
+### Q1. HTTP와 HTTPS의 동작 원리 차이를 상세히 설명하세요.
+
+**HTTP 동작 과정:**
+- ① 클라이언트가 HTTP 요청 메시지 전송 (GET, POST 등 메서드 + URI)
+- ② 서버가 요청 처리 후 HTTP 응답 메시지 반환 (상태 코드 + 응답 본문)
+- ③ 클라이언트가 응답 해석 및 추가 요청 가능 (HTML, CSS, JavaScript 등)
+- ④ **평문 전송으로 중간자 공격에 취약**
+
+**HTTPS 동작 과정 (TLS Handshake):**
+- ① 클라이언트가 HTTPS 서버에 접속, ClientHello 메시지 전송 (지원 암호화 스위트 목록)
+- ② 서버가 ServerHello + SSL/TLS 인증서 전송 (공개키 포함)
+- ③ 클라이언트가 인증서 검증 (CA의 공개키로 서명 확인)
+- ④ 클라이언트가 세션 키(대칭키) 생성 후 서버의 공개키로 암호화하여 전송
+- ⑤ 서버가 비공개키로 세션 키 복호화
+- ⑥ **이후 세션 키를 사용한 대칭키 암호화 통신**
+- ⑦ Finished 메시지 교환 후 암호화된 데이터 전송
+
+**주요 차이점:**
+- HTTP: 포트 80, 평문 전송, 빠름, 보안 취약
+- HTTPS: 포트 443, 암호화 전송, TLS Handshake 오버헤드, 기밀성/무결성/인증 보장
+
+<br/>
+
+### Q2. HTTP 메서드의 멱등성(Idempotent)과 안전성(Safe)을 설명하세요.
+
+**안전한 메서드 (Safe Methods):**
+- 서버 상태를 변경하지 않는 읽기 전용 메서드
+- **GET, HEAD, OPTIONS, TRACE**
+- 여러 번 호출해도 서버 리소스에 영향 없음
+
+**멱등한 메서드 (Idempotent Methods):**
+- 동일한 요청을 여러 번 수행해도 결과가 동일
+- **GET, HEAD, PUT, DELETE, OPTIONS, TRACE**
+- **POST, PATCH는 비멱등적**: 매번 새로운 리소스 생성 또는 다른 결과
+
+**실무 예시:**
+```
+GET /users/123       → 안전 + 멱등 (여러 번 조회해도 동일)
+POST /users          → 비안전 + 비멱등 (매번 새 사용자 생성)
+PUT /users/123       → 비안전 + 멱등 (같은 내용으로 덮어쓰기)
+DELETE /users/123    → 비안전 + 멱등 (이미 삭제된 리소스 재삭제 시 404지만 상태 동일)
+PATCH /users/123     → 비안전 + 비멱등 (증가 연산 등 누적 가능)
+```
+
+**네트워크 재시도 전략:**
+- 멱등한 메서드는 자동 재시도 안전
+- 비멱등한 메서드는 Idempotency Key 사용 (결제 API 등)
+
+<br/>
+
+### Q3. HTTP/1.1, HTTP/2, HTTP/3의 주요 차이점과 성능 개선 방법은?
+
+**HTTP/1.1 (1997):**
+- **Connection per Request**: 요청마다 새로운 TCP 연결 (Keep-Alive로 완화)
+- **Head-of-Line Blocking**: 이전 요청 완료 전까지 대기
+- **텍스트 기반 프로토콜**: 파싱 오버헤드
+- **개선 방법**: Pipelining (제한적 지원), Domain Sharding (다중 도메인)
+
+**HTTP/2 (2015):**
+- **Multiplexing**: 하나의 TCP 연결에서 여러 스트림 동시 전송
+- **Header Compression (HPACK)**: 헤더 중복 제거 및 압축
+- **Server Push**: 클라이언트 요청 전 리소스 선제 전송
+- **Binary Framing**: 바이너리 프레임으로 효율적 파싱
+- **한계**: TCP 레벨 Head-of-Line Blocking 여전히 존재 (패킷 손실 시 전체 스트림 대기)
+
+**HTTP/3 (2022):**
+- **QUIC over UDP**: TCP 대신 QUIC 프로토콜 사용
+- **Stream-level 독립성**: 하나의 스트림 패킷 손실이 다른 스트림에 영향 없음
+- **0-RTT Connection**: 이전 연결 정보 재사용으로 Handshake 생략
+- **Connection Migration**: IP 변경 시에도 연결 유지 (모바일 환경)
+- **내장 TLS 1.3**: 암호화 필수
+
+**성능 비교:**
+```
+HTTP/1.1: 6개 병렬 연결 → 리소스 로딩 직렬화
+HTTP/2:   단일 연결 Multiplexing → 2~3배 빠름
+HTTP/3:   QUIC 기반 → 패킷 손실 환경에서 10~30% 추가 개선
+```
+
+<br/>
+
+### Q4. HTTPS의 TLS Handshake 과정과 성능 최적화 방법은?
+
+**Full TLS 1.2 Handshake (2-RTT):**
+```
+Client                                Server
+  |                                     |
+  |-------- ClientHello --------------->| (지원 암호화 스위트, 랜덤 값)
+  |                                     |
+  |<------- ServerHello ----------------| (선택 암호화 스위트, 인증서, 랜덤 값)
+  |<------- Certificate ----------------| (서버 공개키)
+  |<------- ServerHelloDone ------------|
+  |                                     |
+  |-------- ClientKeyExchange --------->| (Pre-Master Secret 암호화 전송)
+  |-------- ChangeCipherSpec ---------->|
+  |-------- Finished ------------------>|
+  |                                     |
+  |<------- ChangeCipherSpec -----------|
+  |<------- Finished -------------------|
+  |                                     |
+  |======== Application Data ==========| (암호화된 HTTP 데이터)
+```
+
+**TLS 1.3 Handshake (1-RTT):**
+```
+Client                                Server
+  |-------- ClientHello + KeyShare ---->| (암호화 키 교환 동시 전송)
+  |                                     |
+  |<------- ServerHello + KeyShare -----| (암호화 키 + 인증서)
+  |<------- {EncryptedExtensions} ------|
+  |<------- {Certificate} --------------|
+  |<------- {Finished} -----------------|
+  |                                     |
+  |-------- {Finished} ---------------->|
+  |======== Application Data ==========|
+```
+
+**성능 최적화 방법:**
+
+**1. TLS Session Resumption:**
+```
+Session ID: 서버가 세션 정보 저장 (메모리 부담)
+Session Ticket: 클라이언트가 암호화된 티켓 저장 (stateless)
+```
+
+**2. TLS 1.3 0-RTT (Zero Round Trip Time):**
+- 이전 연결의 PSK(Pre-Shared Key) 재사용
+- Handshake 없이 바로 데이터 전송
+- **보안 트레이드오프**: Replay Attack 위험 (멱등한 요청만 사용)
+
+**3. OCSP Stapling:**
+- 서버가 인증서 상태를 미리 확인하여 응답에 포함
+- 클라이언트의 CA 조회 시간 절약
+
+**4. HTTP/3 (QUIC):**
+- 0-RTT Connection 기본 지원
+- TLS 1.3 내장
+
+**실무 설정 (Nginx):**
+```nginx
+ssl_protocols TLSv1.3 TLSv1.2;
+ssl_session_cache shared:SSL:10m;
+ssl_session_timeout 10m;
+ssl_session_tickets on;
+ssl_stapling on;
+ssl_stapling_verify on;
+```
+
+<br/>
+
+### Q5. HTTP 상태 코드별 실무 활용과 캐싱 전략은?
+
+**2xx 성공 응답:**
+- **200 OK**: GET 성공, 응답 본문 포함
+- **201 Created**: POST로 리소스 생성 성공, Location 헤더에 새 URI
+- **204 No Content**: 요청 성공하지만 응답 본문 없음 (DELETE, PUT 성공 시)
+- **206 Partial Content**: Range 요청에 대한 부분 응답 (동영상 스트리밍)
+
+**3xx 리다이렉션:**
+- **301 Moved Permanently**: 영구 이동, 검색 엔진이 새 URL 인덱싱
+- **302 Found**: 임시 이동, 원본 URL 유지
+- **304 Not Modified**: 캐시된 리소스 유효, 본문 전송 안 함 (If-Modified-Since, ETag 활용)
+- **307 Temporary Redirect**: 302와 유사하지만 메서드 변경 금지 (POST → POST)
+- **308 Permanent Redirect**: 301과 유사하지만 메서드 변경 금지
+
+**4xx 클라이언트 오류:**
+- **400 Bad Request**: 잘못된 요청 문법
+- **401 Unauthorized**: 인증 필요 (WWW-Authenticate 헤더)
+- **403 Forbidden**: 인증되었지만 권한 없음
+- **404 Not Found**: 리소스 존재하지 않음
+- **405 Method Not Allowed**: 허용되지 않은 메서드
+- **429 Too Many Requests**: Rate Limit 초과 (Retry-After 헤더)
+
+**5xx 서버 오류:**
+- **500 Internal Server Error**: 서버 내부 오류
+- **502 Bad Gateway**: 게이트웨이/프록시 오류
+- **503 Service Unavailable**: 서버 과부하 또는 유지보수 (Retry-After 헤더)
+- **504 Gateway Timeout**: 게이트웨이/프록시 타임아웃
+
+**캐싱 전략 (Cache-Control):**
+```
+Cache-Control: public, max-age=31536000, immutable
+→ 정적 리소스 (CSS, JS), 1년 캐시, 브라우저 재검증 불필요
+
+Cache-Control: private, max-age=3600
+→ 사용자별 데이터, 1시간 캐시, CDN 캐시 불가
+
+Cache-Control: no-cache
+→ 캐시 가능하지만 사용 전 재검증 필요 (ETag, Last-Modified)
+
+Cache-Control: no-store
+→ 캐시 금지 (민감한 정보)
+```
+
+**조건부 요청:**
+```
+Request:
+  If-None-Match: "33a64df551425fcc55e4d42a148795d9f25f89d4"
+  If-Modified-Since: Wed, 21 Oct 2023 07:28:00 GMT
+
+Response (캐시 유효):
+  304 Not Modified
+  ETag: "33a64df551425fcc55e4d42a148795d9f25f89d4"
+  (본문 없음, 대역폭 절약)
+```
+
+> **💡 용어 설명**: 
+> - HTTP/HTTPS 관련 질문들(Q1-Q5)에서 사용된 용어들(TLS Handshake, 멱등성, HTTP/2 Multiplexing, Cache-Control, ETag 등)에 대한
+> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 프로토콜 & 통신](#프로토콜--통신)** 섹션을 참고하세요.
+
+<br/>
+
+## OSI 7계층 & 라우팅 (6~12번)
+
+<br/>
+
+### Q6. OSI 7계층과 TCP/IP 4계층의 캡슐화 과정을 설명하세요.
+
+**데이터 송신 시 캡슐화 (Encapsulation):**
+```
+Application Layer (L7):  "Hello" 
+                         ↓
+Presentation Layer (L6): [Encoding] "Hello"
+                         ↓
+Session Layer (L5):      [Session ID] + Data
+                         ↓
+Transport Layer (L4):    [TCP Header (Port)] + Segment
+                         ↓
+Network Layer (L3):      [IP Header (Src/Dst IP)] + Packet
+                         ↓
+Data Link Layer (L2):    [Ethernet Header + MAC] + Frame + [FCS]
+                         ↓
+Physical Layer (L1):     Bits (전기 신호)
+```
+
+**각 계층별 PDU (Protocol Data Unit):**
+- **L7-L5 (Application/Presentation/Session)**: Data
+- **L4 (Transport)**: Segment (TCP) / Datagram (UDP)
+- **L3 (Network)**: Packet
+- **L2 (Data Link)**: Frame
+- **L1 (Physical)**: Bits
+
+**TCP/IP 4계층 매핑:**
+```
+OSI 7계층                  TCP/IP 4계층
+─────────────────────────────────────────
+Application (7)    ┐
+Presentation (6)   ├──→  Application Layer
+Session (5)        ┘
+                   
+Transport (4)      ───→  Transport Layer (TCP/UDP)
+                   
+Network (3)        ───→  Internet Layer (IP, ICMP, ARP)
+                   
+Data Link (2)      ┐
+Physical (1)       ┘──→  Network Interface Layer
+```
+
+**실제 HTTP 요청 예시:**
+```
+1. Application: HTTP GET /index.html
+2. Transport: TCP Header (Src Port: 54321, Dst Port: 80, SEQ, ACK)
+3. Network: IP Header (Src: 192.168.1.10, Dst: 93.184.216.34)
+4. Data Link: Ethernet Header (Src MAC: aa:bb:cc:dd:ee:ff, Dst MAC: Gateway MAC)
+5. Physical: 전기 신호로 전송
+```
+
+**디캡슐화 (Decapsulation):**
+- 수신 측은 역순으로 각 계층의 헤더를 제거하며 데이터 추출
+
+<br/>
+
+### Q7. TCP 3-Way Handshake와 4-Way Handshake의 동작 원리와 상태 변화는?
+
+**TCP 3-Way Handshake (연결 수립):**
+```
+Client (CLOSED)                         Server (LISTEN)
+    |                                       |
+    |--------- SYN (SEQ=100) -------------->| (SYN_SENT)
+    |                                       | (SYN_RECEIVED)
+    |<-- SYN-ACK (SEQ=200, ACK=101) --------|
+    | (ESTABLISHED)                         |
+    |--------- ACK (ACK=201) -------------->| (ESTABLISHED)
+    |                                       |
+    |========= Data Transfer ===============|
+```
+
+**상태 변화:**
+- Client: `CLOSED → SYN_SENT → ESTABLISHED`
+- Server: `LISTEN → SYN_RECEIVED → ESTABLISHED`
+
+**TCP 4-Way Handshake (연결 종료):**
+```
+Client                                  Server
+    |                                       |
+    |--------- FIN (SEQ=300) -------------->| (FIN_WAIT_1)
+    |                                       | (CLOSE_WAIT)
+    |<-------- ACK (ACK=301) ---------------|
+    | (FIN_WAIT_2)                          |
+    |                                       |
+    |<-------- FIN (SEQ=400) ---------------| (LAST_ACK)
+    | (TIME_WAIT)                           |
+    |--------- ACK (ACK=401) -------------->| (CLOSED)
+    |                                       |
+    | (2*MSL 대기 후 CLOSED)                |
+```
+
+**TIME_WAIT 상태 (2MSL):**
+- **목적**: 지연된 패킷 처리, 마지막 ACK 재전송 대비
+- **MSL (Maximum Segment Lifetime)**: 보통 30초~2분
+- **문제**: 많은 연결 생성/종료 시 소켓 고갈
+- **해결**: `SO_REUSEADDR`, Connection Pooling
+
+**Half-Close:**
+```
+Client: shutdown(SHUT_WR) → 송신 종료, 수신 가능
+Server: 데이터 계속 전송 가능
+→ 양방향 독립적 종료 가능
+```
+
+**비정상 종료 (RST):**
+```
+RST 플래그: 즉시 연결 종료 (4-Way 없음)
+사용 경우:
+- 존재하지 않는 포트 접속
+- 타임아웃
+- 애플리케이션 강제 종료
+```
+
+<br/>
+
+### Q8. BGP의 경로 선택 알고리즘과 AS-PATH 속성을 설명하세요.
+
+**BGP Path Selection Process (13단계):**
+```
+1. Weight (Cisco 전용, 높을수록 우선)
+2. Local Preference (AS 내부, 높을수록 우선)
+3. Locally Originated (자체 생성 경로 우선)
+4. AS-PATH Length (짧을수록 우선)
+5. Origin Type (IGP > EGP > Incomplete)
+6. MED (Multi-Exit Discriminator, 낮을수록 우선)
+7. eBGP > iBGP
+8. IGP Metric (낮을수록 우선)
+9. Oldest Route (가장 오래된 경로)
+10. Router ID (낮을수록 우선)
+11. Cluster List Length (짧을수록 우선)
+12. Neighbor IP (낮을수록 우선)
+```
+
+**AS-PATH 속성:**
+```
+AS-PATH: 65001 65002 65003
+→ 패킷이 거쳐온 AS 번호 순서
+
+목적:
+1. 루프 방지 (자신의 AS 번호가 있으면 거부)
+2. 경로 길이 계산
+3. 라우팅 정책 적용 (특정 AS 경유 방지)
+```
+
+**AS-PATH Prepending (트래픽 제어):**
+```
+Normal:     AS-PATH: 65001
+Prepended:  AS-PATH: 65001 65001 65001 (인위적으로 길게)
+→ 다른 경로 선호하도록 유도
+```
+
+**BGP Communities:**
+```
+- NO_EXPORT (65535:65281): 다른 AS로 광고 금지
+- NO_ADVERTISE (65535:65282): 다른 BGP 피어에 광고 금지
+- Custom: 예) 100:10 (백업 경로)
+```
+
+**실무 예시 (AWS Direct Connect):**
+```
+AS-PATH Prepending으로 Primary/Secondary 링크 제어
+Primary:   AS-PATH 64512
+Secondary: AS-PATH 64512 64512 64512
+→ Primary 장애 시 자동 Secondary 전환
+```
+
+**BGP Hijacking 방지:**
+- **RPKI (Resource Public Key Infrastructure)**: AS와 IP 매핑 검증
+- **Route Origin Validation (ROV)**: 유효한 AS만 prefix 광고 가능
+
+<br/>
+
+### Q9. OSPF의 Area 개념과 LSA 타입별 역할은?
+
+**OSPF Area 계층 구조:**
+```
+                    Area 0 (Backbone)
+                   [ABR]─────[ABR]
+                    /           \
+                   /             \
+              Area 1           Area 2
+           (Regular)         (Stub/NSSA)
+```
+
+**Area 타입:**
+- **Backbone Area (Area 0)**: 모든 Area가 연결되는 중심
+- **Regular Area**: 모든 LSA 타입 허용
+- **Stub Area**: Type 4, 5 LSA 차단 (기본 경로로 대체)
+- **Totally Stub Area**: Type 3, 4, 5 LSA 차단
+- **NSSA (Not-So-Stubby Area)**: Type 5 대신 Type 7 사용 (재분배 허용)
+
+**LSA (Link State Advertisement) 타입:**
+
+**Type 1 (Router LSA):**
+- 각 라우터가 자신의 링크 상태 광고
+- 같은 Area 내에만 전파
+
+**Type 2 (Network LSA):**
+- DR (Designated Router)이 멀티액세스 네트워크 정보 광고
+- Ethernet, Frame Relay 등
+
+**Type 3 (Summary LSA):**
+- ABR이 다른 Area의 네트워크 정보를 요약하여 광고
+- Inter-Area 라우팅
+
+**Type 4 (ASBR Summary LSA):**
+- ABR이 ASBR (AS Boundary Router) 위치 광고
+- Type 5 LSA 도달 경로
+
+**Type 5 (External LSA):**
+- ASBR이 외부 AS의 라우트 광고 (재분배)
+- 전체 OSPF 도메인에 전파
+
+**Type 7 (NSSA External LSA):**
+- NSSA에서 사용하는 External LSA
+- ABR이 Type 5로 변환하여 Backbone으로 전파
+
+**OSPF 동작 흐름:**
+```
+1. Hello 패킷 교환 → Neighbor 발견
+2. DR/BDR 선출 (멀티액세스 네트워크)
+3. DBD (Database Description) 교환 → LSDB 동기화
+4. LSR/LSU 교환 → 누락된 LSA 요청/전송
+5. SPF (Dijkstra) 알고리즘 실행 → 최단 경로 계산
+6. 라우팅 테이블 업데이트
+```
+
+**Area 설계 모범 사례:**
+- Area당 라우터 50개 이하 권장
+- ABR은 최대 3개 Area에만 연결
+- Stub Area로 LSA 수 감소
+
+<br/>
+
+### Q10. NAT/PAT의 동작 원리와 NAT Traversal 기법은?
+
+**NAT (Network Address Translation) 타입:**
+
+**Static NAT (1:1):**
+```
+Private IP      Public IP
+192.168.1.10 ←→ 203.0.113.5 (고정 매핑)
+→ 서버 운영 시 사용 (웹서버, 메일서버)
+```
+
+**Dynamic NAT (N:M):**
+```
+Private Pool: 192.168.1.10~192.168.1.20
+Public Pool:  203.0.113.5~203.0.113.10
+→ 요청 시 동적 할당
+```
+
+**PAT (Port Address Translation, NAPT):**
+```
+Private                    Public
+192.168.1.10:54321  ←→  203.0.113.5:10001
+192.168.1.11:54322  ←→  203.0.113.5:10002
+192.168.1.12:54323  ←→  203.0.113.5:10003
+→ 하나의 Public IP로 수천 개의 내부 호스트 지원
+```
+
+**NAT Translation Table:**
+```
+| Inside Local   | Inside Global  | Outside Global | Outside Local  |
+|----------------|----------------|----------------|----------------|
+| 192.168.1.10:54321 | 203.0.113.5:10001 | 8.8.8.8:53 | 8.8.8.8:53 |
+```
+
+**NAT Traversal 문제:**
+- P2P 애플리케이션 (VoIP, 게임, 화상회의) 연결 실패
+- 내부 → 외부는 가능하지만 외부 → 내부 연결 불가
+
+**NAT Traversal 기법:**
+
+**1. STUN (Session Traversal Utilities for NAT):**
+```
+Client → STUN Server
+STUN Server: "당신의 Public IP는 203.0.113.5:10001입니다"
+→ Symmetric NAT에서는 실패
+```
+
+**2. TURN (Traversal Using Relays around NAT):**
+```
+Client A ← → TURN Server ← → Client B
+→ 모든 트래픽이 중계 서버 경유 (대역폭 소모)
+```
+
+**3. ICE (Interactive Connectivity Establishment):**
+```
+1. STUN으로 Public IP 획득 시도
+2. 실패 시 TURN으로 Fallback
+3. 여러 Candidate 중 최적 경로 선택
+→ WebRTC에서 사용
+```
+
+**4. UPnP (Universal Plug and Play):**
+```
+애플리케이션이 라우터에 포트 포워딩 자동 설정 요청
+→ 보안 위험 (악성코드 악용 가능)
+```
+
+**5. Port Forwarding (Static):**
+```
+Router: 외부 80 → 192.168.1.10:80
+       외부 443 → 192.168.1.10:443
+→ 서버 운영 시 수동 설정
+```
+
+**NAT 한계:**
+- End-to-End 원칙 위배
+- IPsec ESP 모드 문제 (NAT-T로 해결)
+- FTP Active 모드 실패 (ALG로 해결)
+
+<br/>
+
+### Q11. ARP Spoofing 공격 원리와 방어 방법은?
+
+**ARP (Address Resolution Protocol) 동작:**
+```
+1. Host A: "192.168.1.1의 MAC 주소가 뭐지?" (Broadcast)
+2. Gateway: "192.168.1.1은 00:11:22:33:44:55입니다" (Unicast)
+3. Host A: ARP Cache에 저장
+```
+
+**ARP Cache Table:**
+```
+$ arp -a
+192.168.1.1      00:11:22:33:44:55   dynamic
+192.168.1.10     aa:bb:cc:dd:ee:ff   dynamic
+```
+
+**ARP Spoofing 공격 (중간자 공격):**
+```
+Normal:
+Client ← → Gateway ← → Internet
+
+Attack:
+Client ← → Attacker ← → Gateway ← → Internet
+           (트래픽 가로채기)
+
+공격자가 위조된 ARP Reply 전송:
+"192.168.1.1(Gateway)의 MAC은 [Attacker MAC]입니다"
+→ Client의 ARP Cache 오염
+→ 모든 트래픽이 공격자를 경유
+```
+
+**방어 방법:**
+
+**1. Static ARP Entry:**
+```bash
+# Linux
+arp -s 192.168.1.1 00:11:22:33:44:55
+
+# Windows
+arp -s 192.168.1.1 00-11-22-33-44-55
+```
+- 장점: ARP Spoofing 완전 차단
+- 단점: 수동 관리 필요, MAC 변경 시 업데이트
+
+**2. DAI (Dynamic ARP Inspection):**
+```
+Switch에서 ARP 패킷 검증:
+- DHCP Snooping Database와 비교
+- 유효한 ARP만 전달
+- 신뢰할 수 있는 포트는 검증 생략
+```
+
+**3. ARP 모니터링 도구:**
+```bash
+# arpwatch (Linux)
+arpwatch -i eth0
+→ ARP 변경 감지 시 알림
+
+# XArp (Windows)
+→ GUI 기반 ARP 모니터링
+```
+
+**4. 네트워크 세그멘테이션:**
+```
+VLAN으로 브로드캐스트 도메인 분리
+→ ARP Spoofing 영향 범위 축소
+```
+
+**5. Port Security (MAC 주소 제한):**
+```cisco
+switchport port-security maximum 2
+switchport port-security violation restrict
+switchport port-security mac-address sticky
+```
+
+**6. IPsec/VPN:**
+- 암호화로 ARP Spoofing 무력화
+- 공격자가 트래픽을 가로채도 복호화 불가
+
+<br/>
+
+### Q12. Hub & Spoke 네트워크와 Transit Gateway 아키텍처 비교는?
+
+**기존 Hub & Spoke (VPN):**
+```
+        ┌─────────┐
+        │  Hub DC │ (Central VPN Gateway)
+        └────┬────┘
+      ┌──────┼──────┐
+      │      │      │
+   ┌──▼──┐┌──▼──┐┌──▼──┐
+   │Spoke││Spoke││Spoke│
+   │  1  ││  2  ││  3  │
+   └─────┘└─────┘└─────┘
+```
+
+**장점:**
+- 중앙 집중식 보안 정책
+- 관리 단순화
+
+**단점:**
+- Hub 장애 시 전체 통신 불가 (SPOF)
+- Hub 병목 현상
+- Spoke 간 통신은 Hub 경유 (2배 홉)
+
+**AWS Transit Gateway 아키텍처:**
+```
+         ┌─────────────────┐
+         │ Transit Gateway │ (Managed Service)
+         └────────┬────────┘
+      ┌───────────┼───────────┐
+      │           │           │
+   ┌──▼──┐     ┌──▼──┐     ┌──▼──┐
+   │ VPC │     │ VPC │     │ VPC │
+   │  A  │     │  B  │     │  C  │
+   └─────┘     └─────┘     └─────┘
+      │           │           │
+   ┌──▼──┐     ┌──▼──┐     ┌──▼──┐
+   │ DX  │     │ VPN │     │ VPC │
+   └─────┘     └─────┘     │  D  │
+                           └─────┘
+```
+
+**Transit Gateway 장점:**
+
+**1. 고가용성:**
+- Multi-AZ 자동 배포
+- 리전 내 99.95% SLA
+
+**2. 확장성:**
+- VPC당 최대 5,000개 연결
+- 50 Gbps 처리량
+
+**3. 라우팅 테이블 분리:**
+```
+Route Table 1 (Production):
+  VPC-Prod-A ↔ VPC-Prod-B
+
+Route Table 2 (Development):
+  VPC-Dev-A ↔ VPC-Dev-B
+
+→ Isolation between environments
+```
+
+**4. Transit Gateway Peering:**
+```
+Region A TGW ← → Region B TGW
+→ Cross-Region VPC 통신
+```
+
+**5. Centralized Egress:**
+```
+All VPCs → Transit Gateway → Egress VPC (NAT Gateway, Firewall)
+→ 중앙 집중식 인터넷 출구
+```
+
+**비용 비교:**
+```
+Hub & Spoke (VPN):
+- VPN 연결당 $0.05/hour * N개
+- 데이터 전송 비용
+
+Transit Gateway:
+- Attachment당 $0.05/hour * N개
+- 데이터 처리 $0.02/GB
+→ 10개 이상 VPC 연결 시 Transit Gateway가 경제적
+```
+
+**마이그레이션 전략:**
+```
+1. Transit Gateway 생성
+2. VPC Attachment 추가 (기존 VPN 유지)
+3. 라우팅 테이블 점진적 전환
+4. 검증 후 기존 VPN 제거
+```
+
+> **💡 용어 설명**: 
+> - OSI 7계층 및 라우팅 관련 질문들(Q6-Q12)에서 사용된 용어들(TCP Handshake, BGP AS-PATH, OSPF LSA, NAT/PAT, ARP Spoofing, Transit Gateway 등)에 대한
+> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > OSI 7계층 & TCP/IP 4계층](#osi-7계층--tcpip-4계층)** 및 **[라우팅 & 네트워크 아키텍처](#라우팅--네트워크-아키텍처)** 섹션을 참고하세요.
+
+<br/>
+
+## DNS & 보안 (13~18번)
+
+<br/>
+
+### Q13. DNS 해석 과정과 Recursive vs Iterative Query 차이는?
+
+**전체 DNS 해석 과정:**
+```
+1. Client: "www.example.com의 IP 주소는?"
+   ↓
+2. Local DNS Cache 확인 (/etc/hosts, 브라우저 캐시)
+   ↓ (캐시 미스)
+3. Recursive DNS 서버 (ISP DNS, 8.8.8.8)
+   ↓
+4. Root DNS 서버 → ".com TLD DNS 서버 위치는 192.5.6.30"
+   ↓
+5. TLD DNS 서버 → "example.com의 권한 DNS는 ns1.example.com"
+   ↓
+6. Authoritative DNS → "www.example.com은 93.184.216.34"
+   ↓
+7. 응답 캐싱 (TTL 동안 유효)
+   ↓
+8. Client: TCP 연결 (93.184.216.34:80)
+```
+
+**Recursive Query (재귀 질의):**
+```
+Client → Recursive DNS: "www.example.com 주소 알려줘"
+Recursive DNS: "알았어, 내가 다 찾아서 최종 답을 줄게"
+
+Recursive DNS → Root
+Recursive DNS → TLD
+Recursive DNS → Authoritative
+Recursive DNS → Client: "93.184.216.34야!"
+```
+- 클라이언트는 한 번만 요청
+- Recursive DNS가 모든 작업 수행
+- ISP DNS, Public DNS (8.8.8.8, 1.1.1.1)가 이 방식 사용
+
+**Iterative Query (반복 질의):**
+```
+Client → Root DNS: "www.example.com 주소는?"
+Root DNS → Client: "모르겠고, .com TLD는 192.5.6.30에 물어봐"
+
+Client → TLD DNS: "www.example.com 주소는?"
+TLD DNS → Client: "모르겠고, ns1.example.com(203.0.113.1)에 물어봐"
+
+Client → Authoritative DNS: "www.example.com 주소는?"
+Authoritative DNS → Client: "93.184.216.34야!"
+```
+- 클라이언트가 여러 번 요청
+- 각 DNS 서버는 참조 정보만 제공
+- Recursive DNS 서버가 Root/TLD 조회 시 사용
+
+**실무에서:**
+```
+End User → Recursive DNS: Recursive Query
+Recursive DNS → Root/TLD/Authoritative: Iterative Query
+```
+
+<br/>
+
+### Q14. DNS 캐시 포이즈닝 공격과 DNSSEC 동작 원리는?
+
+**DNS Cache Poisoning (Kaminsky Attack):**
+```
+정상 흐름:
+Client → Recursive DNS: "bank.com은?"
+Recursive DNS → Authoritative DNS
+Authoritative DNS → Recursive DNS: "1.2.3.4"
+
+공격 흐름:
+Attacker: Recursive DNS에 대량 쿼리 발송 (xyz123.bank.com)
+Attacker: 위조된 응답 전송 (bank.com → Attacker IP)
+Recursive DNS: 위조 응답 먼저 도착 → 캐시 오염
+→ 모든 사용자가 공격자 사이트로 유도 (피싱)
+```
+
+**공격 조건:**
+- DNS Query ID 맞춰야 함 (16-bit, 65536 가지)
+- Source Port 맞춰야 함 (랜덤화로 방어)
+- TTL 만료 전 공격 성공 필요
+
+**방어 방법:**
+
+**1. Source Port Randomization:**
+```
+기존: 고정 포트 53
+개선: 랜덤 포트 (10000~65535)
+→ 예측 난이도 증가 (16-bit * 16-bit = 2^32)
+```
+
+**2. DNSSEC (DNS Security Extensions):**
+
+**DNSSEC 동작 원리:**
+```
+Zone Signing:
+example.com Zone
+  ├─ RRSIG (Resource Record Signature)
+  ├─ DNSKEY (Public Key)
+  └─ DS (Delegation Signer) → 상위 TLD에 등록
+
+검증 과정:
+1. Client: "www.example.com A 레코드 + RRSIG 요청"
+2. Authoritative DNS: A 레코드 + RRSIG 반환
+3. Client: DNSKEY로 RRSIG 검증
+4. DNSKEY가 신뢰할 수 있는지 DS 레코드로 확인
+5. 신뢰 체인: Root → TLD → example.com
+```
+
+**DNSSEC 레코드 타입:**
+- **RRSIG**: 디지털 서명 (Zone의 Private Key로 서명)
+- **DNSKEY**: 공개키
+- **DS (Delegation Signer)**: 하위 Zone의 DNSKEY 해시 (상위 Zone에 저장)
+- **NSEC/NSEC3**: 존재하지 않는 도메인 증명 (NXDOMAIN 검증)
+
+**DNSSEC 한계:**
+- 암호화 X, 무결성만 보장 (DoH/DoT로 암호화)
+- 배포 복잡도 높음
+- Zone Walking 가능 (NSEC3로 완화)
+
+**3. DNS over HTTPS (DoH) / DNS over TLS (DoT):**
+```
+DoH: HTTPS (443) 포트로 DNS 쿼리 암호화
+DoT: TLS (853) 포트로 DNS 쿼리 암호화
+→ ISP의 DNS 스니핑 방지
+```
+
+<br/>
+
+### Q15. DNS 로드밸런싱 기법과 GeoDNS 동작 원리는?
+
+**DNS Round Robin:**
+```
+DNS Query: www.example.com
+
+Response:
+www.example.com  300  IN  A  1.2.3.4
+www.example.com  300  IN  A  1.2.3.5
+www.example.com  300  IN  A  1.2.3.6
+
+→ 클라이언트는 첫 번째 IP 선택 (순서는 로테이션)
+```
+
+**장점:**
+- 구현 간단
+- 추가 비용 없음
+
+**단점:**
+- Health Check 없음 (장애 서버도 반환)
+- 클라이언트 캐싱으로 불균등 분산
+- TTL 동안 트래픽 변경 불가
+
+**Weighted Round Robin (AWS Route 53):**
+```
+www.example.com  A  1.2.3.4  Weight=70
+www.example.com  A  1.2.3.5  Weight=30
+
+→ 70:30 비율로 트래픽 분산
+→ Blue-Green 배포, Canary 배포 가능
+```
+
+**GeoDNS (Geo-Location Routing):**
+```
+Query from Korea:
+www.example.com → Seoul Region (ap-northeast-2)
+
+Query from USA:
+www.example.com → Virginia Region (us-east-1)
+
+Query from Europe:
+www.example.com → Ireland Region (eu-west-1)
+```
+
+**동작 원리:**
+```
+1. DNS 서버가 클라이언트 IP의 GeoIP Database 조회
+2. 국가/대륙 정보 추출
+3. 가장 가까운 리전의 IP 반환
+4. 레이턴시 감소 + 규제 준수 (GDPR)
+```
+
+**Latency-Based Routing (AWS Route 53):**
+```
+실제 네트워크 레이턴시 측정
+→ 가장 낮은 레이턴시 엔드포인트 반환
+
+us-east-1: 150ms
+ap-northeast-2: 50ms
+→ Seoul IP 반환 (GeoDNS보다 정확)
+```
+
+**Failover Routing:**
+```
+Primary: Health Check OK → Primary IP 반환
+Primary: Health Check Failed → Secondary IP 반환
+
+Health Check:
+- HTTP/HTTPS Endpoint 상태 확인 (200 OK)
+- TCP 연결 확인
+- String Matching (응답 본문 검증)
+- CloudWatch Alarm 연동
+```
+
+**Multi-Value Answer:**
+```
+Health Check가 통과한 IP만 최대 8개 반환
+www.example.com  A  1.2.3.4 (Healthy)
+www.example.com  A  1.2.3.5 (Healthy)
+www.example.com  A  1.2.3.6 (Unhealthy) → 제외
+
+→ 클라이언트가 재시도 시 다른 IP 선택
+```
+
+**실무 설정 예시 (Route 53):**
+```
+1. GeoDNS: 대륙별 리전 분리
+2. Latency-Based: 리전 내 최적 AZ 선택
+3. Weighted: Blue-Green 배포 (90:10 → 50:50 → 0:100)
+4. Failover: DR(Disaster Recovery) 사이트 자동 전환
+```
+
+<br/>
+
+### Q16. Reverse Proxy의 성능 최적화와 캐싱 전략은?
+
+**Nginx Reverse Proxy 최적화:**
+
+**1. Connection Pooling (Upstream Keepalive):**
+```nginx
+upstream backend {
+    server backend1.example.com:8080;
+    server backend2.example.com:8080;
+    
+    keepalive 32;  # 최대 32개 연결 유지
+    keepalive_requests 100;  # 연결당 100개 요청 처리
+    keepalive_timeout 60s;  # 60초 유휴 시 종료
+}
+
+server {
+    location / {
+        proxy_pass http://backend;
+        proxy_http_version 1.1;  # HTTP/1.1 필수
+        proxy_set_header Connection "";  # Connection 헤더 제거
+    }
+}
+```
+→ TCP Handshake 오버헤드 제거 (3-Way Handshake 생략)
+
+**2. HTTP/2 to HTTP/1.1 Conversion:**
+```nginx
+server {
+    listen 443 ssl http2;  # 클라이언트는 HTTP/2
+    
+    location / {
+        proxy_pass http://backend;  # 백엔드는 HTTP/1.1
+        proxy_http_version 1.1;
+    }
+}
+```
+→ 클라이언트 Multiplexing 이점 + 백엔드 호환성
+
+**3. Gzip Compression:**
+```nginx
+gzip on;
+gzip_vary on;
+gzip_min_length 1024;  # 1KB 이상만 압축
+gzip_comp_level 6;  # 압축 레벨 (1~9, 높을수록 CPU 사용)
+gzip_types text/plain text/css application/json application/javascript;
+gzip_proxied any;  # 프록시 응답도 압축
+```
+→ 대역폭 70~80% 절감 (텍스트 기반 콘텐츠)
+
+**4. Caching 전략:**
+
+**Static Content Caching:**
+```nginx
+proxy_cache_path /var/cache/nginx 
+    levels=1:2 
+    keys_zone=static_cache:10m 
+    max_size=1g 
+    inactive=60m;
+
+server {
+    location ~* \.(jpg|jpeg|png|gif|css|js)$ {
+        proxy_cache static_cache;
+        proxy_cache_valid 200 1h;
+        proxy_cache_valid 404 1m;
+        proxy_cache_key $scheme$proxy_host$request_uri;
+        add_header X-Cache-Status $upstream_cache_status;
+    }
+}
+```
+
+**Cache Bypass:**
+```nginx
+location / {
+    proxy_cache static_cache;
+    proxy_cache_bypass $http_pragma $http_authorization;
+    proxy_no_cache $cookie_nocache;
+    
+    # 관리자는 캐시 우회
+    if ($http_user_agent ~* "AdminBot") {
+        set $bypass 1;
+    }
+    proxy_cache_bypass $bypass;
+}
+```
+
+**Microcaching (Dynamic Content):**
+```nginx
+location / {
+    proxy_cache dynamic_cache;
+    proxy_cache_valid 200 1s;  # 1초만 캐싱
+    proxy_cache_lock on;  # 동시 요청 시 하나만 upstream 전달
+    proxy_cache_lock_timeout 5s;
+    proxy_cache_use_stale updating;  # 갱신 중에는 stale 캐시 제공
+}
+```
+→ Thundering Herd 방지 (동시 요청 폭주)
+
+**5. Load Balancing 고급 기법:**
+
+**Least Connections:**
+```nginx
+upstream backend {
+    least_conn;  # 연결 수 가장 적은 서버 선택
+    server backend1.example.com;
+    server backend2.example.com;
+}
+```
+
+**IP Hash (Session Affinity):**
+```nginx
+upstream backend {
+    ip_hash;  # 클라이언트 IP 기반 해싱
+    server backend1.example.com;
+    server backend2.example.com;
+}
+```
+
+**Health Check (Nginx Plus):**
+```nginx
+upstream backend {
+    server backend1.example.com;
+    server backend2.example.com;
+    
+    health_check interval=5s fails=3 passes=2;
+    # 5초마다 체크, 3번 실패 시 제외, 2번 성공 시 복구
+}
+```
+
+**6. Rate Limiting:**
+```nginx
+limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/s;
+
+location /api/ {
+    limit_req zone=api_limit burst=20 nodelay;
+    # 초당 10 요청, burst 20까지 허용
+    
+    error_page 429 /rate_limit.html;
+}
+```
+
+**7. SSL Termination:**
+```nginx
+server {
+    listen 443 ssl http2;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 10m;
+    ssl_stapling on;
+    ssl_stapling_verify on;
+    
+    location / {
+        proxy_pass http://backend;  # 백엔드는 HTTP
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+```
+→ SSL 오프로딩으로 백엔드 CPU 부하 감소
+
+<br/>
+
+### Q17. Service Mesh의 Traffic Management와 Circuit Breaker 패턴은?
+
+**Istio Traffic Management:**
+
+**1. Virtual Service (라우팅 규칙):**
+```yaml
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: reviews
+spec:
+  hosts:
+  - reviews
+  http:
+  - match:
+    - headers:
+        end-user:
+          exact: jason
+    route:
+    - destination:
+        host: reviews
+        subset: v2  # jason 사용자는 v2로
+  - route:
+    - destination:
+        host: reviews
+        subset: v1
+      weight: 90  # 90% → v1
+    - destination:
+        host: reviews
+        subset: v2
+      weight: 10  # 10% → v2 (Canary)
+```
+
+**2. Destination Rule (서브셋 정의):**
+```yaml
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: reviews
+spec:
+  host: reviews
+  trafficPolicy:
+    connectionPool:
+      tcp:
+        maxConnections: 100
+      http:
+        http1MaxPendingRequests: 50
+        http2MaxRequests: 100
+        maxRequestsPerConnection: 2
+    loadBalancer:
+      consistentHash:
+        httpCookie:
+          name: user
+          ttl: 0s  # Session Affinity
+  subsets:
+  - name: v1
+    labels:
+      version: v1
+  - name: v2
+    labels:
+      version: v2
+```
+
+**3. Circuit Breaker 패턴:**
+
+**동작 원리:**
+```
+Closed (정상) → Open (장애 감지) → Half-Open (복구 시도) → Closed
+
+Closed:
+  요청 정상 처리
+  오류율 모니터링
+
+Open:
+  즉시 실패 응답 (Fail Fast)
+  업스트림 호출 차단
+  타임아웃까지 대기
+
+Half-Open:
+  일부 요청만 허용
+  성공 시 Closed로 전환
+  실패 시 다시 Open
+```
+
+**Istio Circuit Breaker 설정:**
+```yaml
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: reviews-cb
+spec:
+  host: reviews
+  trafficPolicy:
+    connectionPool:
+      tcp:
+        maxConnections: 100
+      http:
+        http1MaxPendingRequests: 1
+        http2MaxRequests: 100
+        maxRequestsPerConnection: 1
+    outlierDetection:  # Circuit Breaker
+      consecutiveErrors: 5  # 5번 연속 실패 시
+      interval: 30s  # 30초 간격으로 체크
+      baseEjectionTime: 30s  # 30초 동안 제외
+      maxEjectionPercent: 50  # 최대 50% Pod만 제외
+      minHealthPercent: 25  # 최소 25% Pod는 유지
+```
+
+**4. Retry & Timeout:**
+```yaml
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: ratings
+spec:
+  hosts:
+  - ratings
+  http:
+  - route:
+    - destination:
+        host: ratings
+    timeout: 5s  # 전체 타임아웃
+    retries:
+      attempts: 3  # 최대 3번 재시도
+      perTryTimeout: 2s  # 시도당 2초
+      retryOn: 5xx,reset,connect-failure,refused-stream
+```
+
+**5. Fault Injection (카오스 엔지니어링):**
+```yaml
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: ratings
+spec:
+  hosts:
+  - ratings
+  http:
+  - fault:
+      delay:
+        percentage:
+          value: 0.1  # 10% 요청에
+        fixedDelay: 5s  # 5초 지연 주입
+      abort:
+        percentage:
+          value: 0.1  # 10% 요청에
+        httpStatus: 500  # 500 오류 주입
+    route:
+    - destination:
+        host: ratings
+```
+
+**6. mTLS (상호 TLS 인증):**
+```yaml
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: default
+spec:
+  mtls:
+    mode: STRICT  # 모든 통신 mTLS 강제
+```
+
+**성능 모니터링:**
+```
+Istio Metrics (Prometheus):
+- istio_requests_total: 요청 수
+- istio_request_duration_milliseconds: 레이턴시
+- istio_request_bytes: 요청 크기
+- istio_response_bytes: 응답 크기
+
+Kiali Dashboard:
+- 서비스 토폴로지 시각화
+- 트래픽 흐름 추적
+- Circuit Breaker 상태 모니터링
+```
+
+<br/>
+
+### Q18. IPsec VPN vs SSL/TLS VPN의 실무 선택 기준은?
+
+**IPsec VPN (Site-to-Site):**
+
+**아키텍처:**
+```
+On-Premise DC ← IPsec Tunnel → AWS VPC
+       ┌───────────┐            ┌───────────┐
+       │  Router   │──────────  VGW/TGW   │
+       │  (ASA)    │   IPsec    │  (AWS)    │
+       └───────────┘            └───────────┘
+         |                          |
+    Private Subnet            Private Subnet
+```
+
+**설정 (AWS Site-to-Site VPN):**
+```
+1. Customer Gateway (CGW): On-Premise 공인 IP
+2. Virtual Private Gateway (VGW) 또는 Transit Gateway
+3. VPN Connection 생성:
+   - IKEv2 (Internet Key Exchange)
+   - AES-256-GCM 암호화
+   - SHA-256 해싱
+   - DH Group 14 이상
+4. BGP 라우팅 (동적) 또는 Static 라우팅
+5. Tunnel 이중화 (HA)
+```
+
+**장점:**
+- 네트워크 레벨 암호화 (모든 프로토콜 지원)
+- 고성능 (하드웨어 가속)
+- Site-to-Site 연결에 최적
+- TCP/UDP 모두 지원
+
+**단점:**
+- 설정 복잡도 높음
+- NAT Traversal 문제
+- 클라이언트 소프트웨어 필요 (원격 사용자용)
+
+**SSL/TLS VPN (Remote Access):**
+
+**아키텍처:**
+```
+Remote User (Laptop) ← SSL VPN → Corporate Network
+       ┌─────────┐                 ┌───────────┐
+       │ Browser │────HTTPS────────│ SSL VPN   │
+       │(443 Port)│                │ Gateway   │
+       └─────────┘                 └───────────┘
+                                        |
+                                   Internal Apps
+```
+
+**설정 (OpenVPN):**
+```
+1. CA 인증서 생성
+2. 서버 인증서 발급
+3. 클라이언트 인증서 발급
+4. OpenVPN 서버 설정:
+   proto tcp
+   port 443
+   dev tun
+   cipher AES-256-CBC
+   auth SHA256
+   comp-lzo
+5. 클라이언트 프로파일 배포 (.ovpn)
+```
+
+**장점:**
+- 웹 기반 접근 (브라우저만으로 가능)
+- NAT/Firewall 친화적 (443 포트)
+- 세밀한 접근 제어 (애플리케이션 레벨)
+- 설정 간단 (사용자 경험 우수)
+
+**단점:**
+- 애플리케이션 레벨 (일부 프로토콜 제한)
+- 성능 오버헤드 (TLS Handshake)
+
+**실무 선택 기준:**
+
+| 요구사항                   | IPsec VPN        | SSL/TLS VPN        |
+|----------------------------|------------------|--------------------|
+| Site-to-Site 연결          | ✅ 최적          | ❌ 비권장          |
+| 원격 사용자 (BYOD)         | ❌ 복잡          | ✅ 최적            |
+| 모든 프로토콜 지원         | ✅ 지원          | ⚠️ 제한적          |
+| NAT/Firewall 통과          | ⚠️ NAT-T 필요    | ✅ 쉬움 (443)      |
+| 성능 (Throughput)          | ✅ 높음          | ⚠️ 중간            |
+| 설정 복잡도                | ⚠️ 높음          | ✅ 낮음            |
+| 접근 제어 세밀도           | ⚠️ IP 기반       | ✅ 앱 레벨         |
+| 비용                       | ⚠️ 하드웨어 필요 | ✅ 소프트웨어      |
+
+**하이브리드 접근:**
+```
+IPsec VPN: 본사 ↔ AWS (Site-to-Site)
+SSL VPN:   재택근무자 → AWS (Remote Access)
+
+AWS Client VPN (Managed SSL VPN):
+- OpenVPN 기반
+- Active Directory 통합
+- 자동 스케일링
+- CloudWatch 모니터링
+```
+
+**AWS Direct Connect + VPN:**
+```
+Primary:   Direct Connect (전용선, 암호화 X)
+Secondary: IPsec VPN over Internet (백업, 암호화 O)
+
+→ 고성능 + 고가용성 + 보안
+```
+
+> **💡 용어 설명**: 
+> - DNS 및 보안 관련 질문들(Q13-Q18)에서 사용된 용어들(DNS Recursive/Iterative Query, DNSSEC, GeoDNS, Reverse Proxy Caching, Circuit Breaker, IPsec/SSL VPN 등)에 대한
+> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > DNS](#dns-domain-name-system)**, **[프록시 & 로드밸런싱](#프록시--로드밸런싱)**, **[보안 & 암호화](#보안--암호화)** 섹션을 참고하세요.
+
+<br/>
+
+---
+
+## 참고 자료 (References)
+
+<br/>
+
 ### 1. HTTP vs HTTPS
 
 #### HTTP

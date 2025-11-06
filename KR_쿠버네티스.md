@@ -586,6 +586,290 @@ Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Ser
 
 <br/>
 
+### Q21-1. CNI Plugin이 Pod 네트워크를 설정하는 전체 과정과 IPAM의 역할은?
+CNI(Container Network Interface)는 kubelet과 네트워크 플러그인 간의 표준 인터페이스다. 
+
+#### Pod 네트워크 설정 흐름:
+- ① kubelet이 CRI(Container Runtime Interface)를 통해 컨테이너 생성 요청 →
+- ② CRI가 네트워크 네임스페이스 생성 →
+- ③ kubelet이 CNI Plugin 호출(ADD 커맨드) →
+- ④ **IPAM(IP Address Management)** Plugin이 사용 가능한 IP 주소 할당 →
+- ⑤ CNI Plugin이 veth pair 생성(한쪽은 Pod 네임스페이스, 다른쪽은 호스트) →
+- ⑥ Pod쪽 인터페이스에 IP 설정 및 기본 라우트 추가 →
+- ⑦ 호스트쪽 인터페이스를 브리지 또는 라우팅 테이블에 연결 →
+- ⑧ CNI가 결과(IP, Gateway, DNS)를 kubelet에 반환.
+
+#### IPAM 역할:
+- **host-local**: 로컬 파일에 IP 할당 정보 저장, 간단하지만 노드 간 동기화 없음.
+- **Calico IPAM**: etcd 기반 분산 IP 관리, IP Pool 개념으로 효율적 할당.
+- **Whereabouts**: etcd/Kubernetes API로 멀티 네트워크 IP 관리.
+
+#### 디버깅:
+- CNI 로그: `/var/log/pods/` 또는 `/opt/cni/bin/` 실행 로그
+- IP 할당 상태: Calico의 경우 `calicoctl ipam show`
+- 네트워크 네임스페이스: `ip netns list`, `nsenter` 명령으로 접근
+
+<br/>
+
+### Q21-2. Service Mesh에서 Sidecar Proxy가 트래픽을 가로채는 iptables 규칙 원리는?
+Istio/Linkerd 같은 Service Mesh는 Envoy/Linkerd-proxy를 sidecar로 주입하여 모든 트래픽을 가로챈다.
+
+#### Sidecar Injection 과정:
+- ① Mutating Admission Webhook이 Pod Spec 수정 →
+- ② Init Container(`istio-init`)가 iptables 규칙 설정 →
+- ③ Sidecar Proxy 컨테이너 추가 →
+- ④ 애플리케이션 컨테이너와 함께 실행.
+
+#### iptables 규칙 구조:
+```bash
+# Outbound 트래픽 가로채기
+-A OUTPUT -p tcp -j ISTIO_OUTPUT
+-A ISTIO_OUTPUT ! -d 127.0.0.1/32 -j ISTIO_REDIRECT
+-A ISTIO_REDIRECT -p tcp -j REDIRECT --to-ports 15001
+
+# Inbound 트래픽 가로채기
+-A PREROUTING -p tcp -j ISTIO_INBOUND
+-A ISTIO_INBOUND -p tcp --dport 80 -j REDIRECT --to-ports 15006
+```
+
+#### 동작 원리:
+- **Outbound**: 애플리케이션이 외부로 보내는 트래픽을 Envoy의 15001 포트로 리다이렉트
+- **Inbound**: Pod로 들어오는 트래픽을 Envoy의 15006 포트로 리다이렉트
+- Envoy가 mTLS, 라우팅, 로드밸런싱, Retry, Circuit Breaker 적용 후 실제 목적지로 전달
+
+#### 예외 처리:
+- Envoy 자신의 트래픽은 무한 루프 방지를 위해 제외
+- Prometheus 메트릭 수집 포트(15090) 제외
+- `traffic.sidecar.istio.io/excludeOutboundPorts` annotation으로 특정 포트 제외
+
+<br/>
+
+### Q21-3. Kubernetes에서 MTU 불일치로 인한 패킷 단편화 문제와 해결 방법은?
+MTU(Maximum Transmission Unit)는 한 번에 전송 가능한 최대 패킷 크기다.
+
+#### 문제 상황:
+- 일반 Ethernet MTU: 1500 bytes
+- VXLAN Overlay 오버헤드: 50 bytes (VXLAN header 8 + Outer IP 20 + Outer UDP 8 + Outer Ethernet 14)
+- Pod의 실제 사용 가능 MTU: 1450 bytes
+- 애플리케이션이 1500 byte 패킷 전송 시 단편화(fragmentation) 발생
+
+#### 증상:
+- 대용량 데이터 전송 시 성능 저하
+- TCP 연결이 중간에 끊김
+- `PMTUD (Path MTU Discovery)` 실패 시 통신 불가
+
+#### 해결 방법:
+
+**1. Pod MTU 자동 설정:**
+```yaml
+# Calico CNI 설정
+apiVersion: projectcalico.org/v3
+kind: FelixConfiguration
+metadata:
+  name: default
+spec:
+  mtuIfacePattern: "^((en|wl|ww|sl|ib)[opsx].*|(eth|wlan|wwan).*)"
+  vxlanMTU: 1450  # VXLAN 사용 시
+```
+
+**2. CNI에서 자동 감지:**
+- Calico: `FELIX_IPINIPMTU`, `FELIX_VXLANMTU` 환경변수
+- Cilium: `tunnel-protocol` 설정에 따라 자동 계산
+- AWS VPC CNI: ENI MTU 기반 자동 설정 (Jumbo Frame 지원 시 9001)
+
+**3. TCP MSS Clamping:**
+```bash
+# iptables로 MSS 조정
+iptables -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+```
+
+**4. 물리 인터페이스 Jumbo Frame 활성화:**
+```bash
+# 호스트 네트워크에서 MTU 증가
+ip link set dev eth0 mtu 9000
+```
+
+#### 확인 방법:
+```bash
+# Pod 내부 MTU 확인
+kubectl exec -it <pod> -- ip link show eth0
+
+# PMTUD 테스트 (Don't Fragment 플래그로 ping)
+ping -M do -s 1472 <destination>  # 성공하면 MTU 1500 OK
+ping -M do -s 1422 <destination>  # VXLAN 환경에서 테스트
+```
+
+<br/>
+
+### Q21-4. NodePort Service의 SNAT 동작과 Session Affinity 문제를 설명하세요.
+NodePort Service는 모든 노드의 특정 포트로 외부 접근을 허용한다.
+
+#### 기본 동작 (externalTrafficPolicy: Cluster):
+- ① 외부 클라이언트가 Node1:30080으로 요청 →
+- ② Node1의 kube-proxy가 랜덤하게 Node2의 Pod B 선택 →
+- ③ **SNAT(Source NAT)** 발생: 클라이언트 IP → Node1 IP로 변경 →
+- ④ Pod B는 Node1을 클라이언트로 인식 (원본 IP 손실) →
+- ⑤ 응답 패킷도 Node1을 거쳐 돌아감 (추가 홉)
+
+#### SNAT 발생 이유:
+- Node2의 Pod B가 클라이언트 IP로 직접 응답하면, 클라이언트는 Node1으로 요청했는데 Node2에서 응답이 와서 연결이 끊김 (비대칭 라우팅)
+- SNAT로 Node1 IP를 유지하여 응답 경로 보장
+
+#### Session Affinity 문제:
+```yaml
+apiVersion: v1
+kind: Service
+spec:
+  sessionAffinity: ClientIP  # 같은 클라이언트 IP는 같은 Pod로
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800  # 3시간
+```
+
+**문제점:**
+- SNAT로 인해 모든 요청이 Node IP에서 오는 것처럼 보임
+- 여러 클라이언트가 같은 Node를 통하면 모두 같은 Pod로 라우팅 (불균형)
+
+#### 해결 방법:
+
+**1. externalTrafficPolicy: Local 사용:**
+```yaml
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local  # SNAT 제거, 원본 IP 유지
+```
+- 장점: 클라이언트 IP 유지, Session Affinity 정상 동작, 홉 감소
+- 단점: Pod 없는 노드로 요청 시 실패, 불균형 가능성
+
+**2. LoadBalancer + Proxy Protocol:**
+```yaml
+service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+service.beta.kubernetes.io/aws-load-balancer-proxy-protocol: "*"
+```
+
+**3. Ingress Controller 사용:**
+- L7에서 X-Forwarded-For 헤더로 원본 IP 전달
+- Ingress가 Session Affinity 관리 (Cookie 기반)
+
+#### 디버깅:
+```bash
+# conntrack 테이블 확인
+conntrack -L | grep <service-ip>
+
+# iptables SNAT 규칙 확인
+iptables -t nat -L KUBE-POSTROUTING -n -v
+
+# Session Affinity 동작 확인
+kubectl get endpoints <service> --watch
+```
+
+<br/>
+
+### Q21-5. Dual-Stack (IPv4/IPv6) Kubernetes 클러스터 구성과 고려사항은?
+Dual-Stack은 IPv4와 IPv6를 동시에 지원하는 네트워크 구성이다 (K8s 1.23+ GA).
+
+#### 클러스터 설정:
+```yaml
+# kube-apiserver 플래그
+--service-cluster-ip-range=10.96.0.0/12,fd00:1234::/112
+--feature-gates=IPv6DualStack=true
+
+# kube-controller-manager 플래그
+--cluster-cidr=10.244.0.0/16,fd00:5678::/104
+--service-cluster-ip-range=10.96.0.0/12,fd00:1234::/112
+--node-cidr-mask-size-ipv4=24
+--node-cidr-mask-size-ipv6=120
+```
+
+#### Pod 네트워크:
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dual-stack-pod
+spec:
+  containers:
+  - name: app
+    image: nginx
+status:
+  podIPs:
+  - ip: 10.244.1.5      # IPv4
+  - ip: fd00:5678::5    # IPv6
+```
+
+#### Service 구성:
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  ipFamilyPolicy: PreferDualStack  # SingleStack | PreferDualStack | RequireDualStack
+  ipFamilies:
+  - IPv4
+  - IPv6
+  clusterIPs:
+  - 10.96.100.200      # Primary (IPv4)
+  - fd00:1234::200     # Secondary (IPv6)
+```
+
+#### CNI 지원:
+- **Calico**: Dual-Stack 완전 지원, IPv6 BGP 피어링
+- **Cilium**: Native IPv6 지원, eBPF 기반 고성능
+- **Flannel**: 제한적 지원 (VXLAN 모드만)
+
+#### 고려사항:
+
+**1. DNS 해석:**
+```yaml
+# CoreDNS가 AAAA 레코드 자동 생성
+my-service.default.svc.cluster.local.  # A + AAAA 반환
+```
+
+**2. 애플리케이션 호환성:**
+- `0.0.0.0:8080` → `::/0:8080` 또는 `[::]:8080` (IPv6 바인딩)
+- Go: `net.Listen("tcp", ":8080")` 자동 Dual-Stack
+- Python: `socket.AF_INET6` + `IPV6_V6ONLY=0`
+
+**3. NetworkPolicy:**
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+spec:
+  ingress:
+  - from:
+    - ipBlock:
+        cidr: 10.0.0.0/8      # IPv4
+    - ipBlock:
+        cidr: fd00::/8        # IPv6
+```
+
+**4. Cloud Provider 제약:**
+- AWS: VPC IPv6 CIDR 필요, ELB는 Dual-Stack NLB만 지원
+- GCP: Dual-Stack GKE 베타, 추가 설정 필요
+- Azure: AKS Dual-Stack 프리뷰
+
+#### 마이그레이션 전략:
+- ① IPv4 Single-Stack 클러스터 구성
+- ② `ipFamilyPolicy: PreferDualStack`으로 점진적 IPv6 추가
+- ③ 애플리케이션별 IPv6 호환성 검증
+- ④ `ipFamilyPolicy: RequireDualStack`으로 강제
+- ⑤ Primary IP Family를 IPv6로 전환 (ipFamilies 순서 변경)
+
+#### 디버깅:
+```bash
+# Pod IPv6 주소 확인
+kubectl get pod <pod> -o jsonpath='{.status.podIPs}'
+
+# IPv6 연결 테스트
+kubectl exec -it <pod> -- curl -6 http://[fd00:1234::200]:80
+
+# CNI IPv6 라우팅 확인
+ip -6 route show
+```
+
+<br/>
+
 ## 고급 운영 (22~31번)
 
 <br/>
