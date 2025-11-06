@@ -33,10 +33,10 @@
 - **5xx (Server Error)**: 서버 오류 (500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable)
 
 #### VPN 프로토콜
-- **IPsec (Internet Protocol Security)**: IP 계층에서 작동하는 VPN 프로토콜로 전체 패킷 암호화
-- **SSL/TLS VPN**: 세션 계층에서 작동하며 웹 기반 VPN 제공
-- **Transport Mode**: IPsec에서 페이로드만 암호화
-- **Tunnel Mode**: IPsec에서 전체 IP 패킷 암호화
+- **IPsec (Internet Protocol Security)**: OSI 3계층(네트워크 계층)에서 작동하는 VPN 프로토콜로 IP 패킷 전체를 암호화
+- **SSL/TLS VPN**: OSI 5계층(세션 계층) ~ 6계층(표현 계층)에서 작동하며 애플리케이션 데이터를 암호화하는 웹 기반 VPN
+- **Transport Mode**: IPsec에서 페이로드만 암호화 (IP 헤더는 평문)
+- **Tunnel Mode**: IPsec에서 전체 IP 패킷 암호화 (새로운 IP 헤더로 캡슐화)
 
 <br/>
 
@@ -1494,6 +1494,13 @@ Kiali Dashboard:
 
 **IPsec VPN (Site-to-Site):**
 
+**OSI 계층:**
+```
+IPsec은 OSI 3계층(네트워크 계층)에서 작동
+→ IP 패킷 레벨에서 암호화
+→ 상위 계층(TCP/UDP 등) 모든 프로토콜 투명하게 지원
+```
+
 **아키텍처:**
 ```
 On-Premise DC ← IPsec Tunnel → AWS VPC
@@ -1518,18 +1525,40 @@ On-Premise DC ← IPsec Tunnel → AWS VPC
 5. Tunnel 이중화 (HA)
 ```
 
+**IPsec 동작 방식:**
+```
+Transport Mode (전송 모드):
+[IP Header | IPsec Header | Encrypted Payload]
+→ IP 헤더는 평문, 페이로드만 암호화
+→ Host-to-Host 통신에 사용
+
+Tunnel Mode (터널 모드):
+[New IP Header | IPsec Header | Encrypted [Original IP Header | Payload]]
+→ 원본 IP 패킷 전체를 암호화 후 새로운 IP 헤더로 캡슐화
+→ Site-to-Site VPN에 사용 (가장 일반적)
+```
+
 **장점:**
-- 네트워크 레벨 암호화 (모든 프로토콜 지원)
-- 고성능 (하드웨어 가속)
-- Site-to-Site 연결에 최적
-- TCP/UDP 모두 지원
+- **네트워크 레벨 투명성**: 모든 프로토콜 지원 (TCP, UDP, ICMP, GRE 등)
+- **고성능**: 하드웨어 가속 지원 (ASA, Fortinet 등)
+- **Site-to-Site 연결 최적**: 두 네트워크를 하나처럼 연결
+- **라우팅 통합**: BGP로 동적 라우팅 가능
 
 **단점:**
-- 설정 복잡도 높음
-- NAT Traversal 문제
-- 클라이언트 소프트웨어 필요 (원격 사용자용)
+- **설정 복잡도 높음**: Phase 1/2 협상, 암호화 스위트 매칭 필요
+- **NAT Traversal 문제**: NAT 환경에서 ESP 패킷 처리 어려움 (NAT-T로 해결)
+- **클라이언트 소프트웨어 필요**: 원격 사용자용 IPsec 클라이언트 설치 필수
+- **방화벽 친화적이지 않음**: UDP 500, 4500 포트 및 ESP(Protocol 50) 허용 필요
 
 **SSL/TLS VPN (Remote Access):**
+
+**OSI 계층:**
+```
+SSL/TLS는 OSI 5~6계층(세션 계층 ~ 표현 계층)에서 작동
+→ 애플리케이션 데이터를 암호화
+→ TCP 기반 (443 포트 사용)
+→ HTTP, RDP, SSH 등 특정 애플리케이션 터널링
+```
 
 **아키텍처:**
 ```
@@ -1542,30 +1571,78 @@ Remote User (Laptop) ← SSL VPN → Corporate Network
                                    Internal Apps
 ```
 
+**SSL VPN 동작 방식:**
+```
+1. 클라이언트가 HTTPS(443)로 SSL VPN Gateway 접속
+2. TLS Handshake (인증서 검증, 세션 키 교환)
+3. 두 가지 모드:
+
+Portal Mode (Web-Based):
+- 웹 브라우저만으로 접속
+- HTML5/JavaScript로 애플리케이션 렌더링
+- RDP, SSH 웹 클라이언트 제공
+- 제한적 기능 (파일 전송, 특정 앱만)
+
+Tunnel Mode (Full VPN):
+- 경량 클라이언트 설치 (OpenVPN, Pulse Secure)
+- 가상 네트워크 어댑터 생성 (tun0)
+- 모든 트래픽 터널링 또는 Split Tunnel
+- IPsec과 유사한 경험
+```
+
 **설정 (OpenVPN):**
 ```
 1. CA 인증서 생성
 2. 서버 인증서 발급
 3. 클라이언트 인증서 발급
 4. OpenVPN 서버 설정:
-   proto tcp
-   port 443
-   dev tun
+   proto tcp        # TCP 사용 (방화벽 친화적)
+   port 443         # HTTPS 포트 (443)
+   dev tun          # 터널 인터페이스
    cipher AES-256-CBC
    auth SHA256
-   comp-lzo
+   comp-lzo         # 압축
 5. 클라이언트 프로파일 배포 (.ovpn)
 ```
 
 **장점:**
-- 웹 기반 접근 (브라우저만으로 가능)
-- NAT/Firewall 친화적 (443 포트)
-- 세밀한 접근 제어 (애플리케이션 레벨)
-- 설정 간단 (사용자 경험 우수)
+- **웹 기반 접근**: 브라우저만으로 가능 (Portal Mode)
+- **NAT/Firewall 친화적**: HTTPS(443) 포트로 거의 모든 방화벽 통과
+- **세밀한 접근 제어**: URL 기반, 애플리케이션별 권한 부여
+- **설정 간단**: 사용자 경험 우수, 클릭 몇 번으로 연결
+- **Zero Trust 통합**: Identity-Aware Proxy와 연동 용이
 
 **단점:**
-- 애플리케이션 레벨 (일부 프로토콜 제한)
-- 성능 오버헤드 (TLS Handshake)
+- **애플리케이션 레벨 제한**: Portal Mode는 일부 프로토콜만 지원 (UDP 제한)
+- **성능 오버헤드**: TLS Handshake + TCP 캡슐화 (TCP over TCP 문제)
+- **Tunnel Mode 한계**: IPsec보다 처리량 낮음 (소프트웨어 암호화)
+
+**계층별 차이 요약:**
+```
+OSI 계층 관점:
+
+IPsec (Layer 3 - Network):
+┌─────────────────────────────────┐
+│ Application (7)                 │
+│ Presentation (6)                │
+│ Session (5)                     │
+│ Transport (4) - TCP/UDP         │ ← 모두 암호화됨
+│ Network (3) - IP [IPsec 작동]  │ ← IP 패킷 암호화
+│ Data Link (2)                   │
+│ Physical (1)                    │
+└─────────────────────────────────┘
+
+SSL/TLS (Layer 5-6 - Session/Presentation):
+┌─────────────────────────────────┐
+│ Application (7) - HTTPS         │ ← 애플리케이션 데이터 암호화
+│ Presentation (6) [TLS 작동]    │ ← SSL/TLS 암호화
+│ Session (5) [TLS 작동]         │ ← 세션 관리
+│ Transport (4) - TCP             │ ← TCP는 평문 (헤더만)
+│ Network (3) - IP                │ ← IP는 평문
+│ Data Link (2)                   │
+│ Physical (1)                    │
+└─────────────────────────────────┘
+```
 
 **실무 선택 기준:**
 
