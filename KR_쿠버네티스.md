@@ -1106,7 +1106,9 @@ Pod에서 `schedulerName` 지정하여 선택.
 
 Prometheus로 apiserver_request_duration_seconds, etcd_disk_backend_commit_duration_seconds 모니터링.
 
-> **💡 용어 설명**: 고급 스케줄링 관련 용어들(PriorityClass, Preemption, Topology Spread Constraints, Taint, Toleration, Scheduler Profile 등)에 대한 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 스케줄링 및 리소스 관리](#스케줄링-및-리소스-관리)** 섹션을 참고하세요.
+> **💡 용어 설명**: 
+> - 고급 스케줄링 관련 용어들(PriorityClass, Preemption, Topology Spread Constraints, Taint, Toleration, Scheduler Profile 등)에 대한
+> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 스케줄링 및 리소스 관리](#스케줄링-및-리소스-관리)** 섹션을 참고하세요.
 
 <br/>
 
