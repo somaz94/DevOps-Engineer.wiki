@@ -472,6 +472,10 @@ maxUnavailable은 업데이트 중 사용 불가한 Pod 비율이고, maxSurge�
 
 preStop 실행 시간도 terminationGracePeriodSeconds에 포함되므로, 전체 정리 시간을 고려하여 60초 이상으로 설정한다. sleep을 추가하여 Endpoint 업데이트 전파 시간을 확보한다.
 
+> **💡 용어 설명**: 
+> - 핵심 개념 질문들(Q1-Q10)에서 사용된 용어들(Control Plane, etcd, RBAC, ServiceAccount, API Group, Secret, ExternalTrafficPolicy, PV/PVC, StorageClass, HPA, VPA, Probe, Node Affinity, RollingUpdate, Graceful Shutdown 등)에 대한
+> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리](#주요-용어-통합-정리)** 각 섹션을 참고하세요.
+
 <br/>
 
 ## 네트워크 심화 (11~20번)
@@ -562,6 +566,10 @@ Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Ser
 - **X-Forwarded-For**: HTTP 헤더, L7에서만 동작, 애플리케이션 파싱 필요, 여러 프록시 거칠 때 체인 형성. 
 - **Proxy Protocol**: TCP 연결 시작 시 바이너리 헤더 전송, L4에서 동작, NGINX/HAProxy 지원, 성능 우수. `externalTrafficPolicy: Local` 은 불균형 문제가 있으므로 Pod가 모든 노드에 고르게 분산되도록 Anti-Affinity 설정이 필요하다.
 
+> **💡 용어 설명**: 
+> - 네트워크 심화 질문들(Q11-Q20)에서 사용된 용어들(ARP Proxy, Overlay Network, VXLAN, IPIP, iptables, IPVS, CNI, Calico, BGP, CoreDNS, Ingress Controller, X-Forwarded-For, Proxy Protocol 등)에 대한
+> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 네트워킹](#네트워킹)** 섹션을 참고하세요.
+
 <br/>
 
 ### Q21. 외부에서 Pod까지 전체 패킷 흐름을 단계별로 설명하세요.
@@ -572,7 +580,9 @@ Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Ser
 - ⑤ **Overlay Network**(다른 노드는 VXLAN/IPIP 캡슐화, 터널링 인터페이스) → 
 - ⑥ **Pod Container Port** 도착. 디버깅: kubectl logs, tcpdump, iptables-save, Endpoints 확인, NetworkPolicy 검증.
 
-> **💡 용어 설명**: 위 답변에 사용된 네트워크 관련 용어들(ClusterIP, Endpoints, DNAT, IPVS, CNI, veth pair, ARP Proxy, Overlay Network, VXLAN, IPIP, 캡슐화, NetworkPolicy 등)에 대한 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 네트워킹](#네트워킹)** 섹션을 참고하세요.
+> **💡 용어 설명**: 
+> - 위 답변에 사용된 네트워크 관련 용어들(ClusterIP, Endpoints, DNAT, IPVS, CNI, veth pair, ARP Proxy, Overlay Network, VXLAN, IPIP, 캡슐화, NetworkPolicy 등)에 대한 
+> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 네트워킹](#네트워킹)** 섹션을 참고하세요.
 
 <br/>
 
@@ -681,6 +691,10 @@ Karpenter는 Pod 요구사항(CPU, 메모리, GPU)을 보고 최적의 인스턴
 - Rate Limiting은 `--max-requests-inflight`(기본 400), `--max-mutating-requests-inflight`(기본 200)로 제어한다. 
 - 대규모 클러스터에서 List 요청이 API 서버를 과부하시킬 수 있으므로, Informer의 resync period를 늘리고, Pagination을 사용한다.
 
+> **💡 용어 설명**: 
+> - 고급 운영 관련 용어들(etcd, Compaction, Defragmentation, PDB, QoS, StatefulSet, Headless Service, Admission Webhook, API Priority & Fairness 등)에 대한
+> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 고급 운영](#고급-운영)** 섹션을 참고하세요.
+
 <br/>
 
 ## 트러블슈팅 실전 (31~35번)
@@ -767,6 +781,10 @@ AWS EBS의 경우 Volume이 실제로 detach되지 않아 멈출 수 있으므�
 Reclaim Policy가 Retain이면 PVC 삭제 후 PV가 Released 상태로 남으므로 수동 정리가 필요하다. 
 
 `volumeBindingMode: WaitForFirstConsumer` 는 Pod 없이 PVC만 생성 시 Pending 상태로 유지된다.
+
+> **💡 용어 설명**: 
+> - 트러블슈팅 관련 용어들(CPU Throttling, CFS Quota, ndots, CoreDNS, ImagePullBackOff, Node NotReady, Finalizer 등)에 대한
+> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 문제 해결](#문제-해결)** 섹션을 참고하세요.
 
 <br/>
 
@@ -857,6 +875,10 @@ Kubernetes Secret은 기본적으로 etcd에 평문 저장되므로 암호화가
 - AWS Secrets Manager, Vault, GCP Secret Manager와 동기화, 중앙 집중식 관리, 자동 로테이션, 멀티 클러스터 지원, 외부 의존성.
 
 선택 기준: GitOps 환경은 Sealed Secrets, 멀티 클러스터/엔터프라이즈는 External Secrets Operator, 간단한 환경은 etcd 암호화.
+
+> **💡 용어 설명**: 
+> - 보안 관련 용어들(PSS, PSA, RBAC, NetworkPolicy, IRSA, Sealed Secrets, External Secrets Operator, etcd 암호화 등)에 대한
+> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 보안 및 인증](#보안-및-인증)** 섹션을 참고하세요.
 
 <br/>
 
@@ -953,6 +975,10 @@ Grafana Dashboard를 코드로 관리하여 버전 관리와 자동화를 구현
 - Terraform으로 대시보드, DataSource, Alert 관리, 인프라와 통합 관리.
 
 실무 패턴: 템플릿 대시보드(Node, Pod, Ingress)를 Jsonnet으로 작성, 환경별 변수(dev/staging/prod) 주입, CI/CD로 자동 배포, 팀별 폴더 분리.
+
+> **💡 용어 설명**: 
+> - 모니터링 관련 용어들(Liveness Probe, Readiness Probe, Startup Probe, Prometheus, Metrics Server, Custom Metrics API, OpenTelemetry, Distributed Tracing 등)에 대한
+> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 모니터링 및 로깅](#모니터링-및-로깅)** 섹션을 참고하세요.
 
 <br/>
 
@@ -1079,6 +1105,8 @@ Pod에서 `schedulerName` 지정하여 선택.
 - Node lease 메커니즘으로 heartbeat 최적화, CoreDNS 캐시 증가 및 replicas 증가, Webhook 타임아웃 단축, ResourceQuota로 폭탄 배포 방지.
 
 Prometheus로 apiserver_request_duration_seconds, etcd_disk_backend_commit_duration_seconds 모니터링.
+
+> **💡 용어 설명**: 고급 스케줄링 관련 용어들(PriorityClass, Preemption, Topology Spread Constraints, Taint, Toleration, Scheduler Profile 등)에 대한 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 스케줄링 및 리소스 관리](#스케줄링-및-리소스-관리)** 섹션을 참고하세요.
 
 <br/>
 
