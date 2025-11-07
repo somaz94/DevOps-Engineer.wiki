@@ -1,224 +1,573 @@
-### 1. 리눅스란?
+# Linux 시스템 관리 면접 가이드
 
-Linux는 1991년 Linus Torvals가 개발한 운영체제이다. Linux는 Unix 운영체제를 기반으로 만들어진 운영체제로 유닉스 클론 운영체제이다.
+## 주요 용어 통합 정리
 
-Unix와 마찬가지로 다중 사용자, 다중작업 다중 스레드를 지원하는 네트워크 운영체제를 의미한다.
+### Linux Kernel & 아키텍처
 
-또한 Unix가 애초부터 통신 네트워크를 지향해 설계된 것 처럼 Linux 역시 서버로 작동하는데 최적화 되어있다.
+- **Kernel (커널)**: 하드웨어와 소프트웨어 간 통신을 담당하는 운영체제의 핵심 부분
+- **Monolithic Kernel (모놀리식 커널)**: 파일 시스템, 장치 드라이버, 메모리 관리 등이 단일 바이너리에 포함된 커널 구조 (Linux)
+- **Microkernel (마이크로커널)**: 핵심 기능을 별도 프로세스로 분리한 커널 구조 (Minix, QNX)
+- **Kernel Space (커널 공간)**: 커널이 실행되는 메모리 영역 (하드웨어 직접 접근 가능)
+- **User Space (유저 공간)**: 일반 애플리케이션이 실행되는 메모리 영역 (제한된 권한)
+- **System Call (시스템 콜)**: 유저 공간 애플리케이션이 커널 서비스를 요청하는 인터페이스 (open, read, write, fork 등)
 
-또한 Linux는 자유 소프트 라이센스로 누구나 소스코드를 활용, 수정 및 재 배포가 가능해서 지속적인 업그레이드가 이루어진다.
+### Shell & CLI
 
-- **커널**
-  - 시스템 리소스 관리와 하드웨어와 소프트웨어 간의 통신을 담당하는 Linux의 핵심 부분이다.
-- **Shell**
-  - 운영 체제와 상호 작용하는 명령줄 인터페이스이다.
-- **파일 시스템**
-  - 데이터가 저장되고 검색되는 방식을 구성한다. Linux는 루트(**`/`**)부터 시작하는 계층적 디렉터리 구조를 사용한다.
-- **프로세스**
-  - 프로그램의 실행 중인 인스턴스이다.
-- **사용자 및 그룹 관리**
-  - Linux는 여러 사용자가 리소스를 공유하고 액세스할 수 있는 다중 사용자 시스템이다.
+- **Shell (셸)**: 사용자와 운영체제 간의 인터페이스 역할을 하는 명령줄 해석기
+- **bash (Bourne Again Shell)**: 가장 널리 사용되는 Unix/Linux 셸
+- **zsh (Z Shell)**: bash보다 강력한 자동완성과 플러그인을 제공하는 셸
+- **sh (Bourne Shell)**: 초기 Unix 셸, POSIX 표준 기반
+- **Terminal Emulator (터미널 에뮬레이터)**: 그래픽 환경에서 터미널을 제공하는 프로그램 (GNOME Terminal, iTerm2)
+- **TTY (Teletype)**: 물리적 또는 가상 터미널 장치
 
----
+### 파일 시스템
 
-### 2. 레드햇 vs 데비안 (시스템)
+- **Filesystem (파일 시스템)**: 데이터를 저장하고 조직화하는 방법
+- **ext4 (Fourth Extended Filesystem)**: Linux의 기본 저널링 파일 시스템
+- **XFS**: 고성능 저널링 파일 시스템 (대용량 파일에 최적화)
+- **Btrfs (B-tree Filesystem)**: 스냅샷, RAID, 압축 등을 지원하는 최신 파일 시스템
+- **inode (Index Node)**: 파일의 메타데이터(권한, 소유자, 크기, 타임스탬프)를 저장하는 데이터 구조
+- **Mount Point (마운트 포인트)**: 파일 시스템이 디렉터리 트리에 연결되는 위치
+- **fstab (/etc/fstab)**: 부팅 시 자동으로 마운트할 파일 시스템 설정 파일
+- **VFS (Virtual File System)**: 다양한 파일 시스템을 통합된 인터페이스로 제공하는 추상화 계층
 
-| 특징                        | 레드햇                                | 데비안                                        |
-| --------------------------- | ------------------------------------- | --------------------------------------------- |
-| **Package Manager**         | `yum` / `dnf`                         | `apt`                                         |
-| **Package Format**          | RPM                                   | DEB                                           |
-| **Release Cycle**           | RHEL로 고정, 페도라로 롤링            | 테스트 & 불안정 분기로 안정적인 릴리스 사이클 |
-| **Default Init System**     | `systemd`                             | `systemd` (데비안 8 제시 이후)                |
-| **Supported Architectures** | IBM Z 및 Power를 포함한 광범위한 범위 | i386 및 amd64에 중점을 둔 광범위한 범위       |
-| **Security Updates**        | Red Hat에서 구독과 함께 제공          | Debian Security Team에서 제공                 |
-| **Commercial Support**      | 레드햇에서 제공                       | 타사를 통해 제공                              |
-| **Community**               | 커뮤니티 주도 혁신을 위한 페도라      | 데비안은 전적으로 커뮤니티 주도               |
-| **Enterprise Focus**        | Red Hat Enterprise Linux로 강력함     | Debian stable을 통해 제공                     |
+### 패키지 관리
 
----
+- **Package Manager (패키지 매니저)**: 소프트웨어 설치, 업데이트, 제거를 관리하는 도구
+- **APT (Advanced Package Tool)**: Debian 계열의 패키지 관리 시스템
+- **YUM (Yellowdog Updater Modified)**: Red Hat 계열의 전통적인 패키지 관리자
+- **DNF (Dandified YUM)**: YUM의 차세대 패키지 관리자 (RHEL 8+, Fedora 22+)
+- **RPM (Red Hat Package Manager)**: Red Hat 계열의 패키지 포맷 (.rpm)
+- **DEB (Debian Package)**: Debian 계열의 패키지 포맷 (.deb)
+- **Repository (저장소)**: 패키지가 저장된 서버
+- **Dependency (의존성)**: 패키지가 동작하기 위해 필요한 다른 패키지
 
-### 3. RedHat vs Debian (명령어 및 패키지 관리)
+### 프로세스 관리
 
-| 작업                               | Debian (APT 사용)                                                             | Red Hat (YUM/DNF 사용)                                                                                             |
-| ---------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **패키지 설치**                    | `sudo apt install package_name`                                               | `sudo yum install package_name` 또는 `sudo dnf install package_name`                                               |
-| **패키지 제거**                    | `sudo apt remove package_name`                                                | `sudo yum remove package_name` 또는 `sudo dnf remove package_name`                                                 |
-| **패키지 검색**                    | `apt search package_name`                                                     | `yum search package_name` 또는 `dnf search package_name`                                                           |
-| **패키지 인덱스 업데이트**         | `sudo apt update`                                                             | `sudo yum check-update` 또는 `sudo dnf check-update`                                                               |
-| **패키지 업그레이드**              | `sudo apt upgrade`                                                            | `sudo yum update` 또는 `sudo dnf upgrade`                                                                          |
-| **저장소 추가**                    | `sudo add-apt-repository 'deb [options] url distribution component'`          | `sudo yum-config-manager --add-repo repository_url` 또는 `sudo dnf config-manager --add-repo repository_url`       |
-| **저장소 제거**                    | `sudo add-apt-repository --remove 'deb [options] url distribution component'` | `sudo yum-config-manager --remove-repo repository_url` 또는 `sudo dnf config-manager --remove-repo repository_url` |
-| **설치된 패키지 목록**             | `apt list --installed`                                                        | `yum list installed` 또는 `dnf list installed`                                                                     |
-| **파일을 제공하는 패키지 찾기**    | `apt-file search filename`                                                    | `yum provides filename` 또는 `dnf provides filename`                                                               |
-| **사용하지 않는 패키지 자동 제거** | `sudo apt autoremove`                                                         | `sudo yum autoremove` 또는 `sudo dnf autoremove`                                                                   |
-| **패키지 정보 보기**               | `apt show package_name`                                                       | `yum info package_name` 또는 `dnf info package_name`                                                               |
-| **패키지 캐시 정리**               | `sudo apt clean`                                                              | `sudo yum clean all` 또는 `sudo dnf clean all`                                                                     |
-| **파손된 의존성 확인**             | `sudo apt check`                                                              | `sudo yum check` 또는 `sudo dnf check`                                                                             |
+- **Process (프로세스)**: 실행 중인 프로그램의 인스턴스
+- **PID (Process ID)**: 각 프로세스에 부여되는 고유 번호
+- **PPID (Parent Process ID)**: 부모 프로세스의 PID
+- **Daemon (데몬)**: 백그라운드에서 실행되는 프로세스 (예: sshd, httpd)
+- **Fork**: 부모 프로세스가 자식 프로세스를 생성하는 시스템 콜
+- **Zombie Process (좀비 프로세스)**: 종료되었지만 부모 프로세스가 종료 상태를 회수하지 않은 프로세스
+- **Orphan Process (고아 프로세스)**: 부모 프로세스가 먼저 종료된 프로세스 (init/systemd가 입양)
+- **Nice Value**: 프로세스 우선순위 (-20 ~ 19, 낮을수록 높은 우선순위)
 
----
+### 사용자 & 권한 관리
 
-### 4. 리눅스 시스템 관리 명령어
+- **/etc/passwd**: 사용자 계정 정보 파일 (username:x:UID:GID:GECOS:home:shell)
+- **/etc/shadow**: 암호화된 비밀번호 저장 파일 (root만 읽기 가능)
+- **/etc/group**: 그룹 정보 파일
+- **/etc/skel**: 새 사용자 생성 시 홈 디렉터리에 복사되는 템플릿 파일들
+- **UID (User ID)**: 사용자를 식별하는 숫자 (root=0)
+- **GID (Group ID)**: 그룹을 식별하는 숫자
+- **chmod**: 파일 권한 변경 명령어 (Symbolic: u+x, Numeric: 755)
+- **chown**: 파일 소유자 변경 명령어
+- **umask**: 새 파일 생성 시 기본 권한 마스크
+- **sudo**: 다른 사용자(주로 root) 권한으로 명령 실행
+- **sudoers (/etc/sudoers)**: sudo 권한 설정 파일
 
-#### 시스템 모니터링
+### Init 시스템 & 서비스 관리
 
-| 명령어   | 설명                                                                     | 설치 방법                                         |
-| -------- | ------------------------------------------------------------------------ | ------------------------------------------------- |
-| `top`    | 시스템에서 가장 많은 CPU를 사용하는 프로세스 목록을 실시간으로 보준다.   |                                                   |
-| `htop`   | `top` 명령어의 확장 버전으로, 사용자 인터페이스가 개선되어 있다.         | `sudo apt install htop` / `sudo yum install htop` |
-| `vmstat` | 시스템의 메모리, 프로세스, 인터럽트, CPU 활동 등에 대한 정보를 보여준다. |                                                   |
+- **systemd**: 최신 Linux 배포판의 init 시스템 및 서비스 매니저
+- **systemctl**: systemd 서비스 제어 명령어
+- **Unit**: systemd가 관리하는 개체 (Service, Socket, Device, Mount, Timer 등)
+- **Target**: systemd의 런레벨 개념 (multi-user.target, graphical.target)
+- **SysVinit**: 전통적인 Unix 스타일 init 시스템 (/etc/init.d/)
+- **Upstart**: Ubuntu에서 사용했던 이벤트 기반 init 시스템 (현재는 systemd로 전환)
 
-#### 디스크 사용량
+### 보안
 
-| 명령어 | 설명                                                    |
-| ------ | ------------------------------------------------------- |
-| `df`   | 파일 시스템별로 사용 가능한 디스크 공간을 보여준다.     |
-| `du`   | 특정 디렉토리나 파일이 사용하는 디스크 공간을 보여준다. |
+- **SELinux (Security-Enhanced Linux)**: Red Hat 계열의 강제 접근 제어(MAC) 보안 모듈
+- **AppArmor**: Debian/Ubuntu 계열의 MAC 보안 프레임워크
+- **iptables**: 전통적인 Linux 방화벽 도구
+- **firewalld**: iptables를 래핑한 동적 방화벽 관리 도구 (RHEL/CentOS)
+- **UFW (Uncomplicated Firewall)**: iptables를 간편하게 사용하기 위한 도구 (Ubuntu)
+- **SSH (Secure Shell)**: 암호화된 원격 접속 프로토콜
+- **Key-based Authentication**: 비밀번호 대신 공개키/개인키로 인증하는 방식
 
-#### 프로세스 관리
+### 네트워크 관리
 
-| 명령어  | 설명                                             |
-| ------- | ------------------------------------------------ |
-| `ps`    | 현재 실행 중인 프로세스 목록을 보여준다.         |
-| `kill`  | 특정 PID(Process ID)를 가진 프로세스를 종료한다. |
-| `pkill` | 프로세스 이름으로 프로세스를 종료한다.           |
-
-#### 네트워크 관리
-
-| 명령어     | 설명                                                         | 설치 방법                                                   |
-| ---------- | ------------------------------------------------------------ | ----------------------------------------------------------- |
-| `ifconfig` | 네트워크 인터페이스 구성을 보거나 수정한다.                  | `sudo apt install net-tools` / `sudo yum install net-tools` |
-| `netstat`  | 네트워크 연결, 라우팅 테이블, 인터페이스 통계 등을 보여준다. |                                                             |
-| `ss`       | 소켓 통계를 보여주며, `netstat`보다 더 빠르다.               |                                                             |
-
-#### 시스템 정보
-
-| 명령어  | 설명                                    |
-| ------- | --------------------------------------- |
-| `uname` | 시스템에 대한 정보를 보여준다.          |
-| `lscpu` | CPU 아키텍처 정보를 보여준다.           |
-| `lsblk` | 장착된 블록 디바이스의 목록을 보여준다. |
-
----
-
-### 5. 리눅스 기본 명령어
-
-| 명령어    | 설명                                                               |
-| --------- | ------------------------------------------------------------------ |
-| `ls`      | 디렉토리 내용을 나열한다.                                          |
-| `cd`      | 현재 디렉토리를 변경한다.                                          |
-| `pwd`     | 현재 작업 중인 디렉토리 경로를 출력한다.                           |
-| `mkdir`   | 새 디렉토리를 생성한다.                                            |
-| `rmdir`   | 비어 있는 디렉토리를 제거한다.                                     |
-| `rm`      | 파일이나 디렉토리를 제거한다.                                      |
-| `cp`      | 파일이나 디렉토리를 복사한다.                                      |
-| `mv`      | 파일이나 디렉토리를 이동하거나 이름을 변경한다.                    |
-| `touch`   | 비어 있는 파일을 생성하거나 기존 파일의 타임스탬프를 갱신한다.     |
-| `echo`    | 인자로 전달된 텍스트/문자열을 출력한다.                            |
-| `cat`     | 파일의 내용을 연결하여 보여준다.                                   |
-| `more`    | 파일 내용을 한 페이지씩 표시한다.                                  |
-| `less`    | `more`와 유사하지만, 앞뒤로 움직일 수 있다.                        |
-| `head`    | 파일의 처음 부분을 표시한다, 기본적으로 처음 10줄을 보여준다.      |
-| `tail`    | 파일의 마지막 부분을 표시한다, 기본적으로 마지막 10줄을 보여준다.  |
-| `grep`    | 파일에서 패턴을 검색한다.                                          |
-| `find`    | 디렉토리 계층에서 파일을 검색한다.                                 |
-| `chmod`   | 파일 모드(권한)를 변경한다.                                        |
-| `chown`   | 파일이나 디렉토리의 소유자를 변경한다.                             |
-| `df`      | 디스크 사용량을 표시한다.                                          |
-| `du`      | 파일 공간 사용량을 추정한다.                                       |
-| `clear`   | 터미널 화면을 지운다.                                              |
-| `exit`    | 셸 또는 현재 세션을 종료한다.                                      |
-| `history` | 명령어 이력을 표시한다.                                            |
-| `sudo`    | 다른 사용자의 권한으로 명령어를 실행한다, 기본적으로는 `root`이다. |
-| `man`     | 명령어의 매뉴얼 페이지를 표시한다.                                 |
-| `which`   | 셸 명령어의 전체 경로를 보여준다.                                  |
+- **ifconfig**: 네트워크 인터페이스 설정 명령어 (구형)
+- **ip**: 네트워크 설정을 위한 최신 명령어 (iproute2 패키지)
+- **netstat**: 네트워크 연결 및 통계 확인 (구형)
+- **ss (Socket Statistics)**: netstat의 최신 대체 도구
+- **NetworkManager**: 네트워크 연결을 자동으로 관리하는 서비스
+- **nmcli**: NetworkManager CLI 도구
+- **route**: 라우팅 테이블 관리 (구형, ip route로 대체)
+- **/etc/hosts**: 정적 호스트 이름 매핑 파일
+- **/etc/resolv.conf**: DNS 설정 파일
 
 ---
 
-### 6. /etc/skel
+## Q1: Linux의 기본 개념과 Monolithic Kernel 구조를 설명하세요
 
-/etc/skel 디렉토리는 Ubuntu를 포함한 Linux/Unix 시스템의 "템플릿" 디렉토리이다. useradd 또는 adduser와 같은 도구를 사용하여 새 사용자 계정을 생성하면 `/etc/skel` 의 내용이 새 사용자의 홈 디렉토리(예: `/home/username` )에 복사된된. 이렇게 하면 새 사용자가 몇 가지 기본 구성 파일과 디렉터리 구조로 시작할 수 있다.
+**질문**: Linux 운영체제의 기본 개념을 설명하고, Monolithic Kernel 아키텍처가 무엇인지 Microkernel과 비교하여 설명하세요. Linux Kernel의 5가지 주요 역할과 주요 구성요소를 포함해 주세요.
 
-#### /etc/skel 디렉토리 목적
+**답변**:
 
-- `/etc/skel` 내부의 파일과 디렉터리는 새로운 사용자에게 `.bashrc, .bash_profile` 또는 `.profile`과 같은 기본 구성 파일과 때로는 `Documents,Downloads,etc..` 와 같은 디렉토리를 제공하기 위한 것이다.
-- 이러한 기본 구성 파일은 환경 변수, 셸 동작, 기본 경로 등을 설정한다.
-- 시스템 관리자는 `/etc/skel` 의 내용을 수정하여 새로운 사용자를 위한 기본 환경을 사용자 정의할 수 있다. 예를 들어 특정 스크립트, 환경 변수 또는 사전 정의된 디렉터리 구조를 추가할 수 있다.
+### 1. Linux 운영체제 개념
 
-#### /etc/skel의 공통 파일
+**Linux**는 1991년 Linus Torvalds가 개발한 **Unix 클론 운영체제**로, 다음과 같은 특징을 가진다.
 
-- `.bashrc`: 사용자가 새 셸을 열 때 실행되는 bash 셸 구성 파일
-- `.profile`: 사용자 환경을 구성하기 위해 로그인 세션 중에 실행되는 스크립트
-- `.bash_profile`: bash 쉘 사용자를 위한 .profile의 대안으로 로그인 시 실행
-- `.bash_logout`: 사용자가 셸 세션에서 로그아웃할 때 실행되는 스크립트
+커널은 하드웨어 자원 관리, 프로세스의 효율적인 운영 보장, 애플리케이션이 의존하는 필수 서비스 제공을 담당한다.
 
-#### /etc/skel 활용
+**Linux Kernel의 5가지 주요 역할:**
 
-- 예를 들어, 모든 신규 사용자가 프롬프트를 사용자 정의하는 `.bashrc` 파일을 받도록 하려면 `.bashrc` 파일을 `/etc/skel` 에 배치할 수 있다. 새 사용자를 생성하면 이 `.bashrc` 파일이 홈 디렉토리에 복사되고 사용자는 자동으로 사용자 정의된 프롬프트를 갖게 된다.
+1. **프로세스 관리 (Process Management)**
+   - CPU 스케줄링 및 프로세스 생성/종료
+   - CFS (Completely Fair Scheduler) 사용
+
+2. **메모리 관리 (Memory Management)**
+   - 가상 메모리, 페이징, 스와핑
+   - 각 프로세스에 독립적 주소 공간 제공
+
+3. **장치 관리 (Device Management)**
+   - 장치 드라이버를 통한 하드웨어 제어
+   - /dev/ 디렉터리를 통한 장치 파일 제공
+
+4. **파일 시스템 관리 (File System Management)**
+   - VFS를 통한 다양한 파일시스템 지원
+   - ext4, XFS, Btrfs 등
+
+5. **네트워크 스택 (Network Stack)**
+   - TCP/IP 프로토콜 구현
+   - 네트워크 인터페이스 관리
+
+**Linux 커널의 주요 구성요소:**
+
+- **시스템 호출 인터페이스**: 사용자 공간 애플리케이션과 커널 사이의 게이트웨이
+- **커널 모듈**: 커널에서 동적으로 로드할 수 있는 부분 (장치 드라이버, 파일 시스템 드라이버)
+- **프로세스 간 통신(IPC)**: 파이프, 메시지 큐, 공유 메모리 등
+- **보안 및 액세스 제어**: SELinux, AppArmor 등
+
+---
+
+## Q2: RedHat 계열과 Debian 계열 배포판 비교
+
+**질문**: RedHat 계열(RHEL, CentOS, Fedora)과 Debian 계열(Debian, Ubuntu) 배포판의 차이점을 패키지 관리자, 릴리스 정책, 상업적 지원 측면에서 비교 설명하세요.
+
+**답변**:
+
+### 배포판 비교표
+
+| 특징 | RedHat 계열 | Debian 계열 |
+|------|------------|-------------|
+| **Package Manager** | `yum` / `dnf` | `apt` |
+| **Package Format** | RPM | DEB |
+| **Release Cycle** | RHEL: 3년, Fedora: 6개월 | Debian: 2년, Ubuntu LTS: 2년 |
+| **Support Period** | RHEL: 10년 | Ubuntu LTS: 5년 |
+| **Init System** | systemd | systemd |
+| **Security Module** | SELinux | AppArmor |
+| **Firewall** | firewalld | ufw |
+| **Commercial Support** | Red Hat 공식 지원 | Canonical (Ubuntu) |
+
+### 패키지 관리 명령어 비교
+
+| 작업 | Debian (APT) | Red Hat (YUM/DNF) |
+|------|-------------|-------------------|
+| **패키지 설치** | `sudo apt install nginx` | `sudo dnf install nginx` |
+| **패키지 제거** | `sudo apt remove nginx` | `sudo dnf remove nginx` |
+| **패키지 검색** | `apt search nginx` | `dnf search nginx` |
+| **시스템 업데이트** | `sudo apt update && sudo apt upgrade` | `sudo dnf upgrade` |
+| **캐시 정리** | `sudo apt clean` | `sudo dnf clean all` |
+
+---
+
+## Q3: Linux 파일 권한과 사용자 관리
+
+**질문**: Linux의 파일 권한 시스템(rwx)을 설명하고, chmod, chown, /etc/passwd, /etc/shadow, /etc/skel의 역할을 설명하세요.
+
+**답변**:
+
+### 파일 권한 구조
 
 ```bash
-somaz /etc/skel$ ls -al
-total 20
-drwxr-xr-x   2 root root 4096 Apr 21  2022 .
-drwxr-xr-x 119 root root 4096 Oct 24 17:25 ..
--rw-r--r--   1 root root  220 Feb 25  2020 .bash_logout
--rw-r--r--   1 root root 3771 Feb 25  2020 .bashrc
--rw-r--r--   1 root root  807 Feb 25  2020 .profile
+ls -l /etc/hosts
+-rw-r--r-- 1 root root 220 Nov 6 10:00 /etc/hosts
+│││││││││  │ │    │    │   │          └─ 파일명
+│││││││││  │ │    │    │   └─ 수정 시간
+│││││││││  │ │    │    └─ 파일 크기
+│││││││││  │ │    └─ 그룹
+│││││││││  │ └─ 소유자
+│││││││││  └─ 링크 수
+│││││││└─ 기타 사용자 권한 (r--)
+││││││└─ 그룹 권한 (r--)
+│││└─ 소유자 권한 (rw-)
+││└─ 특수 권한 (setuid, setgid, sticky bit)
+│└─ 파일 타입 (- = 일반 파일, d = 디렉터리, l = 심볼릭 링크)
 ```
 
-#### /etc/skel 사용방법
-
-`-m` 옵션과 함께 `useradd` 를 사용하거나 `adduser` 를 사용하여 새 사용자를 생성하면 `/etc/skel` 의 파일과 디렉터리가 새 사용자의 홈 디렉터리에 자동으로 복사된다.
+### chmod (권한 변경)
 
 ```bash
-sudo useradd -m somaz
+# Symbolic 방식
+chmod u+x file.sh       # 소유자에게 실행 권한 추가
+chmod g-w file.txt      # 그룹 쓰기 권한 제거
+chmod o=r file.txt      # 기타 사용자는 읽기만
+
+# Numeric 방식 (8진수)
+chmod 755 file.sh       # rwxr-xr-x
+chmod 644 file.txt      # rw-r--r--
+chmod 600 ~/.ssh/id_rsa # rw-------
+
+# 권한 숫자 계산
+# r = 4, w = 2, x = 1
+# 755 = rwxr-xr-x = (4+2+1)(4+0+1)(4+0+1)
 ```
 
-- 이 명령은 새로운 사용자 somaz를 생성하고 /etc/skel의 내용을 /home/somaz에 복사된다.
-- `-m` 옵션(또는 다른 도구에서 이에 상응하는 옵션)을 사용하지 않으면 사용자의 홈 디렉터리가 생성되지 않으며 `/etc/skel` 의 파일이 복사되지 않는다.
-
-#### 이미 생성된 유저에게 /etc/skel 적용하는 방법
-
-가끔식 또는 실수로 인해 `-m` 옵션을 붙이지 않거나 오류로 인해 skel이 복사되지 않아서, home 디렉토리가 생성되지 않는 경우가 있다.
-해결 방법은 아래와 같다.
+### /etc/passwd 구조
 
 ```bash
-sudo su -
-
-sudo mkdir /home/somaz
-sudo cp -r /etc/skel/. /home/somaz
-sudo chown -R somaz:somaz /home/somaz
-
-# vi /etc/passwd
-somaz:x:1001:1001::/home/somaz:/bin/sh -> somaz:x:1001:1001::/home/somaz:/bin/bash
+cat /etc/passwd
+root:x:0:0:root:/root:/bin/bash
+somaz:x:1000:1000:Somaz User:/home/somaz:/bin/bash
+ │   │ │   │   │         │            └─ 기본 셸
+ │   │ │   │   │         └─ 홈 디렉터리
+ │   │ │   │   └─ GECOS (사용자 설명)
+ │   │ │   └─ GID (그룹 ID)
+ │   │ └─ UID (사용자 ID, root=0)
+ │   └─ 비밀번호 (x = /etc/shadow에 저장)
+ └─ 사용자명
 ```
 
-- 위와 같이 적용하면 정상적으로 home 디렉토리가 생성되면서 bash shell이 적용되리 home 디렉토리에 `/etc/skel` 의 모든 파일이 복사된다.
+### /etc/shadow (비밀번호 저장)
+
+```bash
+sudo cat /etc/shadow
+root:$6$xyz...:19000:0:99999:7:::
+ │    │        │     │  │    │
+ │    │        │     │  │    └─ 경고 기간
+ │    │        │     │  └─ 최대 사용 기간
+ │    │        │     └─ 최소 사용 기간
+ │    │        └─ 마지막 변경일
+ │    └─ 암호화된 비밀번호 ($6$ = SHA-512)
+ └─ 사용자명
+```
+
+### /etc/skel (사용자 템플릿)
+
+```bash
+# /etc/skel 내용
+ls -la /etc/skel/
+.bash_logout
+.bashrc
+.profile
+
+# 새 사용자 생성 시 자동 복사
+sudo useradd -m newuser
+# → /home/newuser/에 /etc/skel/ 내용 복사됨
+```
 
 ---
 
-### 7. Linux Kernel
-운영 체제의 핵심: 커널은 모든 운영 체제의 핵심 부분이다. 하드웨어와 직접 통신하고 애플리케이션과 시스템 프로세스에 필수적인 서비스를 제공하는 계층이다.
+## Q4: systemd 서비스 관리
 
-Monolithic Kernel로서의 Linux 커널: Linux는 특히 " Monolithic" 커널이다. 즉, 대부분의 핵심 시스템 기능(예: 파일 시스템 관리, 장치 드라이버, 메모리 관리 등)이 단일 대형 바이너리 내에 포함되어 있음을 의미한다.
+**질문**: systemd의 주요 개념과 서비스 관리 방법을 설명하세요. Unit 파일 작성 방법과 주요 명령어를 포함하세요.
 
-이는 모듈화 및 보안을 위해 이러한 구성 요소를 별도의 프로세스에 유지하지만 효율성이 떨어질 수 있는 마이크로커널 설계와 다르다.
+**답변**:
 
-#### Linux Kernel 주요 역할
-커널은 하드웨어 자원 관리, 프로세스의 효율적인 운영 보장, 애플리케이션이 의존하는 필수 서비스 제공을 담당한다. 이러한 책임을 세분화해 보겠다.
-- 프로세스 관리
-- 메모리 관리
-- 장치 관리
-- 파일 시스템 관리
-- 네트워크 스택
+### systemd 기본 개념
 
-#### Linux 커널의 주요 구성요소
-- 시스템 호출 인터페이스: 이는 사용자 공간 애플리케이션과 커널 사이의 게이트웨이이다. 시스템 호출을 통해 애플리케이션은 커널에서 파일 작업, 프로세스 제어, 네트워크 통신과 같은 특정 서비스를 요청할 수 있다.
-- 커널 모듈: 커널에서 동적으로 로드할 수 있는 부분이다. 여기에는 장치 드라이버, 파일 시스템 드라이버 및 네트워크 프로토콜 처리기가 포함된다. 모듈은 시스템을 재부팅하지 않고도 로드 및 언로드할 수 있으므로 유연성을 제공한다.
-- 프로세스 간 통신(IPC): 커널은 파이프, 메시지 큐, 공유 메모리 등 프로세스가 서로 통신할 수 있는 메커니즘을 제공한다. IPC는 여러 프로세스가 함께 작동하는 복잡한 애플리케이션에 필수적이다.
-- 보안 및 액세스 제어: Linux 커널에는 SELinux(보안 강화 Linux) 및 AppArmor와 같은 강력한 보안 메커니즘이 포함되어 있다. 이러한 프레임워크는 엄격한 액세스 제어 정책을 시행하여 프로세스 및 파일 수준에서 세분화된 보안 설정을 허용한다.
+systemd는 최신 Linux 배포판의 **init 시스템 및 서비스 매니저**입니다.
 
-#### Reference
+**주요 Unit 타입:**
+- **Service**: 데몬 프로세스 (.service)
+- **Socket**: IPC 소켓 (.socket)
+- **Target**: 여러 Unit 그룹 (.target)
+- **Mount**: 파일시스템 마운트 (.mount)
+- **Timer**: 크론 작업 대체 (.timer)
+
+### systemctl 명령어
+
+```bash
+# 서비스 시작/중지/재시작
+sudo systemctl start nginx
+sudo systemctl stop nginx
+sudo systemctl restart nginx
+sudo systemctl reload nginx    # 설정만 재로드
+
+# 부팅 시 자동 시작 설정
+sudo systemctl enable nginx
+sudo systemctl disable nginx
+
+# 상태 확인
+systemctl status nginx
+systemctl is-active nginx      # active/inactive
+systemctl is-enabled nginx     # enabled/disabled
+
+# 전체 서비스 목록
+systemctl list-units --type=service
+systemctl list-unit-files --type=service
+```
+
+### Service Unit 파일 작성
+
+```bash
+# /etc/systemd/system/myapp.service
+[Unit]
+Description=My Application
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=myapp
+Group=myapp
+WorkingDirectory=/opt/myapp
+ExecStart=/opt/myapp/bin/start.sh
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
+```
+
+### 서비스 등록 및 활성화
+
+```bash
+# Unit 파일 리로드
+sudo systemctl daemon-reload
+
+# 서비스 시작 및 활성화
+sudo systemctl enable --now myapp.service
+
+# 로그 확인
+journalctl -u myapp.service
+journalctl -u myapp.service -f  # 실시간
+journalctl -u myapp.service --since today
+```
+
+---
+
+## Q5: 네트워크 관리 명령어
+
+**질문**: Linux의 네트워크 관리 명령어(ip, ss, route)를 설명하고, 실무 활용 사례를 제시하세요.
+
+**답변**:
+
+### ip 명령어 (iproute2)
+
+```bash
+# 네트워크 인터페이스 확인
+ip link show
+ip addr show
+ip addr show eth0
+
+# IP 주소 추가/삭제
+sudo ip addr add 192.168.1.100/24 dev eth0
+sudo ip addr del 192.168.1.100/24 dev eth0
+
+# 인터페이스 활성화/비활성화
+sudo ip link set eth0 up
+sudo ip link set eth0 down
+
+# 라우팅 테이블
+ip route show
+sudo ip route add default via 192.168.1.1
+sudo ip route add 10.0.0.0/8 via 192.168.1.254
+
+# ARP 테이블
+ip neigh show
+```
+
+### ss 명령어 (Socket Statistics)
+
+```bash
+# TCP 연결 확인
+ss -tunap
+# -t: TCP
+# -u: UDP
+# -n: 숫자로 표시
+# -a: 모든 소켓
+# -p: 프로세스 정보
+
+# 특정 포트 확인
+ss -tunap | grep :80
+ss -tulpn | grep :22
+
+# 연결 통계
+ss -s
+```
+
+### 네트워크 트러블슈팅
+
+```bash
+# 연결 테스트
+ping -c 4 8.8.8.8
+ping6 -c 4 2001:4860:4860::8888
+
+# 경로 추적
+traceroute google.com
+mtr google.com  # 실시간 traceroute
+
+# DNS 조회
+dig google.com
+nslookup google.com
+host google.com
+
+# 포트 스캔
+nc -zv 192.168.1.1 22
+nmap -p 22,80,443 192.168.1.1
+```
+
+---
+
+## Q6: 프로세스 관리 및 모니터링
+
+**질문**: Linux의 프로세스 관리 명령어(ps, top, htop, kill)를 설명하고, 프로세스 우선순위 조정 방법을 설명하세요.
+
+**답변**:
+
+### ps 명령어
+
+```bash
+# 기본 사용법
+ps aux
+ps -ef
+
+# 특정 프로세스 검색
+ps aux | grep nginx
+pgrep -a nginx
+
+# 프로세스 트리
+ps auxf
+pstree -p
+```
+
+### top / htop
+
+```bash
+# top 주요 키
+# P: CPU 사용률 정렬
+# M: 메모리 사용률 정렬
+# k: 프로세스 종료
+# r: nice 값 변경
+# q: 종료
+
+# htop (더 강력한 인터페이스)
+sudo apt install htop
+htop
+```
+
+### kill 시그널
+
+```bash
+# 주요 시그널
+kill -l  # 모든 시그널 목록
+
+# SIGTERM (15): 정상 종료 요청
+kill 1234
+kill -15 1234
+kill -TERM 1234
+
+# SIGKILL (9): 강제 종료
+kill -9 1234
+kill -KILL 1234
+
+# SIGHUP (1): 재시작/설정 리로드
+kill -HUP 1234
+
+# 프로세스 이름으로 종료
+pkill nginx
+killall nginx
+```
+
+### 프로세스 우선순위
+
+```bash
+# nice 값: -20 ~ 19 (낮을수록 높은 우선순위)
+# 일반 사용자: 0 ~ 19만 가능
+
+# nice로 시작
+nice -n 10 ./heavy-process.sh
+
+# 실행 중인 프로세스 우선순위 변경
+sudo renice -n -5 -p 1234
+sudo renice -n 10 -u username
+```
+
+---
+
+## Q7: Linux Kernel 관리 및 보안
+
+**질문**: Linux Kernel 모듈 관리 방법과 SELinux/AppArmor의 차이점을 설명하세요.
+
+**답변**:
+
+### Kernel 모듈 관리
+
+```bash
+# 로드된 모듈 확인
+lsmod
+lsmod | grep e1000
+
+# 모듈 정보
+modinfo e1000e
+modinfo -p e1000e  # 파라미터
+
+# 모듈 로드
+sudo modprobe e1000e
+sudo insmod /path/to/module.ko
+
+# 모듈 언로드
+sudo modprobe -r e1000e
+sudo rmmod e1000e
+
+# 부팅 시 자동 로드
+echo "e1000e" | sudo tee -a /etc/modules
+
+# 모듈 블랙리스트
+echo "blacklist nouveau" | sudo tee /etc/modprobe.d/blacklist-nouveau.conf
+```
+
+### SELinux vs AppArmor
+
+**SELinux (Red Hat 계열):**
+
+```bash
+# 상태 확인
+getenforce
+sestatus
+
+# 모드 변경
+sudo setenforce 0  # Permissive
+sudo setenforce 1  # Enforcing
+
+# 영구 설정
+sudo vi /etc/selinux/config
+SELINUX=enforcing
+
+# 컨텍스트 확인
+ls -Z /var/www/html
+ps -eZ | grep httpd
+
+# 컨텍스트 변경
+sudo chcon -t httpd_sys_content_t /var/www/html/index.html
+sudo restorecon -Rv /var/www/html
+```
+
+**AppArmor (Debian/Ubuntu 계열):**
+
+```bash
+# 상태 확인
+sudo aa-status
+
+# 프로파일 모드
+sudo aa-enforce /etc/apparmor.d/usr.sbin.nginx    # Enforce
+sudo aa-complain /etc/apparmor.d/usr.sbin.nginx   # Complain
+
+# 프로파일 비활성화
+sudo ln -s /etc/apparmor.d/usr.sbin.nginx /etc/apparmor.d/disable/
+sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.nginx
+```
+
+---
+
+## 참고 자료
 
 - [What is Linux Kernel?](https://somaz.tistory.com/345)
-
----
+- Linux Documentation: https://www.kernel.org/doc/
+- RedHat Documentation: https://access.redhat.com/documentation
+- Ubuntu Server Guide: https://ubuntu.com/server/docs
