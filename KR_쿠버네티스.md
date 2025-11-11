@@ -2693,7 +2693,7 @@ sudo iptables -t nat -L -n | grep my-service
 
 #### 4. CNI를 통한 Pod 네트워크 전달
 
-**CNI(Container Network Interface)**가 구성한 네트워크를 통해 해당 Pod의 Container 포트로 패킷이 전달된다.
+**CNI(Container Network Interface)** 가 구성한 네트워크를 통해 해당 Pod의 Container 포트로 패킷이 전달된다.
 
 ##### CNI 역할
 
