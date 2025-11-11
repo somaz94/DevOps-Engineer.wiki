@@ -565,9 +565,270 @@ sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.nginx
 
 ---
 
+## Q8: 리눅스 커널 파라미터 튜닝
+
+**질문**: 리눅스에서 자주 사용하는 커널 파라미터(sysctl)를 설명하고, 네트워크 성능 최적화와 시스템 안정성 향상을 위한 주요 설정값을 제시하세요.
+
+**답변**:
+
+### 1. sysctl 기본 사용법
+
+```bash
+# 모든 커널 파라미터 확인
+sysctl -a
+
+# 특정 파라미터 확인
+sysctl net.ipv4.ip_forward
+sysctl vm.swappiness
+
+# 파라미터 변경 (임시)
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo sysctl -w vm.swappiness=10
+
+# 파라미터 변경 (영구)
+sudo vi /etc/sysctl.conf
+sudo sysctl -p  # 적용
+```
+
+---
+
+### 2. 네트워크 성능 최적화
+
+```bash
+# /etc/sysctl.conf 또는 /etc/sysctl.d/99-network.conf
+
+# TCP/IP 스택 최적화
+net.core.rmem_max = 134217728               # TCP 수신 버퍼 최대값 (128MB)
+net.core.wmem_max = 134217728               # TCP 송신 버퍼 최대값 (128MB)
+net.core.rmem_default = 16777216            # 기본 수신 버퍼 (16MB)
+net.core.wmem_default = 16777216            # 기본 송신 버퍼 (16MB)
+
+# TCP 메모리 튜닝 (최소, 기본, 최대)
+net.ipv4.tcp_rmem = 4096 87380 134217728
+net.ipv4.tcp_wmem = 4096 65536 134217728
+
+# 최대 연결 수 증가
+net.core.somaxconn = 65535                  # Listen backlog 크기
+net.core.netdev_max_backlog = 100000        # 네트워크 장치 큐 크기
+net.ipv4.tcp_max_syn_backlog = 8192         # SYN 요청 대기열
+
+# TIME_WAIT 소켓 재사용 (웹 서버, API 서버에 유용)
+net.ipv4.tcp_tw_reuse = 1                   # TIME_WAIT 소켓 재사용 활성화
+net.ipv4.tcp_fin_timeout = 30               # FIN-WAIT-2 타임아웃 (기본 60초)
+
+# TCP keepalive 설정
+net.ipv4.tcp_keepalive_time = 600           # Keepalive 시작 시간 (초)
+net.ipv4.tcp_keepalive_intvl = 30           # Keepalive 간격
+net.ipv4.tcp_keepalive_probes = 3           # Keepalive 재시도 횟수
+
+# TCP Fast Open (TFO) - 연결 지연 감소
+net.ipv4.tcp_fastopen = 3                   # 클라이언트(1) + 서버(2)
+
+# IP 포워딩 (라우터, 쿠버네티스 노드)
+net.ipv4.ip_forward = 1
+net.ipv6.conf.all.forwarding = 1
+
+# 로컬 포트 범위 확대
+net.ipv4.ip_local_port_range = 10000 65535
+```
+
+---
+
+### 3. 보안 관련 설정
+
+```bash
+# SYN Flood 공격 방어
+net.ipv4.tcp_syncookies = 1                 # SYN Cookie 활성화
+net.ipv4.tcp_max_syn_backlog = 8192
+
+# ICMP Redirect 비활성화 (MitM 공격 방지)
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
+net.ipv6.conf.all.accept_redirects = 0
+net.ipv6.conf.default.accept_redirects = 0
+
+# Source Routing 비활성화
+net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.conf.default.accept_source_route = 0
+
+# ICMP Echo 응답 비활성화 (선택적)
+net.ipv4.icmp_echo_ignore_all = 0           # 0=활성화, 1=비활성화
+
+# Reverse Path Filtering (스푸핑 방지)
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.default.rp_filter = 1
+
+# 로그 기록 (Martian Packets)
+net.ipv4.conf.all.log_martians = 1
+```
+
+---
+
+### 4. 메모리 관리
+
+```bash
+# Swappiness (0~100, 낮을수록 RAM 우선 사용)
+vm.swappiness = 10                          # 기본값: 60
+# 0: 메모리 부족 시에만 Swap 사용
+# 10: 성능 중시 (DB 서버 권장)
+# 60: 기본값
+# 100: 적극적으로 Swap 사용
+
+# Dirty Page 관리 (파일 캐시)
+vm.dirty_ratio = 15                         # 더티 페이지 비율 (전체 RAM 대비)
+vm.dirty_background_ratio = 5               # 백그라운드 쓰기 시작 비율
+vm.dirty_expire_centisecs = 3000            # 더티 페이지 만료 시간 (30초)
+vm.dirty_writeback_centisecs = 500          # 쓰기 간격 (5초)
+
+# OOM Killer 동작
+vm.overcommit_memory = 0                    # 0=휴리스틱, 1=항상 허용, 2=엄격 제한
+vm.panic_on_oom = 0                         # OOM 시 커널 패닉 여부
+
+# Huge Pages (대용량 메모리 애플리케이션)
+vm.nr_hugepages = 1024                      # Huge Page 개수
+vm.hugetlb_shm_group = 1001                 # Huge Page 사용 그룹
+```
+
+---
+
+### 5. 파일 시스템 및 커널 제한
+
+```bash
+# 파일 디스크립터 제한
+fs.file-max = 2097152                       # 시스템 전체 최대 FD
+fs.nr_open = 1048576                        # 프로세스당 최대 FD
+
+# inotify 제한 (파일 감시)
+fs.inotify.max_user_watches = 524288        # 사용자당 최대 감시 수
+fs.inotify.max_user_instances = 512         # 인스턴스 수
+
+# AIO (비동기 I/O)
+fs.aio-max-nr = 1048576
+
+# 커널 메시지 버퍼
+kernel.printk = 4 4 1 7                     # 콘솔 로그 레벨
+
+# 코어 덤프 설정
+kernel.core_uses_pid = 1                    # 코어 덤프에 PID 포함
+kernel.core_pattern = /var/crash/core.%e.%p.%h.%t
+```
+
+---
+
+### 6. 쿠버네티스/Docker 환경 최적화
+
+```bash
+# 쿠버네티스 노드에서 필수 설정
+net.bridge.bridge-nf-call-iptables = 1      # 브릿지 트래픽 iptables 통과
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward = 1                     # IP 포워딩 활성화
+
+# Conntrack 테이블 크기 (많은 Pod/Service 환경)
+net.netfilter.nf_conntrack_max = 1048576
+net.nf_conntrack_max = 1048576
+
+# ARP 테이블 크기
+net.ipv4.neigh.default.gc_thresh1 = 8192
+net.ipv4.neigh.default.gc_thresh2 = 32768
+net.ipv4.neigh.default.gc_thresh3 = 65536
+```
+
+---
+
+### 7. 실무 적용 예제
+
+**고성능 웹 서버 (Nginx/Apache):**
+
+```bash
+# /etc/sysctl.d/99-web-server.conf
+net.core.somaxconn = 65535
+net.core.netdev_max_backlog = 100000
+net.ipv4.tcp_max_syn_backlog = 8192
+net.ipv4.tcp_tw_reuse = 1
+net.ipv4.ip_local_port_range = 10000 65535
+vm.swappiness = 10
+fs.file-max = 2097152
+
+# 적용
+sudo sysctl -p /etc/sysctl.d/99-web-server.conf
+```
+
+**데이터베이스 서버 (MySQL/PostgreSQL):**
+
+```bash
+# /etc/sysctl.d/99-database.conf
+vm.swappiness = 1                           # Swap 최소화
+vm.dirty_ratio = 15
+vm.dirty_background_ratio = 5
+kernel.shmmax = 68719476736                 # 공유 메모리 최대값 (64GB)
+kernel.shmall = 4294967296
+fs.file-max = 2097152
+
+# Huge Pages (예: 10GB)
+vm.nr_hugepages = 5120
+```
+
+**쿠버네티스 워커 노드:**
+
+```bash
+# /etc/sysctl.d/99-kubernetes.conf
+net.bridge.bridge-nf-call-iptables = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward = 1
+net.netfilter.nf_conntrack_max = 1048576
+vm.swappiness = 0
+fs.inotify.max_user_watches = 524288
+fs.file-max = 2097152
+```
+
+---
+
+### 8. 커널 파라미터 확인 및 검증
+
+```bash
+# 현재 설정 확인
+sysctl -a | grep tcp_rmem
+sysctl net.ipv4.tcp_tw_reuse
+
+# 적용된 설정 검증
+cat /proc/sys/net/ipv4/tcp_tw_reuse
+cat /proc/sys/vm/swappiness
+
+# 부팅 시 자동 적용 확인
+sudo sysctl --system
+
+# 설정 파일 위치
+/etc/sysctl.conf                # 전통적 위치
+/etc/sysctl.d/*.conf            # 우선 적용 (권장)
+/run/sysctl.d/*.conf            # 런타임 설정
+/usr/lib/sysctl.d/*.conf        # 시스템 기본값
+```
+
+---
+
+### 9. 주요 파라미터 빠른 참조표
+
+| 파라미터 | 기본값 | 권장값 | 용도 |
+|---------|--------|--------|------|
+| `vm.swappiness` | 60 | 10 | 웹/DB 서버 |
+| `net.core.somaxconn` | 128 | 65535 | 고성능 웹 서버 |
+| `net.ipv4.tcp_tw_reuse` | 0 | 1 | TIME_WAIT 재사용 |
+| `fs.file-max` | 수십만 | 2097152 | 파일 디스크립터 |
+| `net.ipv4.ip_forward` | 0 | 1 | 라우터/쿠버네티스 |
+| `net.netfilter.nf_conntrack_max` | 65536 | 1048576 | 쿠버네티스 |
+| `fs.inotify.max_user_watches` | 8192 | 524288 | IDE/빌드 툴 |
+
+**주의사항:**
+- 변경 전 반드시 백업 필요
+- 프로덕션 환경은 테스트 후 적용
+- 시스템 재부팅 시에도 유지되는지 확인 (`/etc/sysctl.conf` 또는 `/etc/sysctl.d/`)
+
+---
+
 ## 참고 자료
 
 - [What is Linux Kernel?](https://somaz.tistory.com/345)
 - Linux Documentation: https://www.kernel.org/doc/
 - RedHat Documentation: https://access.redhat.com/documentation
 - Ubuntu Server Guide: https://ubuntu.com/server/docs
+- sysctl Documentation: https://www.kernel.org/doc/Documentation/sysctl/
