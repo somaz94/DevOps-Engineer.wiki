@@ -65,11 +65,21 @@
 - **Non-blocking**: 작업 완료를 기다리지 않고 즉시 반환
 - **Event Loop**: JavaScript의 비동기 처리 메커니즘
 
+### 아키텍처 설계
+
+- **Clean Architecture**: 비즈니스 로직과 외부 인터페이스를 분리하는 계층형 아키텍처
+- **Entities**: 핵심 비즈니스 규칙 계층 (가장 내부)
+- **Use Cases**: 애플리케이션 비즈니스 로직 계층
+- **Interface Adapters**: Use Case와 외부 시스템 간 변환 계층
+- **Frameworks & Drivers**: 가장 외부 계층 — DB, 웹 프레임워크, 디바이스 드라이버
+- **WAS (Web Application Server)**: 비즈니스 로직과 동적 콘텐츠를 처리하는 서버
+
 ### 클라우드 네이티브 패턴
 
 - **VPC (Virtual Private Cloud)**: 클라우드 상의 격리된 가상 네트워크
 - **PrivateLink**: AWS의 프라이빗 연결 서비스
 - **VPC Peering**: VPC 간 직접 연결
+- **Private Access**: 인터넷 없이 GCP 내부에서 연결하는 방식
 - **Service Mesh**: 마이크로서비스 간 통신 관리 계층 (Istio, Linkerd)
 
 <br/>
@@ -129,6 +139,22 @@ Stateless는 Deployment로 관리하며 Pod가 상호 교환 가능하다. State
 GitOps는 Git을 단일 진실 공급원으로 사용하여 인프라를 선언적으로 관리하는 방식이다. ArgoCD는 Git 저장소를 지속적으로 폴링하여 Desired State와 Actual State를 비교(Reconciliation Loop)하고, 차이 발생 시 자동으로 Sync한다. `selfHeal: true`로 수동 변경을 자동 복구하고, 롤백은 `git revert`만으로 가능하다.
 
 → [상세 보기](KR_CS_GitOps)
+
+---
+
+### Q8 & Q9: 클린 아키텍처와 3-Tier 아키텍처
+
+클린 아키텍처는 계층을 Entities → Use Cases → Interface Adapters → Frameworks & Drivers 순으로 구성하여 비즈니스 로직을 UI·DB·프레임워크와 독립적으로 유지한다. 전통적 3-Tier는 Presentation → Application → Data로 구성되며, Spring Boot·Django 같은 현대 프레임워크는 앱 서버를 내장하여 WAS 경계가 흐려졌다.
+
+→ [상세 보기](KR_CS_Architecture)
+
+---
+
+### Q10 & Q11: 클라우드 네이티브 패턴과 동기/비동기 처리
+
+AWS 3-Tier: Route 53 → ALB/EKS → RDS/ElastiCache (PrivateLink). GCP 3-Tier: Cloud DNS → GKE LB/Ingress → Cloud SQL/Memorystore (Private Access). 동기 처리는 Blocking/순차 실행(단순·순서 보장), 비동기 처리는 Non-blocking/동시 실행(높은 처리량·백그라운드 작업)에 적합하다.
+
+→ [상세 보기](KR_CS_Cloud_Native)
 
 <br/>
 
