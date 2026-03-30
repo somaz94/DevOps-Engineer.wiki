@@ -1,9 +1,13 @@
 ## Korean
 
-**CS & Architecture**
+<br/>
+
+### CS & Architecture
 - [[KR_CS지식]]
 
-**Infrastructure**
+<br/>
+
+### Infrastructure
 - [[KR_리눅스]]
 - [[KR_쿠버네티스]]
 - [[KR_네트워크]]
@@ -16,10 +20,12 @@
 
 ## English
 
-**CS & Architecture**
+<br/>
+
+### CS & Architecture
 - [[EN_CS_Knowledge]]
 
-**Infrastructure**
+### Infrastructure
 - [[EN_Linux]]
 - [[EN_Kubernetes]]
 - [[EN_Network]]
