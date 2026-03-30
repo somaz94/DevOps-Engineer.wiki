@@ -111,4 +111,4 @@ Dequeue                          Enqueue
 
 ## 참고
 
-- [← KR_CS지식.md로 돌아가기](../KR_CS지식)
+- [← KR_CS지식.md로 돌아가기](KR_CS지식)

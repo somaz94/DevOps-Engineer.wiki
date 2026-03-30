@@ -100,4 +100,4 @@ Critical Section 진입을 한 번에 하나의 스레드로 제한.
 
 ## 참고
 
-- [← KR_CS지식.md로 돌아가기](../KR_CS지식)
+- [← KR_CS지식.md로 돌아가기](KR_CS지식)

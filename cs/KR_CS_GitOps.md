@@ -159,4 +159,4 @@ my-app/
 
 - [ArgoCD 공식 문서](https://argo-cd.readthedocs.io/)
 - [GitOps 원칙](https://opengitops.dev/)
-- [← KR_CS지식.md로 돌아가기](../KR_CS지식)
+- [← KR_CS지식.md로 돌아가기](KR_CS지식)

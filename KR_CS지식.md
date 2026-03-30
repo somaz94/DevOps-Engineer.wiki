@@ -80,7 +80,7 @@
 
 브라우저가 URL 입력부터 화면 출력까지 거치는 과정: DNS 조회 → TCP/TLS 연결 → HTTP 요청 → HTML 파싱(DOM) → CSS 파싱(CSSOM) → JS 실행 → Render Tree → Layout → Paint → Composite 순으로 동작한다. CSS와 JS는 파서를 블로킹하므로 `defer`/`async` 속성으로 최적화한다.
 
-→ [상세 보기](cs/KR_CS_웹브라우저)
+→ [상세 보기](KR_CS_Browser)
 
 ---
 
@@ -88,7 +88,7 @@
 
 애플리케이션을 독립 배포 가능한 작은 서비스로 분리하는 아키텍처. 서비스 간 통신은 REST/gRPC(동기) 또는 Kafka/RabbitMQ(비동기)를 사용하고, DB는 서비스별로 분리(Database per Service)한다. 모놀리식 대비 독립 배포·확장이 가능하지만 운영 복잡도가 높아진다.
 
-→ [상세 보기](cs/KR_CS_MSA)
+→ [상세 보기](KR_CS_MSA)
 
 ---
 
@@ -96,7 +96,7 @@
 
 도메인을 IP로 변환하는 분산 계층 시스템. 클라이언트는 Recursive DNS에 질의하고, Recursive DNS가 Root → TLD → Authoritative DNS 순서로 조회한 후 결과를 반환한다(Recursive Query). TTL 동안 캐시에 저장되어 이후 요청은 1 RTT로 처리된다. A, AAAA, CNAME, MX, TXT 등의 레코드 타입을 지원한다.
 
-→ [상세 보기](cs/KR_CS_DNS)
+→ [상세 보기](KR_CS_DNS)
 
 ---
 
@@ -104,7 +104,7 @@
 
 프로세스는 독립된 메모리 공간을 가진 실행 단위(Isolation), 스레드는 프로세스 내 공유 메모리를 사용하는 경량 실행 단위(Concurrency)다. 프로세스 간 통신은 Pipe, Message Queue, Shared Memory, Socket 등 IPC를 사용한다. 멀티스레딩에서는 Race Condition을 Mutex로, Deadlock은 Lock Ordering으로 방지한다.
 
-→ [상세 보기](cs/KR_CS_프로세스_스레드)
+→ [상세 보기](KR_CS_Process_Thread)
 
 ---
 
@@ -112,7 +112,7 @@
 
 스택은 LIFO 구조로 함수 호출 스택, DFS, Undo/Redo에 활용된다. 큐는 FIFO 구조로 BFS, 작업 스케줄링, 메시지 큐(Kafka/RabbitMQ)에 활용된다. 모든 기본 연산은 O(1). 우선순위 큐는 Heap으로 구현하며 삽입/삭제가 O(log n)이다.
 
-→ [상세 보기](cs/KR_CS_스택_큐)
+→ [상세 보기](KR_CS_Stack_Queue)
 
 ---
 
@@ -120,7 +120,7 @@
 
 Stateless는 Deployment로 관리하며 Pod가 상호 교환 가능하다. Stateful은 StatefulSet으로 관리하며 Pod마다 고유 ID(mysql-0, mysql-1)와 전용 PVC를 보유한다. Headless Service(`clusterIP: None`)로 Pod IP를 직접 반환하여 Master/Slave 구분이 가능하고, Pod 재시작 후에도 DNS 이름이 유지된다.
 
-→ [상세 보기](cs/KR_CS_StatefulSet)
+→ [상세 보기](KR_CS_StatefulSet)
 
 ---
 
@@ -128,7 +128,7 @@ Stateless는 Deployment로 관리하며 Pod가 상호 교환 가능하다. State
 
 GitOps는 Git을 단일 진실 공급원으로 사용하여 인프라를 선언적으로 관리하는 방식이다. ArgoCD는 Git 저장소를 지속적으로 폴링하여 Desired State와 Actual State를 비교(Reconciliation Loop)하고, 차이 발생 시 자동으로 Sync한다. `selfHeal: true`로 수동 변경을 자동 복구하고, 롤백은 `git revert`만으로 가능하다.
 
-→ [상세 보기](cs/KR_CS_GitOps)
+→ [상세 보기](KR_CS_GitOps)
 
 <br/>
 
