@@ -1,11 +1,7 @@
 ## Korean
 
-<br/>
-
 ### CS & Architecture
 - [[KR_CS지식]]
-
-<br/>
 
 ### Infrastructure
 - [[KR_리눅스]]
@@ -19,8 +15,6 @@
 ---
 
 ## English
-
-<br/>
 
 ### CS & Architecture
 - [[EN_CS_Knowledge]]
