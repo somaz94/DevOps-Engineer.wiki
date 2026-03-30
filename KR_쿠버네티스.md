@@ -100,7 +100,7 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 
 ### Q1-Q10: 핵심 개념
 
-Pod 생성 전체 흐름(API Server→etcd→Scheduler→kubelet), RBAC·API Group 구조, External Secrets Operator, ExternalTrafficPolicy/InternalTrafficPolicy 시나리오, PV Reclaim Policy·Volume Binding Mode, HPA 메트릭·스케일링 알고리즘, Liveness/Readiness/Startup Probe 최적 설정, Node Affinity required vs preferred, RollingUpdate maxUnavailable/maxSurge 최적값, Graceful Shutdown preStop Hook 관계.
+Pod 생성 흐름(API Server → etcd → Scheduler → kubelet)부터 RBAC·API Group 구조, HPA 스케일링 알고리즘, Probe 최적 설정, RollingUpdate 전략, Graceful Shutdown의 preStop Hook까지 쿠버네티스 운영의 핵심 개념을 다룬다.
 
 → [상세 보기](KR_K8s_Core)
 
@@ -108,7 +108,7 @@ Pod 생성 전체 흐름(API Server→etcd→Scheduler→kubelet), RBAC·API Gro
 
 ### Q11-Q21: 네트워크 심화
 
-같은 노드 내 ARP Proxy 동작, VXLAN 캡슐화 과정, iptables vs IPVS 성능 차이, kube-proxy DNAT/SNAT 체인 구조, CoreDNS 캐싱·ndots 영향, Calico BGP·Route Reflector, Pod 간 mTLS, Ingress Controller 비교(NGINX/Traefik/Istio), AWS LB Controller, Source IP 확인(X-Forwarded-For vs Proxy Protocol), 외부→Pod 전체 패킷 흐름, CNI IPAM, MTU 불일치, NodePort SNAT, Dual-Stack.
+같은 노드 내 ARP Proxy 동작, VXLAN 캡슐화, iptables vs IPVS, kube-proxy DNAT/SNAT 체인, CoreDNS·ndots, Calico BGP, Ingress Controller 비교(NGINX/Traefik/Istio), CNI IPAM, MTU 불일치, Dual-Stack 등 쿠버네티스 네트워크 내부 동작을 심층 분석한다.
 
 → [상세 보기](KR_K8s_Network)
 
@@ -116,7 +116,7 @@ Pod 생성 전체 흐름(API Server→etcd→Scheduler→kubelet), RBAC·API Gro
 
 ### Q22-Q30: 고급 운영
 
-etcd Compaction·Defragmentation 자동화, Control Plane HA·etcd 쿼럼, PDB 실무 설정, Resource QoS·OOMKilled 해결, Cluster Autoscaler vs Karpenter, StatefulSet Headless Service·PV 관리, CronJob 시간대·실패 처리, DaemonSet 업데이트·노드 선택, Admission Webhook 구현, API Rate Limiting.
+etcd Compaction·Defragmentation 자동화, Control Plane HA, PDB 설정, QoS·OOMKilled 해결, Cluster Autoscaler vs Karpenter, StatefulSet PV 관리, CronJob·DaemonSet 운영, Admission Webhook 구현 등 프로덕션 운영에 필요한 고급 주제를 다룬다.
 
 → [상세 보기](KR_K8s_Operations)
 
@@ -124,7 +124,7 @@ etcd Compaction·Defragmentation 자동화, Control Plane HA·etcd 쿼럼, PDB �
 
 ### Q31-Q35: 트러블슈팅 실전
 
-CPU Throttling·CFS Quota 최적화, DNS 해석 지연·ndots=5 해결, ImagePullBackOff vs ErrImagePull·Private Registry 인증, Node NotReady 원인 분석·복구 절차, Persistent Volume Terminating 상태 해결.
+CPU Throttling(CFS Quota), DNS 해석 지연(ndots=5), ImagePullBackOff·Private Registry 인증, Node NotReady 복구 절차, PV Terminating 상태 해제 등 현장에서 자주 발생하는 장애를 원인부터 해결까지 단계별로 정리한다.
 
 → [상세 보기](KR_K8s_Troubleshooting)
 
@@ -132,7 +132,7 @@ CPU Throttling·CFS Quota 최적화, DNS 해석 지연·ndots=5 해결, ImagePul
 
 ### Q36-Q40: 보안 & 컴플라이언스
 
-PSS·PSA enforce/audit/warn 모드, NetworkPolicy Egress·DNS 허용 패턴, IRSA 동작 원리·구현, Container 보안 스캔·Admission Controller 통합, Sealed Secrets vs External Secrets Operator 비교.
+PSS·PSA의 enforce/audit/warn 모드, NetworkPolicy Egress·DNS 허용 패턴, IRSA 동작 원리, 컨테이너 보안 스캔과 Admission Controller 통합, Sealed Secrets vs External Secrets Operator를 비교하며 클러스터 보안을 강화하는 방법을 정리한다.
 
 → [상세 보기](KR_K8s_Security)
 
@@ -140,7 +140,7 @@ PSS·PSA enforce/audit/warn 모드, NetworkPolicy Egress·DNS 허용 패턴, IRS
 
 ### Q41-Q45: 모니터링 & 옵저버빌리티
 
-Prometheus Service Discovery·relabel_configs, OpenTelemetry Collector 역할·구성, Kubernetes Events 장기 보관·분석, Metrics Server vs Prometheus vs Custom Metrics API, Grafana Dashboard as Code·Jsonnet.
+Prometheus Service Discovery·relabel_configs, OpenTelemetry Collector 구성, Kubernetes Events 장기 보관, Metrics Server vs Custom Metrics API 비교, Grafana Dashboard as Code(Jsonnet) 등 클러스터 관측성 확보 전략을 다룬다.
 
 → [상세 보기](KR_K8s_Monitoring)
 
@@ -148,15 +148,15 @@ Prometheus Service Discovery·relabel_configs, OpenTelemetry Collector 역할·�
 
 ### Q46-Q50: 고급 스케줄링
 
-Pod Priority·Preemption 실무 적용, Topology Spread Constraints vs Pod Anti-Affinity, Taint Effect(NoSchedule/PreferNoSchedule/NoExecute), Scheduler Profile·Multiple Schedulers, Large Scale 클러스터(1000+ 노드) 성능 튜닝.
+Pod Priority·Preemption, Topology Spread Constraints vs Pod Anti-Affinity, Taint Effect(NoSchedule/PreferNoSchedule/NoExecute), Scheduler Profile·Multiple Schedulers, 1000+ 노드 대규모 클러스터 성능 튜닝 포인트를 실무 관점에서 정리한다.
 
 → [상세 보기](KR_K8s_Scheduling)
 
 ---
 
-### 기본 개념 (Q1-Q22)
+### 기본 개념
 
-쿠버네티스를 사용하는 이유, 주요 구성요소, Pod 생성 방식, RBAC, Secret, Service Type, PV/PVC/StorageClass/CSI, Autoscaling, Probe, Affinity·Scheduling, 보안, Operator, ServiceAccount, CRD, GC, Graceful Shutdown, imagePullPolicy, Deployment Strategy, 네트워크 패킷 흐름, Pod 장애 상태.
+쿠버네티스를 사용하는 이유부터 구성요소, Pod 생성 방식, RBAC, PV/PVC, Autoscaling, Probe, Affinity, 보안, Operator, CRD, Graceful Shutdown, Deployment Strategy, 네트워크 패킷 흐름까지 기본기를 체계적으로 정리한다.
 
 → [상세 보기](KR_K8s_Basics)
 

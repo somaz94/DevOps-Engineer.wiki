@@ -96,7 +96,7 @@ A summary of Kubernetes concepts for DevOps engineers. Click each link for full 
 
 ### Q1-Q3: Kubernetes Basics
 
-Why use Kubernetes (orchestration, scaling, HA, self-healing), control plane and node components, and Pod creation flow (API Server → etcd → Scheduler → kubelet → Container Runtime).
+Covers why Kubernetes is used (orchestration, scaling, HA, self-healing), the roles of control plane and node components, and the full Pod creation flow from API Server → etcd → Scheduler → kubelet → Container Runtime.
 
 → [Details](EN_K8s_Basics)
 
@@ -104,7 +104,7 @@ Why use Kubernetes (orchestration, scaling, HA, self-healing), control plane and
 
 ### Q4-Q5, Q11, Q13: RBAC, Security & Service Account
 
-API Group structure (core vs named groups), RBAC (Role/ClusterRole/RoleBinding), Secret management, Pod Security (contexts, capabilities, PSP), and ServiceAccount token-based authentication.
+Explains the API Group structure (core vs named groups), RBAC with Role/ClusterRole/RoleBinding, Secret management, Pod Security contexts and capabilities, and how ServiceAccounts authenticate with the API server using tokens.
 
 → [Details](EN_K8s_RBAC_Security)
 
@@ -112,7 +112,7 @@ API Group structure (core vs named groups), RBAC (Role/ClusterRole/RoleBinding),
 
 ### Q6: Service Types & Networking
 
-Service types (ClusterIP, NodePort, LoadBalancer, ExternalName), ExternalTrafficPolicy (Cluster vs Local), and traffic routing behavior.
+Describes Service types (ClusterIP, NodePort, LoadBalancer, ExternalName), how ExternalTrafficPolicy (Cluster vs Local) affects client IP preservation and traffic routing behavior.
 
 → [Details](EN_K8s_Networking)
 
@@ -120,7 +120,7 @@ Service types (ClusterIP, NodePort, LoadBalancer, ExternalName), ExternalTraffic
 
 ### Q7: Persistent Volumes & Storage
 
-PV/PVC lifecycle and binding, StorageClass dynamic provisioning, CSI drivers, access modes, reclaim policies, and volume snapshots.
+Covers the PV/PVC binding lifecycle, StorageClass dynamic provisioning, CSI drivers, access modes (RWO/ROX/RWX), reclaim policies (Retain/Delete), and volume snapshots.
 
 → [Details](EN_K8s_Storage)
 
@@ -128,7 +128,7 @@ PV/PVC lifecycle and binding, StorageClass dynamic provisioning, CSI drivers, ac
 
 ### Q8-Q10, Q12, Q14-Q15: Workloads & Scheduling
 
-HPA/VPA/KEDA autoscaling, Liveness/Readiness/Startup Probes, Affinity/Anti-Affinity/Taint/Toleration, Operator pattern, CRDs, and Garbage Collection.
+Covers HPA/VPA/KEDA autoscaling, Liveness/Readiness/Startup Probe configuration, Affinity/Anti-Affinity/Taint/Toleration scheduling, the Operator pattern, CRD definitions, and Kubernetes Garbage Collection via Owner References and Finalizers.
 
 → [Details](EN_K8s_Workloads)
 
@@ -136,7 +136,7 @@ HPA/VPA/KEDA autoscaling, Liveness/Readiness/Startup Probes, Affinity/Anti-Affin
 
 ### Q16-Q18: Operations & Deployment
 
-Graceful Shutdown with preStop hooks and terminationGracePeriodSeconds, imagePullPolicy behavior, and deployment strategies (RollingUpdate, Recreate, Blue-Green, Canary).
+Explains Graceful Shutdown (SIGTERM → preStop hook → terminationGracePeriodSeconds → SIGKILL), imagePullPolicy behavior (Always/IfNotPresent/Never), and deployment strategies including RollingUpdate, Recreate, Blue-Green, and Canary.
 
 → [Details](EN_K8s_Operations)
 
