@@ -110,9 +110,9 @@ Explains the API Group structure (core vs named groups), RBAC with Role/ClusterR
 
 ---
 
-### Q6: Service Types & Networking
+### Q6, Q11-Q21: Service Types & Advanced Networking
 
-Describes Service types (ClusterIP, NodePort, LoadBalancer, ExternalName), how ExternalTrafficPolicy (Cluster vs Local) affects client IP preservation and traffic routing behavior.
+Describes Service types (ClusterIP, NodePort, LoadBalancer, ExternalName), ExternalTrafficPolicy (Cluster vs Local), ARP Proxy in same-node Pod communication, VXLAN encapsulation, iptables vs IPVS performance, kube-proxy chain structure, CoreDNS caching and ndots, Calico BGP and Route Reflectors, mTLS without Service Mesh, Ingress Controller comparison (NGINX/Traefik/Istio), AWS LoadBalancer Controller, source IP preservation, full packet flow, CNI Plugin IPAM, sidecar proxy iptables, MTU mismatch, NodePort SNAT, and Dual-Stack (IPv4/IPv6) configuration.
 
 → [Details](EN_K8s_Networking)
 
@@ -139,6 +139,30 @@ Covers HPA/VPA/KEDA autoscaling, Liveness/Readiness/Startup Probe configuration,
 Explains Graceful Shutdown (SIGTERM → preStop hook → terminationGracePeriodSeconds → SIGKILL), imagePullPolicy behavior (Always/IfNotPresent/Never), and deployment strategies including RollingUpdate, Recreate, Blue-Green, and Canary.
 
 → [Details](EN_K8s_Operations)
+
+---
+
+### Q31-Q35: Troubleshooting in Practice
+
+Covers CPU Throttling and CFS Quota optimization, DNS resolution delays from ndots=5, ImagePullBackOff vs ErrImagePull and Private Registry authentication, Node NotReady diagnosis and recovery procedures, and resolving Persistent Volumes stuck in Terminating state.
+
+→ [Details](EN_K8s_Troubleshooting)
+
+---
+
+### Q41-Q45: Monitoring & Observability
+
+Covers Prometheus Service Discovery and relabel_configs, OpenTelemetry Collector architecture and distributed tracing, Kubernetes Events long-term retention strategies, Metrics Server vs Prometheus vs Custom Metrics API comparison, and Grafana Dashboard as Code with Jsonnet.
+
+→ [Details](EN_K8s_Monitoring)
+
+---
+
+### Q46-Q50: Advanced Scheduling
+
+Covers Pod Priority and Preemption strategies, Topology Spread Constraints vs Pod Anti-Affinity selection guide, Taint Effect types (NoSchedule/PreferNoSchedule/NoExecute), Scheduler Profiles and Multiple Schedulers use cases, and performance tuning for large-scale clusters (1000+ nodes).
+
+→ [Details](EN_K8s_Scheduling)
 
 <br/>
 
