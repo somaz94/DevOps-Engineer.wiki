@@ -60,8 +60,45 @@
 ### Q7. Liveness, Readiness, Startup Probe의 최적 설정 전략은?
 - Startup Probe는 느린 시작 애플리케이션용으로 initialDelaySeconds를 길게 설정하며, 성공 전까지 Liveness 비활성화한다. 
 - Liveness Probe는 애플리케이션 데드락 감지용으로 failureThreshold를 3 이상으로 설정하여 오탐을 방지한다. 
--  Readiness Probe는 트래픽 수신 준비 확인용으로 즉시 실패 처리(failureThreshold=1)하여 불량 Pod으로 트래픽이 가지 않도록 한다. 
+- Readiness Probe는 트래픽 수신 준비 확인용으로 즉시 실패 처리(failureThreshold=1)하여 불량 Pod으로 트래픽이 가지 않도록 한다. 
 - 모든 Probe는 timeoutSeconds를 애플리케이션 응답 시간보다 길게 설정한다.
+
+#### Handler Types
+- **HTTP GET**: 지정 경로로 HTTP 요청. 200~399 응답 시 성공.
+- **TCP Socket**: 지정 포트로 TCP 연결 시도. 연결 성공 시 통과.
+- **Exec**: 컨테이너 내 명령 실행. exit code 0이면 성공.
+- **gRPC** (K8s 1.24+ GA): `grpc.health.v1.Health` 프로토콜로 헬스 체크. gRPC 네이티브 서비스에서 별도 HTTP 엔드포인트 없이 사용 가능.
+
+#### Probe Failure Behavior
+
+| Probe | Failure Action | Scope | Recovery |
+|-------|---------------|-------|----------|
+| Startup | Container restart (restartPolicy) | Container | kubelet kill → restart |
+| Liveness | Container restart | Container | kubelet kill → restart |
+| Readiness | Remove Pod IP from Endpoint | Service traffic | Auto-restored on success |
+
+> **핵심 차이**: Liveness 실패 → 컨테이너 재시작, Readiness 실패 → 트래픽만 차단
+
+#### Configuration Parameters
+- **initialDelaySeconds**: 컨테이너 시작 후 첫 Probe까지 대기 시간. 너무 짧으면 false positive 발생.
+- **timeoutSeconds**: Probe 응답 최대 대기 시간. 느린 I/O 작업 시 충분히 확보.
+- **failureThreshold**: 연속 실패 횟수. 민감도 조절 핵심.
+- **periodSeconds**: Probe 실행 주기. 너무 짧으면 시스템 부하 증가.
+
+#### Framework-specific Recommended Values
+
+| Framework | initialDelaySeconds | periodSeconds | timeoutSeconds | failureThreshold |
+|-----------|-------------------|--------------|---------------|-----------------|
+| Spring Boot | 30~60 | 10 | 5 | 3 |
+| Node.js | 5~10 | 5~10 | 3 | 3 |
+| Go | 3~5 | 10 | 3 | 3 |
+| Python (Django, FastAPI) | 10~20 | 10 | 5 | 3 |
+
+#### Best Practices
+- `/healthz`(프로세스 생존)와 `/ready`(외부 의존성 포함) 엔드포인트를 분리할 것.
+- Liveness Probe에 외부 의존성(DB, Redis)을 넣지 말 것 — 외부 장애 시 불필요한 재시작 발생.
+- Startup Probe의 `failureThreshold × periodSeconds`가 앱 최대 기동 시간보다 커야 한다.
+- Liveness 실패 시 kubelet이 SIGTERM → `terminationGracePeriodSeconds` 대기 → SIGKILL 순으로 처리.
 
 <br/>
 

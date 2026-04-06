@@ -40,6 +40,44 @@ Each probe type supports several ways to perform inspection.
 - **HTTP GET**: Kubernetes performs an HTTP GET request to the container. A response code in the range 200 to 399 indicates success. If the connection fails with any other response code or within the time limit, it is treated as a failure.
 - **TCP Socket**: Kubernetes attempts to open a TCP socket to the container. Success is indicated by the ability to establish a connection, failure is indicated by the inability to open the socket within the timeout period.
 - **exec**: Kubernetes executes commands inside the container. Success is indicated by a return code of 0, and any other return code indicates failure.
+- **gRPC** (Kubernetes 1.24+ GA): Performs a gRPC Health Check using the `grpc.health.v1.Health` protocol. Useful for gRPC-native services (game servers, microservices) without needing a separate HTTP `/healthz` endpoint.
+
+```yaml
+livenessProbe:
+  grpc:
+    port: 50051
+    service: my-service  # Optional. Omit to check overall server health.
+  initialDelaySeconds: 10
+  periodSeconds: 10
+```
+
+#### Probe Failure Behavior Comparison
+
+| Probe | On Failure | Scope | Recovery |
+|-------|-----------|-------|----------|
+| Startup Probe | Restart container (per restartPolicy) | Container | kubelet kills and restarts |
+| Liveness Probe | Restart container | Container | kubelet kills and restarts |
+| Readiness Probe | Remove Pod IP from Endpoint | Service traffic | Auto-restored on probe success |
+
+> **Key difference**: Liveness failure kills the container, Readiness failure only blocks traffic.
+
+#### Configuration Parameters
+
+- **initialDelaySeconds**: Wait time after container start before first probe. Too short → false positives.
+- **timeoutSeconds**: Max wait for probe response. Increase for slow I/O operations.
+- **failureThreshold**: Consecutive failures before marking as failed. Controls sensitivity.
+- **periodSeconds**: Interval between probes. Too short → increased system load.
+
+#### Framework-specific Recommended Values
+
+| Framework | initialDelaySeconds | periodSeconds | timeoutSeconds | failureThreshold |
+|-----------|-------------------|--------------|---------------|-----------------|
+| Spring Boot | 30~60 | 10 | 5 | 3 |
+| Node.js (NestJS, Express) | 5~10 | 5~10 | 3 | 3 |
+| Go (net/http) | 3~5 | 10 | 3 | 3 |
+| Python (Django, FastAPI) | 10~20 | 10 | 5 | 3 |
+
+> For apps with unpredictable startup times, use a Startup Probe instead of increasing `initialDelaySeconds`.
 
 #### Probe Sequence
 
@@ -87,6 +125,34 @@ spec:
 - **1. Startup Probe**: When a Pod starts, the Startup Probe begins to check the defined conditions. Until the Startup Probe succeeds, the Liveness and Readiness Probes are disabled. If the Startup Probe does not succeed within the configured timeout and failure thresholds, the container will be killed and rescheduled according to the Pod's restart policy.
 - **2. Readiness Probe**: Once the Startup Probe succeeds, the Readiness Probe starts. The Readiness Probe determines if the container is ready to receive requests. If it fails, the container is removed from the service's load balancer until it passes the readiness check.
 - **3. Liveness Probe**: Alongside the Readiness Probe, the Liveness Probe is checking if the container is still running as expected. If the Liveness Probe fails (after the initial delay and within the failure threshold), the container will be restarted.
+
+#### terminationGracePeriodSeconds and Probes
+
+When a Liveness Probe fails, kubelet sends SIGTERM to the container and waits for `terminationGracePeriodSeconds` (default: 30s) before sending SIGKILL.
+
+```
+Liveness Probe failure (failureThreshold reached)
+    │
+    ▼
+kubelet → SIGTERM
+    │
+    ▼
+terminationGracePeriodSeconds wait (default 30s)
+    │
+    ├── App terminates → Clean shutdown
+    └── Timeout → SIGKILL forced termination
+```
+
+- For apps with in-flight sessions (e.g., game servers), increase `terminationGracePeriodSeconds`.
+- Use `preStop` hook to perform connection draining before SIGTERM handling.
+
+#### Best Practices
+
+- **Separate `/healthz` and `/ready` endpoints**: `/healthz` checks process liveness only; `/ready` checks external dependencies (DB, cache).
+- **Do not add external dependencies to Liveness Probe**: If DB goes down, Liveness failure would restart all pods — making the situation worse.
+- **Startup Probe `failureThreshold × periodSeconds`** must exceed the app's maximum startup time.
+- **Readiness-only without Liveness**: Container may stay Running but broken — monitoring won't detect it.
+- **Liveness-only without Readiness**: Temporary slowdowns trigger unnecessary restarts instead of traffic rerouting.
 
 ---
 
