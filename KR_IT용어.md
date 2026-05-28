@@ -34,6 +34,22 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 - **CD (Continuous Delivery/Deployment)**: 스테이징/운영 환경으로 자동 배포
 - **APM (Application Performance Monitoring)**: 앱 성능·가용성을 실시간 모니터링 (Datadog, New Relic)
 
+### SRE & 장애 대응
+
+- **MTTR (Mean Time To Recovery)**: 평균 복구 시간 — 장애 시작부터 복구까지의 평균 시간
+- **MTTD (Mean Time To Detect)**: 평균 탐지 시간 — 장애 발생부터 인지까지의 평균 시간
+- **MTBF (Mean Time Between Failures)**: 평균 무고장 시간 — 시스템 신뢰성의 지표
+- **Postmortem (포스트모텀)**: 장애 사후 분석 문서 — 타임라인·근본 원인·재발 방지 액션 정리
+- **RCA (Root Cause Analysis)**: 근본 원인 분석 — 5 Whys, Fishbone, Fault Tree
+- **Blameless Postmortem**: 무비난 포스트모텀 — 사람이 아닌 시스템의 결함을 찾는 문화
+- **SLI / SLO / SLA**: 서비스 수준 지표 / 목표 / 계약 — 측정값 / 내부 목표 / 외부 약속
+- **Error Budget**: 오류 예산 — 100% − SLO 의 여유 분량 (허용된 다운타임)
+- **SPOF (Single Point of Failure)**: 단일 장애점 — 죽으면 전체 시스템이 죽는 컴포넌트
+- **Runbook**: 운영 매뉴얼 — 장애 대응의 단계별 절차서
+- **Toil**: 반복 운영 부담 — 자동화 가능한 수동 운영 작업
+- **Observability (관측성)**: Logs + Metrics + Traces 의 cross-reference 로 내부 상태 추론
+- **OpenTelemetry (OTel)**: 관측성 데이터 통합 수집의 CNCF 표준
+
 <br/>
 
 ## Q&A 목록
@@ -60,6 +76,14 @@ API의 동작 원리·REST 설계 원칙, SSO의 인증 흐름, JWT 토큰 구�
 
 → [상세 보기](KR_IT_DevOps)
 
+---
+
+### Q12-Q16: SRE & 장애 대응
+
+장애 대응 핵심 지표(MTTR·MTTD·MTBF)와 가용성 산출식, 포스트모텀(Postmortem)·RCA·Blameless 문화, SLO/SLI/SLA 와 Error Budget, SPOF(단일 장애점) 제거·Runbook·Toil, Observability(관측성)의 세 기둥(Logs·Metrics·Traces)과 OpenTelemetry 표준을 정리한다.
+
+→ [상세 보기](KR_IT_SRE)
+
 <br/>
 
 ## 참고 자료
@@ -67,3 +91,5 @@ API의 동작 원리·REST 설계 원칙, SSO의 인증 흐름, JWT 토큰 구�
 - [Git 공식 문서](https://git-scm.com/doc)
 - [Agile Manifesto](https://agilemanifesto.org/)
 - [Terraform 공식 문서](https://developer.hashicorp.com/terraform/docs)
+- [Google SRE Book (무료 공개)](https://sre.google/sre-book/table-of-contents/)
+- [OpenTelemetry 공식 문서](https://opentelemetry.io/docs/)
