@@ -1,0 +1,4 @@
+# Local pre-split snapshots — kept on disk as a safety net, not tracked in the public mirror.
+# The pre-split originals are already preserved in git history (the parent of each
+# "refactor: split ... into detail pages" commit), so these .bak files are redundant in the tree.
+backup/
