@@ -6,13 +6,13 @@
 
 Service Mesh is an infrastructure layer for managing communication between services in distributed applications. In a microservices architecture, an application is composed of several small services that communicate with each other to form a cohesive application. Since this inter-service communication happens over a network, an infrastructure to manage it is necessary.
 
-Service Mesh abstracts and manages the communication between these services, essentially aiding in managing the network infrastructure for inter-service communication. It offers functionalities like distributed tracking, security, logging, and load balancing, which help in handling communication between services safely and efficiently.
+Service Mesh abstracts and manages the communication between these services, essentially aiding in managing the network infrastructure for inter-service communication. It offers functionalities like distributed tracing, security, logging, and load balancing, which help in handling communication between services safely and efficiently.
 
 Implementation of Service Mesh often uses the sidecar pattern, deploying a sidecar container on each service instance and managing communication through it. This container typically consists of a proxy or agent provided by the Service Mesh solution. Popular Service Mesh solutions in Kubernetes environments include Istio and Linkerd.
 
 ##### Key Features of Service Mesh
 
-- **Distributed Tracking**: Facilitates rapid response to issues by tracking and analyzing communication between services.
+- **Distributed Tracing**: Facilitates rapid response to issues by tracking and analyzing communication between services.
 - **Security**: Enhances security through traffic encryption, authentication, authorization, and access control.
 - **Logging**: Logs details of inter-service communication for troubleshooting.
 - **Load Balancing**: Distributes traffic among multiple service instances, ensuring stable service delivery.
@@ -39,7 +39,7 @@ API Gateway is an essential component in microservices architecture, offering va
 
 **API Gateway** acts as a server that mediates communication between clients and backend services. Clients send requests to the backend services via the **API Gateway**, which performs necessary authentication, authorization, and logging before forwarding these requests. **API Gateway** provides a unified entry point, simplifying client-to-backend communication and enhancing security and monitoring.
 
-Conversely, **Service Mesh** manages communication between services within distributed applications. Each service instance has a sidecar container to facilitate inter-service communication. **Service Mesh** offers functionalities like distributed tracking, security, logging, and load balancing to ensure safe and efficient communication between services.
+Conversely, **Service Mesh** manages communication between services within distributed applications. Each service instance has a sidecar container to facilitate inter-service communication. **Service Mesh** offers functionalities like distributed tracing, security, logging, and load balancing to ensure safe and efficient communication between services.
 
 Thus, **API Gateway** mediates communication between clients and backend services, managing and protecting externally accessed services. In contrast, **Service Mesh** handles communication within distributed applications, safeguarding and stabilizing the operation of these applications.
 
@@ -62,6 +62,7 @@ Thus, **API Gateway** mediates communication between clients and backend service
 
 In addition to being used as a web server, load balancer, HTTP cache, and mail proxy, Nginx is one of the most popular reverse proxy servers in the world. It is well known for its high performance, stability, rich feature set, simple configuration, and low resource consumption.
 
+```nginx
 http {
 upstream backend {
 server backend1.example.com weight=5;
@@ -82,6 +83,7 @@ server backend3.example.com;
     }
 
 }
+```
 
 - `upstream backend` defines a group of server backends with different weights (if not specified, each weight is the same). This allows Nginx to distribute the load by not only forwarding traffic to different servers, but also assigning more traffic to servers with higher weights.
 - The `proxy_pass` directive passes the request to the upstream server group.

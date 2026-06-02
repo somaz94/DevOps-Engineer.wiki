@@ -104,6 +104,22 @@ Compares Service Mesh (Istio, Linkerd) vs API Gateway — when to use each — a
 
 → [Details](EN_Net_Services)
 
+---
+
+### Q19-Q23: Packet Analysis & Troubleshooting
+
+Covers Ethernet/IP/TCP header analysis, MTU/MSS mismatch and PMTUD operation, real-world tcpdump/Wireshark troubleshooting, TCP congestion control and window scaling, and writing BPF filters.
+
+→ [Details](EN_Net_Packet_Analysis)
+
+---
+
+### Basics & Reference
+
+Covers HTTP vs HTTPS, OSI/TCP-IP layers, AS/BGP, HTTP methods and status codes, DNS, Service Mesh vs API Gateway, Reverse Proxy, STP/RSTP, Hub & Spoke, IPsec vs SSL/TLS, and a packet-level Kubernetes-vs-EC2 comparison, from the ground up.
+
+→ [Details](EN_Net_Basics)
+
 <br/>
 
 ## Reference

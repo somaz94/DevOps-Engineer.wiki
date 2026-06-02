@@ -53,13 +53,13 @@ There are various types of DNS records. Here are some common examples:
 
 Service Mesh is an infrastructure layer for managing communication between services in distributed applications. In a microservices architecture, an application is composed of several small services that communicate with each other to form a cohesive application. Since this inter-service communication happens over a network, an infrastructure to manage it is necessary.
 
-Service Mesh abstracts and manages the communication between these services, essentially aiding in managing the network infrastructure for inter-service communication. It offers functionalities like distributed tracking, security, logging, and load balancing, which help in handling communication between services safely and efficiently.
+Service Mesh abstracts and manages the communication between these services, essentially aiding in managing the network infrastructure for inter-service communication. It offers functionalities like distributed tracing, security, logging, and load balancing, which help in handling communication between services safely and efficiently.
 
 Implementation of Service Mesh often uses the sidecar pattern, deploying a sidecar container on each service instance and managing communication through it. This container typically consists of a proxy or agent provided by the Service Mesh solution. Popular Service Mesh solutions in Kubernetes environments include Istio and Linkerd.
 
 ##### Key Features of Service Mesh
 
-- **Distributed Tracking**: Facilitates rapid response to issues by tracking and analyzing communication between services.
+- **Distributed Tracing**: Facilitates rapid response to issues by tracking and analyzing communication between services.
 - **Security**: Enhances security through traffic encryption, authentication, authorization, and access control.
 - **Logging**: Logs details of inter-service communication for troubleshooting.
 - **Load Balancing**: Distributes traffic among multiple service instances, ensuring stable service delivery.
@@ -86,7 +86,7 @@ API Gateway is an essential component in microservices architecture, offering va
 
 **API Gateway** acts as a server that mediates communication between clients and backend services. Clients send requests to the backend services via the **API Gateway**, which performs necessary authentication, authorization, and logging before forwarding these requests. **API Gateway** provides a unified entry point, simplifying client-to-backend communication and enhancing security and monitoring.
 
-Conversely, **Service Mesh** manages communication between services within distributed applications. Each service instance has a sidecar container to facilitate inter-service communication. **Service Mesh** offers functionalities like distributed tracking, security, logging, and load balancing to ensure safe and efficient communication between services.
+Conversely, **Service Mesh** manages communication between services within distributed applications. Each service instance has a sidecar container to facilitate inter-service communication. **Service Mesh** offers functionalities like distributed tracing, security, logging, and load balancing to ensure safe and efficient communication between services.
 
 Thus, **API Gateway** mediates communication between clients and backend services, managing and protecting externally accessed services. In contrast, **Service Mesh** handles communication within distributed applications, safeguarding and stabilizing the operation of these applications.
 

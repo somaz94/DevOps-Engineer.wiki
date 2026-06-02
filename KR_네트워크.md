@@ -99,6 +99,14 @@ DNS Recursive vs Iterative Query 과정, DNS 캐시 포이즈닝·DNSSEC 원리,
 
 ---
 
+### Q8-Q9: 서비스 & 프록시
+
+Service Mesh(Istio, Linkerd)와 API Gateway의 선택 기준을 비교하고, Reverse Proxy 아키텍처, 로드밸런싱 알고리즘, SSL termination 패턴을 설명한다.
+
+→ [상세 보기](KR_Net_Services)
+
+---
+
 ### Q19-Q23: 패킷 분석 & 트러블슈팅
 
 Ethernet Frame·IP Packet·TCP Segment 헤더 구조와 실제 패킷 분석, MTU/MSS 불일치·PMTUD 동작 원리, tcpdump·Wireshark 트러블슈팅 실전 시나리오, TCP Congestion Control 알고리즘·Window Scaling, BPF 필터 작성과 성능 최적화를 정리한다.
