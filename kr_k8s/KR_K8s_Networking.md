@@ -96,19 +96,29 @@ Linkerd/Istio 같은 Service Mesh는 이를 자동화하여 애플리케이션 �
 <br/>
 
 ### Q19. AWS LoadBalancer Controller vs Legacy Cloud Provider의 차이는?
-Legacy(in-tree)는 K8s 코어에 포함되어 업데이트가 느리고, Classic LB만 지원한다. 
 
-AWS LoadBalancer Controller(out-of-tree)는 ALB/NLB를 네이티브 지원하고, IP 모드, TargetGroupBinding, WAF 통합, Subnet Discovery(태그 기반), NLB의 Client IP 보존을 제공한다. 
+| | Legacy (in-tree) | AWS LoadBalancer Controller (out-of-tree) |
+|---|---|---|
+| 업데이트 주기 | 느림 (K8s 코어에 종속) | 독립적, 빠름 |
+| LB 지원 | Classic LB만 | ALB + NLB 네이티브 |
+| 기능 | 기본 | IP 모드, TargetGroupBinding, WAF 통합, Subnet Discovery(태그 기반), NLB Client IP 보존 |
 
 Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Service로 NLB 생성 시 Instance/IP 타입을 선택할 수 있다. IP 타입은 Pod IP를 직접 등록하여 노드 홉을 제거한다.
 
 <br/>
 
 ### Q20. 외부 클라이언트 Source IP 확인 방법과 X-Forwarded-For vs Proxy Protocol 차이는?
-- **AWS**: `externalTrafficPolicy: Local` + NLB(Proxy Protocol v2)로 클라이언트 IP 유지. ALB는 X-Forwarded-For 헤더 사용. 
-- **On-Premise**: `externalTrafficPolicy: Local` + MetalLB(Layer2/BGP 모드). 
-- **X-Forwarded-For**: HTTP 헤더, L7에서만 동작, 애플리케이션 파싱 필요, 여러 프록시 거칠 때 체인 형성. 
-- **Proxy Protocol**: TCP 연결 시작 시 바이너리 헤더 전송, L4에서 동작, NGINX/HAProxy 지원, 성능 우수. `externalTrafficPolicy: Local` 은 불균형 문제가 있으므로 Pod가 모든 노드에 고르게 분산되도록 Anti-Affinity 설정이 필요하다.
+- **AWS**: `externalTrafficPolicy: Local` + NLB(Proxy Protocol v2)로 클라이언트 IP 유지. ALB는 `X-Forwarded-For` 헤더 사용. 
+- **On-Premise**: `externalTrafficPolicy: Local` + MetalLB(Layer2/BGP 모드).
+
+| | X-Forwarded-For | Proxy Protocol |
+|---|---|---|
+| 계층 | L7 (HTTP 헤더) | L4 (TCP 연결) |
+| 동작 | 애플리케이션이 직접 파싱, 다중 프록시 시 체인 형성 | 연결 시작 시 바이너리 헤더 전송 |
+| 지원 | 모든 HTTP 프록시 | NGINX, HAProxy, NLB |
+| 성능 | 약간의 오버헤드 | 오버헤드 거의 없음 |
+
+`externalTrafficPolicy: Local` 은 불균형 문제가 있으므로 Pod가 모든 노드에 고르게 분산되도록 Anti-Affinity 설정이 필요하다.
 
 > **💡 용어 설명**: 
 > - 네트워크 심화 질문들(Q11-Q20)에서 사용된 용어들(ARP Proxy, Overlay Network, VXLAN, IPIP, iptables, IPVS, CNI, Calico, BGP, CoreDNS, Ingress Controller, X-Forwarded-For, Proxy Protocol 등)에 대한
@@ -649,5 +659,8 @@ kubectl exec -it my-pod -- ip addr show
 - [Kubernetes Network Deep Dive](https://kubernetes.io/docs/concepts/services-networking/)
 - [CNI Plugin Overview](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/)
 
+---
+
+## 참고
 
 - [← KR_쿠버네티스.md로 돌아가기](KR_쿠버네티스)

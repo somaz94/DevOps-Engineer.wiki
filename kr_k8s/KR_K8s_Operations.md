@@ -213,5 +213,8 @@ Karpenter는 Pod 요구사항(CPU, 메모리, GPU)을 보고 최적의 인스턴
 - Rate Limiting은 `--max-requests-inflight`(기본 400), `--max-mutating-requests-inflight`(기본 200)로 제어한다. 
 - 대규모 클러스터에서 List 요청이 API 서버를 과부하시킬 수 있으므로, Informer의 resync period를 늘리고, Pagination을 사용한다.
 
+---
+
+## 참고
 
 - [← KR_쿠버네티스.md로 돌아가기](KR_쿠버네티스)

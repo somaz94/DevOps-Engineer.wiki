@@ -497,4 +497,8 @@ kubectl run debug --image=busybox -it --rm -- /bin/sh
 
 이러한 장애 상태들을 이해하면 Kubernetes에서 Pod가 실행되지 않는 문제를 빠르게 진단하고 해결할 수 있다.
 
+---
+
+## 참고
+
 - [← KR_쿠버네티스.md로 돌아가기](KR_쿠버네티스)

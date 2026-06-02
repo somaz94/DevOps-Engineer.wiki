@@ -305,5 +305,8 @@ maxUnavailable은 업데이트 중 사용 불가한 Pod 비율이고, maxSurge�
 
 preStop 실행 시간도 terminationGracePeriodSeconds에 포함되므로, 전체 정리 시간을 고려하여 60초 이상으로 설정한다. sleep을 추가하여 Endpoint 업데이트 전파 시간을 확보한다.
 
+---
+
+## 참고
 
 - [← KR_쿠버네티스.md로 돌아가기](KR_쿠버네티스)

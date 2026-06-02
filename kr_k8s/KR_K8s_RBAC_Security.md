@@ -384,5 +384,8 @@ Kubernetes Secret은 기본적으로 etcd에 평문 저장되므로 암호화가
 
 선택 기준: GitOps 환경은 Sealed Secrets, 멀티 클러스터/엔터프라이즈는 External Secrets Operator, 간단한 환경은 etcd 암호화.
 
+---
+
+## 참고
 
 - [← KR_쿠버네티스.md로 돌아가기](KR_쿠버네티스)

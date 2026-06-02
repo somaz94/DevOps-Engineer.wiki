@@ -51,8 +51,46 @@ Probe는 파드 사양에서 구성될 수 있다.
 - **HTTP GET**: Kubernetes는 컨테이너에 대해 HTTP GET 요청을 수행한다. 200~399 범위 내의 응답 코드는 성공을 나타낸다. 기타 응답 코드 또는 제한 시간 내에 연결에 실패하면 실패로 처리된다.
 - **TCP Socket**: Kubernetes는 컨테이너에 대한 TCP 소켓을 열려고 시도한다. 성공은 연결 설정 기능으로 표시되고, 실패는 제한 시간 내에 소켓을 열 수 없는 것으로 표시된다.
 - **exec**: Kubernetes는 컨테이너 내부에서 명령을 실행한다. 성공은 반환 코드 0으로 표시되고 다른 반환 코드는 실패를 나타낸다.
+- **gRPC** (Kubernetes 1.24+ GA): `grpc.health.v1.Health` 프로토콜로 gRPC Health Check를 수행한다. 별도의 HTTP `/healthz` 엔드포인트 없이 gRPC 네이티브 서비스(게임 서버, 마이크로서비스)에 적합하다.
 
-#### Prode 동작 순서
+```yaml
+livenessProbe:
+  grpc:
+    port: 50051
+    service: my-service  # 선택 사항. 생략하면 서버 전체 상태를 확인한다.
+  initialDelaySeconds: 10
+  periodSeconds: 10
+```
+
+#### 프로브 실패 시 동작 비교
+
+| 프로브 | 실패 시 동작 | 영향 범위 | 복구 |
+|--------|-------------|-----------|------|
+| Startup Probe | 컨테이너 재시작 (restartPolicy에 따름) | 컨테이너 | kubelet이 종료 후 재시작 |
+| Liveness Probe | 컨테이너 재시작 | 컨테이너 | kubelet이 종료 후 재시작 |
+| Readiness Probe | Endpoint에서 Pod IP 제거 | 서비스 트래픽 | 프로브 성공 시 자동 복구 |
+
+> **핵심 차이**: Liveness 실패는 컨테이너를 재시작하지만, Readiness 실패는 트래픽만 차단한다.
+
+#### 구성 파라미터
+
+- **initialDelaySeconds**: 컨테이너 시작 후 첫 프로브까지의 대기 시간. 너무 짧으면 정상 컨테이너를 실패로 오판할 수 있다.
+- **timeoutSeconds**: 프로브 응답 최대 대기 시간. 느린 I/O 작업에는 값을 늘린다.
+- **failureThreshold**: 실패로 판정하기까지의 연속 실패 횟수. 민감도를 제어한다.
+- **periodSeconds**: 프로브 간격. 너무 짧으면 시스템 부하가 증가한다.
+
+#### 프레임워크별 권장 값
+
+| 프레임워크 | initialDelaySeconds | periodSeconds | timeoutSeconds | failureThreshold |
+|-----------|-------------------|--------------|---------------|-----------------|
+| Spring Boot | 30~60 | 10 | 5 | 3 |
+| Node.js (NestJS, Express) | 5~10 | 5~10 | 3 | 3 |
+| Go (net/http) | 3~5 | 10 | 3 | 3 |
+| Python (Django, FastAPI) | 10~20 | 10 | 5 | 3 |
+
+> 시작 시간이 예측 불가능한 앱은 `initialDelaySeconds`를 늘리는 대신 Startup Probe를 사용한다.
+
+#### 프로브 동작 순서
 
 Kubernetes 프로브는 파드 사양(일반적으로 .spec.containers[] 필드 아래)에서 구성된다. Pod의 YAML 파일 내에서 각 프로브 유형을 구성하는 방법을 살펴보고 이러한 프로브가 작동하는 순서에 대해 알아본다.
 
@@ -455,5 +493,8 @@ flowchart TB
 - 특정 노드 제외는 nodeName AntiAffinity로 설정한다. 
 - Monitoring Agent(node-exporter), CNI, kube-proxy는 DaemonSet으로 배포하며, 마스터 노드도 포함하려면 Toleration을 추가한다.
 
+---
+
+## 참고
 
 - [← KR_쿠버네티스.md로 돌아가기](KR_쿠버네티스)

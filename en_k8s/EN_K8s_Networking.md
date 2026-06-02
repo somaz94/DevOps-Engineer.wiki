@@ -140,6 +140,8 @@ When creating an ALB via Ingress, fine-grained control is possible through annot
 
 When using `externalTrafficPolicy: Local`, configure Anti-Affinity to distribute Pods evenly across all nodes to avoid traffic imbalance.
 
+> **Key Terms**: ARP Proxy, Overlay Network, VXLAN, IPIP, iptables, IPVS, CNI, Calico, BGP, CoreDNS, Ingress Controller, X-Forwarded-For, Proxy Protocol — refer to the **[Networking](#networking)** glossary section for detailed explanations.
+
 <br/>
 
 ### Q21. Explain the full packet flow from external client to Pod step-by-step.
@@ -152,6 +154,8 @@ When using `externalTrafficPolicy: Local`, configure Anti-Affinity to distribute
 6. **Pod Container Port** reached
 
 **Debugging**: `kubectl logs`, `tcpdump`, `iptables-save`, check Endpoints, validate NetworkPolicy.
+
+> **Key Terms**: ClusterIP, Endpoints, DNAT, IPVS, CNI, veth pair, ARP Proxy, Overlay Network, VXLAN, IPIP, encapsulation, NetworkPolicy — refer to the **[Networking](#networking)** glossary section for detailed explanations.
 
 <br/>
 

@@ -353,5 +353,8 @@ resource "grafana_alert_rule" "high_cpu" {
 
 <br/>
 
+---
+
+## 참고
 
 - [← KR_쿠버네티스.md로 돌아가기](KR_쿠버네티스)
