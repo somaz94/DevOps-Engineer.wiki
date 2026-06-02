@@ -1,6 +1,28 @@
-# 쿠버네티스 네트워크 심화 (Q11-Q21)
+# 쿠버네티스 네트워킹
 
-## 네트워크 심화 (11~20번)
+## 서비스 타입 & ExternalTrafficPolicy (Q6)
+
+### 6. Kubernetes Service Type & ExternalTrafficPoilcy
+
+#### Kubernetes Service Type
+
+Kubernetes에서 서비스는 논리적 Pod 세트와 이에 액세스하는 정책을 정의한다. 서비스 유형은 서비스가 네트워크에 노출되는 방식을 지정한다.
+
+주요 서비스 유형은 다음과 같다.
+
+- **ClusterIP**: 클러스터 내에서만 접속 가능한 서비스를 제공하는 기본 서비스 유형이다.
+- **NodePort**: 정적 포트에서 각 노드의 IP에 대한 서비스를 노출한다. `<NodeIP>:<NodePort>`를 요청하여 클러스터 외부에서 NodePort 서비스에 연결할 수 있다.
+- **LoadBalancer**: 현재 클라우드에 외부 로드 밸런서를 생성하고(지원되는 경우) 고정 외부 IP를 서비스에 할당한다.
+- **ExternalName**: 해당 값과 함께 CNAME 레코드를 반환하여 `externalName` 필드(예: `foo.bar.example.com`)의 콘텐츠에 서비스를 매핑한다.
+
+#### ExternalTrafficPolicy
+
+`externalTrafficPolicy`는 수신 트래픽이 라우팅되는 방식을 제어하는 `​​LoadBalancer` 또는 `NodePort` 유형의 서비스 옵션이다. `Cluster` 또는 `Local`이라는 두 가지 값을 가질 수 있다.
+
+- **Cluster**: 트래픽은 임의의 노드로 라우팅되며, 해당 노드에 서비스용 Pod가 없으면 트래픽은 있는 노드로 전달된다. 이로 인해 추가 홉이 발생하고 소스 IP 주소가 모호해질 수 있다.
+- **Local**: 트래픽은 서비스용 Pod가 있는 노드로만 라우팅된다. 트래픽이 파드 없이 노드에 도달하면 전달되지 않고 삭제된다. 이렇게 하면 원래 소스 IP 주소가 유지되지만 파드 전체에 트래픽이 고르지 않게 분산될 수 있다.
+
+## 네트워크 심화 (11~21번)
 
 <br/>
 
@@ -391,6 +413,241 @@ ip -6 route show
 ```
 
 <br/>
+
+
+---
+
+## 네트워크 패킷 흐름 (외부 → 클러스터)
+
+### 19. Kubernetes Network Packet Flow (외부 → 클러스터)
+
+Kubernetes 클러스터로 외부 트래픽이 전달되는 과정을 이해하면 네트워킹 문제를 효과적으로 디버깅할 수 있다. 패킷이 외부에서 Pod까지 전달되는 전체 흐름을 단계별로 살펴보자.
+
+#### 패킷 흐름 단계
+
+```mermaid
+graph LR
+    A[External Traffic] --> B[Ingress Controller / LoadBalancer]
+    B --> C[Service ClusterIP]
+    C --> D[kube-proxy iptables/IPVS]
+    D --> E[CNI Network]
+    E --> F[Pod Container Port]
+    
+    D -.DNAT.-> E
+    E -.Overlay Network.-> F
+```
+
+#### 1. 외부 트래픽 진입점
+
+외부 트래픽은 먼저 **Ingress Controller** 또는 **LoadBalancer**를 통해 클러스터로 진입한다.
+
+- **Ingress Controller**: HTTP/HTTPS 트래픽을 처리하며, 도메인 기반 라우팅을 제공한다.
+  - 예: NGINX Ingress, Traefik, HAProxy
+- **LoadBalancer**: 클라우드 환경에서 제공하는 외부 로드 밸런서
+  - 예: AWS ELB, GCP Load Balancer, Azure Load Balancer
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80
+      targetPort: 8080
+  selector:
+    app: my-app
+```
+
+#### 2. Service 객체로 전달
+
+트래픽은 **Service** 객체의 **ClusterIP**로 전달된다.
+
+- **ClusterIP**는 실제 물리적 IP가 아닌 **가상 IP(Virtual IP)**이다.
+- 이 가상 IP는 클러스터 내부에서만 유효하며, 실제 네트워크 인터페이스에 할당되지 않는다.
+- Service는 Selector를 통해 매칭되는 Pod들을 찾고, 이들의 IP를 **Endpoints** 객체로 관리한다.
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  selector:
+    app: my-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: ClusterIP
+```
+
+#### 3. kube-proxy에 의한 패킷 라우팅
+
+**kube-proxy**가 각 노드에서 iptables 또는 IPVS 규칙을 관리하며, Service IP로 오는 패킷을 실제 Pod IP로 변환한다.
+
+##### kube-proxy 동작 모드
+
+- **iptables 모드** (기본값):
+  - Service IP를 Pod IP로 **DNAT(Destination NAT)** 변환
+  - 랜덤 방식으로 Pod 선택
+  - 대규모 클러스터에서는 성능 저하 가능성
+
+- **IPVS 모드**:
+  - Linux 커널의 IPVS(IP Virtual Server) 활용
+  - 더 효율적인 로드 밸런싱 알고리즘 제공
+  - 대규모 클러스터에 적합
+
+```bash
+# kube-proxy 모드 확인
+kubectl get configmap kube-proxy -n kube-system -o yaml | grep mode
+
+# iptables 규칙 확인 (노드에서 실행)
+sudo iptables -t nat -L -n | grep my-service
+```
+
+#### 4. CNI를 통한 Pod 네트워크 전달
+
+**CNI(Container Network Interface)** 가 구성한 네트워크를 통해 해당 Pod의 Container 포트로 패킷이 전달된다.
+
+##### CNI 역할
+
+- Pod에 IP 주소 할당
+- Pod 간 네트워크 연결 구성
+- 네트워크 정책(NetworkPolicy) 적용
+
+##### 주요 CNI 플러그인
+
+- **Calico**: NetworkPolicy 지원, 확장성 우수
+- **Flannel**: 간단한 오버레이 네트워크
+- **Weave Net**: 암호화 지원
+- **Cilium**: eBPF 기반, 고성능
+
+```yaml
+# NetworkPolicy 예제
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-frontend
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: frontend
+      ports:
+        - protocol: TCP
+          port: 8080
+```
+
+#### 5. 노드 간 통신 (Overlay Network)
+
+Pod가 다른 노드에 있는 경우, **Overlay 네트워크**를 통해 노드 간 통신이 이루어진다.
+
+##### Overlay Network 기술
+
+- **VXLAN**: 가장 일반적으로 사용되는 오버레이 프로토콜
+- **IPIP**: IP-in-IP 터널링
+- **WireGuard**: 암호화된 터널링
+
+```bash
+# VXLAN 인터페이스 확인
+ip -d link show type vxlan
+
+# CNI 설정 확인
+cat /etc/cni/net.d/10-calico.conflist
+```
+
+#### 일반적인 네트워킹 문제와 디버깅
+
+##### 1. Service Endpoints 문제
+
+Service가 Selector와 매칭되는 Pod가 없으면 Endpoints가 생성되지 않아 **503 에러** 발생
+
+```bash
+# Endpoints 확인
+kubectl get endpoints my-service
+
+# Service와 Pod Selector 매칭 확인
+kubectl get pods -l app=my-app
+```
+
+##### 2. NetworkPolicy로 인한 통신 차단
+
+NetworkPolicy 설정으로 Pod 간 트래픽이 차단될 수 있다.
+
+```bash
+# NetworkPolicy 확인
+kubectl get networkpolicies
+
+# NetworkPolicy 상세 확인
+kubectl describe networkpolicy allow-from-frontend
+```
+
+##### 3. CNI 문제
+
+CNI 장애 시 노드 간 통신이 불가능하다.
+
+```bash
+# CNI Pod 상태 확인 (Calico 예시)
+kubectl get pods -n kube-system | grep calico
+
+# CNI 로그 확인
+kubectl logs -n kube-system calico-node-xxxxx
+```
+
+##### 4. kube-proxy 장애
+
+kube-proxy 장애 시 Service 라우팅이 불가능하다.
+
+```bash
+# kube-proxy Pod 상태 확인
+kubectl get pods -n kube-system | grep kube-proxy
+
+# kube-proxy 로그 확인
+kubectl logs -n kube-system kube-proxy-xxxxx
+```
+
+#### 패킷 흐름 디버깅 도구
+
+```bash
+# 1. Pod 연결 테스트
+kubectl exec -it my-pod -- curl http://my-service:80
+
+# 2. DNS 확인
+kubectl exec -it my-pod -- nslookup my-service
+
+# 3. 네트워크 추적 (tcpdump)
+kubectl exec -it my-pod -- tcpdump -i any -n port 8080
+
+# 4. Service 상세 정보
+kubectl describe service my-service
+
+# 5. Pod 네트워크 인터페이스 확인
+kubectl exec -it my-pod -- ip addr show
+```
+
+#### 전체 패킷 흐름 요약
+
+1. **External Traffic** → Ingress/LoadBalancer로 진입
+2. **Ingress/LoadBalancer** → Service ClusterIP로 라우팅
+3. **Service (Virtual IP)** → kube-proxy가 인식
+4. **kube-proxy** → iptables/IPVS 규칙으로 Pod IP로 DNAT 변환
+5. **CNI Network** → Pod가 있는 노드로 패킷 전달 (필요시 Overlay Network)
+6. **Pod Container Port** → 최종 목적지 도착
+
+이 흐름을 이해하면 Kubernetes 네트워킹 문제를 체계적으로 디버깅할 수 있으며, 각 단계에서 발생할 수 있는 문제를 빠르게 파악할 수 있다.
+
+#### Reference
+
+- [Kubernetes Network Deep Dive](https://kubernetes.io/docs/concepts/services-networking/)
+- [CNI Plugin Overview](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/)
 
 
 - [← KR_쿠버네티스.md로 돌아가기](KR_쿠버네티스)

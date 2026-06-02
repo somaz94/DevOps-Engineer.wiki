@@ -1,9 +1,6 @@
 # Kubernetes Basics
 
-Certainly! Here's the provided information about Kubernetes and container orchestration, translated into English and formatted in a code block:
-
-markdown
-Copy code
+A practical introduction to Kubernetes — why it exists, its core components, and how a Pod is created from `kubectl` to a running container.
 
 ### Why Use Kubernetes?
 

@@ -98,25 +98,49 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 
 ## Q&A 목록
 
-### Q1-Q10: 핵심 개념
+### Q1-Q3: 기본 개념
 
-Pod 생성 흐름(API Server → etcd → Scheduler → kubelet)부터 RBAC·API Group 구조, HPA 스케일링 알고리즘, Probe 최적 설정, RollingUpdate 전략, Graceful Shutdown의 preStop Hook까지 쿠버네티스 운영의 핵심 개념을 다룬다.
+쿠버네티스를 사용하는 이유(오케스트레이션, 확장, 고가용성, 자가 치유), Control Plane·Node 구성요소의 역할, 그리고 API Server → etcd → Scheduler → kubelet → Container Runtime으로 이어지는 Pod 생성 전체 흐름을 다룬다. 핵심 개념 면접 Q&A(Q1-Q10) 요약도 함께 정리한다.
 
-→ [상세 보기](KR_K8s_Core)
-
----
-
-### Q11-Q21: 네트워크 심화
-
-같은 노드 내 ARP Proxy 동작, VXLAN 캡슐화, iptables vs IPVS, kube-proxy DNAT/SNAT 체인, CoreDNS·ndots, Calico BGP, Ingress Controller 비교(NGINX/Traefik/Istio), CNI IPAM, MTU 불일치, Dual-Stack 등 쿠버네티스 네트워크 내부 동작을 심층 분석한다.
-
-→ [상세 보기](KR_K8s_Network)
+→ [상세 보기](KR_K8s_Basics)
 
 ---
 
-### Q22-Q30: 고급 운영
+### Q4-Q5, Q11, Q13: RBAC · 보안 · Service Account
 
-etcd Compaction·Defragmentation 자동화, Control Plane HA, PDB 설정, QoS·OOMKilled 해결, Cluster Autoscaler vs Karpenter, StatefulSet PV 관리, CronJob·DaemonSet 운영, Admission Webhook 구현 등 프로덕션 운영에 필요한 고급 주제를 다룬다.
+API Group 구조(Core vs Named), Role/ClusterRole/RoleBinding 기반 RBAC, Secret 관리, Pod 보안 컨텍스트와 Capability, ServiceAccount의 토큰 기반 API 서버 인증을 설명한다. PSS/PSA, NetworkPolicy Egress, IRSA, 이미지 보안 스캔, Sealed Secrets vs External Secrets Operator 등 심화 보안 Q&A(Q36-Q40)를 포함한다.
+
+→ [상세 보기](KR_K8s_RBAC_Security)
+
+---
+
+### Q6, Q11-Q21: 서비스 타입 & 네트워크 심화
+
+Service 타입(ClusterIP/NodePort/LoadBalancer/ExternalName)과 ExternalTrafficPolicy부터, 같은 노드 내 ARP Proxy, VXLAN 캡슐화, iptables vs IPVS, kube-proxy DNAT/SNAT 체인, CoreDNS·ndots, Calico BGP, mTLS, Ingress Controller 비교(NGINX/Traefik/Istio), CNI IPAM, MTU 불일치, NodePort SNAT, Dual-Stack, 외부→Pod 전체 패킷 흐름까지 네트워크 내부 동작을 심층 분석한다.
+
+→ [상세 보기](KR_K8s_Networking)
+
+---
+
+### Q7: PV & 스토리지
+
+PV/PVC 바인딩 생명주기, StorageClass 동적 프로비저닝, CSI 드라이버, 접근 모드(RWO/ROX/RWX), Reclaim Policy(Retain/Delete), 볼륨 유형(블록/파일/오브젝트, hostPath/emptyDir)을 다룬다.
+
+→ [상세 보기](KR_K8s_Storage)
+
+---
+
+### Q8-Q10, Q12, Q14-Q15: 워크로드 & 스케줄링
+
+HPA/VPA/CA 오토스케일링, Liveness/Readiness/Startup Probe 구성, Affinity/Anti-Affinity/Taint/Toleration 스케줄링, Operator 패턴, CRD 정의, Owner Reference·Finalizer 기반 Garbage Collection을 다룬다. StatefulSet·CronJob·DaemonSet 운영 Q&A를 함께 정리한다.
+
+→ [상세 보기](KR_K8s_Workloads)
+
+---
+
+### Q16-Q18: 운영 & 배포
+
+Graceful Shutdown(SIGTERM → preStop Hook → terminationGracePeriodSeconds → SIGKILL), imagePullPolicy(Always/IfNotPresent/Never), 배포 전략(RollingUpdate/Recreate)을 설명한다. etcd Compaction·Defragmentation, Control Plane HA, PDB, QoS·OOMKilled, Cluster Autoscaler vs Karpenter, Admission Webhook, API Priority & Fairness 등 인프라 운영 Q&A(Q22-Q30)를 포함한다.
 
 → [상세 보기](KR_K8s_Operations)
 
@@ -124,17 +148,9 @@ etcd Compaction·Defragmentation 자동화, Control Plane HA, PDB 설정, QoS·O
 
 ### Q31-Q35: 트러블슈팅 실전
 
-CPU Throttling(CFS Quota), DNS 해석 지연(ndots=5), ImagePullBackOff·Private Registry 인증, Node NotReady 복구 절차, PV Terminating 상태 해제 등 현장에서 자주 발생하는 장애를 원인부터 해결까지 단계별로 정리한다.
+CPU Throttling(CFS Quota), DNS 해석 지연(ndots=5), ImagePullBackOff·Private Registry 인증, Node NotReady 복구 절차, PV Terminating 상태 해제 등 현장에서 자주 발생하는 장애를 원인부터 해결까지 단계별로 정리한다. Pod 장애 상태(ImagePullBackOff/CrashLoopBackOff/CreateContainerConfigError/Pending) 종합 정리를 포함한다.
 
 → [상세 보기](KR_K8s_Troubleshooting)
-
----
-
-### Q36-Q40: 보안 & 컴플라이언스
-
-PSS·PSA의 enforce/audit/warn 모드, NetworkPolicy Egress·DNS 허용 패턴, IRSA 동작 원리, 컨테이너 보안 스캔과 Admission Controller 통합, Sealed Secrets vs External Secrets Operator를 비교하며 클러스터 보안을 강화하는 방법을 정리한다.
-
-→ [상세 보기](KR_K8s_Security)
 
 ---
 
@@ -151,14 +167,6 @@ Prometheus Service Discovery·relabel_configs, OpenTelemetry Collector 구성, K
 Pod Priority·Preemption, Topology Spread Constraints vs Pod Anti-Affinity, Taint Effect(NoSchedule/PreferNoSchedule/NoExecute), Scheduler Profile·Multiple Schedulers, 1000+ 노드 대규모 클러스터 성능 튜닝 포인트를 실무 관점에서 정리한다.
 
 → [상세 보기](KR_K8s_Scheduling)
-
----
-
-### 기본 개념
-
-쿠버네티스를 사용하는 이유부터 구성요소, Pod 생성 방식, RBAC, PV/PVC, Autoscaling, Probe, Affinity, 보안, Operator, CRD, Graceful Shutdown, Deployment Strategy, 네트워크 패킷 흐름까지 기본기를 체계적으로 정리한다.
-
-→ [상세 보기](KR_K8s_Basics)
 
 <br/>
 
