@@ -47,7 +47,7 @@ chmod 600 ~/.ssh/id_rsa # rw-------
 ```bash
 cat /etc/passwd
 root:x:0:0:root:/root:/bin/bash
-somaz:x:1000:1000:Somaz User:/home/somaz:/bin/bash
+exampleuser:x:1000:1000:Example User:/home/exampleuser:/bin/bash
  │   │ │   │   │         │            └─ 기본 셸
  │   │ │   │   │         └─ 홈 디렉터리
  │   │ │   │   └─ GECOS (사용자 설명)

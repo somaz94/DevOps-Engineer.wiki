@@ -99,7 +99,7 @@ The `/etc/skel` directory is the "template" directory on Linux/Unix systems, inc
 For example, if you want all new users to receive a `.bashrc` file that customizes their prompt, you can place the `.bashrc` file in `/etc/skel`. When you create a new user, this `.bashrc` file is copied to the home directory, and the user automatically gets a customized prompt.
 
 ```bash
-somaz@/etc/skel$ ls -al
+exampleuser@/etc/skel$ ls -al
 total 20
 drwxr-xr-x 2 root root 4096 Apr 21 2022 .
 drwxr-xr-x 119 root root 4096 Oct 24 17:25 ..
@@ -113,10 +113,10 @@ drwxr-xr-x 119 root root 4096 Oct 24 17:25 ..
 Use `useradd` with the `-m` option, or when you create a new user using `adduser`, files and directories in `/etc/skel` are automatically copied to the new user's home directory.
 
 ```bash
-sudo useradd -m somaz
+sudo useradd -m exampleuser
 ```
 
-- This command creates a new user `somaz` and the contents of `/etc/skel` are copied to `/home/somaz`.
+- This command creates a new user `exampleuser` and the contents of `/etc/skel` are copied to `/home/exampleuser`.
 - Unless you use the `-m` option (or the equivalent in another tool), the user's home directory will not be created, and the contents of `/etc/skel` will not be copied.
 
 #### How to apply /etc/skel to an already created user
@@ -125,11 +125,11 @@ Sometimes, due to a mistake or not adding the `-m` option, or an error, the home
 
 ```bash
 sudo su -
-sudo mkdir /home/somaz
-sudo cp -r /etc/skel/. /home/somaz
-sudo chown -R somaz:somaz /home/somaz
+sudo mkdir /home/exampleuser
+sudo cp -r /etc/skel/. /home/exampleuser
+sudo chown -R exampleuser:exampleuser /home/exampleuser
 # Edit /etc/passwd
-somaz:x:1001:1001::/home/somaz:/bin/sh -> somaz:x:1001:1001::/home/somaz:/bin/bash
+exampleuser:x:1001:1001::/home/exampleuser:/bin/sh -> exampleuser:x:1001:1001::/home/exampleuser:/bin/bash
 ```
 
 - When applied as above, the home directory is created normally, the bash shell is applied, and all files in `/etc/skel` are copied to the home directory.
