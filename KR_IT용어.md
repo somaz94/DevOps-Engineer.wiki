@@ -50,6 +50,47 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 - **Observability (관측성)**: Logs + Metrics + Traces 의 cross-reference 로 내부 상태 추론
 - **OpenTelemetry (OTel)**: 관측성 데이터 통합 수집의 CNCF 표준
 
+### 보안
+
+- **Zero Trust (제로트러스트)**: "절대 신뢰하지 않고 항상 검증" — 네트워크 위치와 무관하게 모든 요청을 인증·인가
+- **DevSecOps**: 파이프라인 전 단계에 보안을 통합하는 shift-left 보안 문화
+- **Least Privilege (최소 권한)**: 작업에 필요한 최소한의 권한만 부여
+- **RBAC (Role-Based Access Control)**: 역할 기반 접근 제어 — 사용자가 아닌 역할에 권한 부여
+- **mTLS (Mutual TLS)**: 클라이언트·서버 양방향 인증서 검증
+- **OAuth 2.0 / OIDC**: 위임 인가(OAuth) / 그 위의 인증 레이어(OIDC) — SSO·JWT 의 표준 기반
+- **Secret Management**: 토큰·키·비밀번호의 안전한 보관·주입 (Vault, Sealed Secrets)
+- **SBOM (Software Bill of Materials)**: 소프트웨어 구성요소 목록 — 공급망 취약점 추적
+- **Supply Chain Security**: 빌드·서명·검증 무결성 (SLSA, Sigstore/cosign)
+- **SAST / DAST**: 정적 코드 분석 / 실행 중 동적 분석
+- **CVE / CVSS**: 공개 취약점 식별자 / 심각도 점수 (0~10)
+
+### 배포 전략
+
+- **Blue-Green Deployment**: 두 환경(Blue/Green)을 두고 트래픽을 일괄 전환
+- **Canary Deployment**: 소수 트래픽에 먼저 배포 후 점진 확대
+- **Rolling Update**: 인스턴스를 하나씩 교체하며 무중단 배포
+- **Feature Flag (기능 플래그)**: 배포와 출시를 분리 — 코드 배포 후 런타임 토글로 기능 노출 제어
+- **GitOps**: Git 을 유일한 신뢰 소스(SSOT)로 삼는 선언적 배포 (ArgoCD, Flux)
+- **Progressive Delivery**: 메트릭 기반 자동 분석으로 점진 배포·자동 롤백
+
+### 신뢰성 패턴
+
+- **Circuit Breaker (서킷 브레이커)**: 장애 전파 차단 — 실패 임계치 초과 시 호출 차단
+- **Rate Limiting (속도 제한)**: 단위 시간당 요청 수 제한 (Token Bucket, Leaky Bucket)
+- **Idempotency (멱등성)**: 같은 요청을 여러 번 보내도 결과가 동일
+- **Graceful Shutdown**: 진행 중 요청을 마치고 안전하게 종료 (SIGTERM 처리)
+- **Retry & Backoff**: 재시도 + 지수 백오프 + 지터로 thundering herd 회피
+- **Chaos Engineering**: 의도적 장애 주입으로 약점을 사전 발견
+
+### 아키텍처
+
+- **Monolith vs Microservices**: 단일 배포 단위 vs 독립 배포되는 작은 서비스들
+- **Serverless / FaaS**: 서버 관리 없이 이벤트 단위로 실행 (Lambda, Cloud Functions)
+- **12-Factor App**: 클라우드 네이티브 앱의 12가지 설계 원칙
+- **API Gateway**: 클라이언트의 단일 진입점 — 라우팅·인증·속도 제한 통합
+- **Service Mesh**: 서비스 간 통신 인프라 레이어 (Istio, Linkerd)
+- **Event-Driven Architecture**: 이벤트 기반 비동기 통신 (Kafka, RabbitMQ)
+
 <br/>
 
 ## Q&A 목록
@@ -84,6 +125,38 @@ API의 동작 원리·REST 설계 원칙, SSO의 인증 흐름, JWT 토큰 구�
 
 → [상세 보기](KR_IT_SRE)
 
+---
+
+### Q17-Q22: 보안
+
+제로트러스트(Zero Trust)의 핵심 원칙과 적용, RBAC·최소 권한·IAM, mTLS·PKI 기반 통신 암호화, OAuth 2.0·OIDC 인증/인가 흐름, Secret Management(Vault) 전략, 공급망 보안(SBOM·SLSA·Sigstore)과 SAST/DAST·CVE/CVSS, DevSecOps shift-left 문화를 정리한다.
+
+→ [상세 보기](KR_IT_Security)
+
+---
+
+### Q23-Q26: 배포 전략
+
+Blue-Green·Canary·Rolling Update 배포 방식의 트레이드오프, Feature Flag 로 배포와 출시를 분리하는 전략, GitOps(ArgoCD·Flux)의 선언적 배포 모델, Progressive Delivery 의 메트릭 기반 자동 분석·롤백을 다룬다.
+
+→ [상세 보기](KR_IT_Deploy)
+
+---
+
+### Q27-Q30: 신뢰성 패턴
+
+Circuit Breaker 로 장애 전파를 차단하고 Rate Limiting 으로 과부하를 막는 방법, Idempotency(멱등성) 보장과 재시도 안전성, Graceful Shutdown·Retry/Backoff·지터, Chaos Engineering 으로 약점을 사전 발견하는 실천법을 정리한다.
+
+→ [상세 보기](KR_IT_Reliability)
+
+---
+
+### Q31-Q35: 아키텍처
+
+Monolith 와 Microservices 의 트레이드오프, Serverless/FaaS 의 실행 모델과 한계, 12-Factor App 의 12가지 원칙, API Gateway 와 Service Mesh 의 역할 분담, Event-Driven Architecture 의 비동기 통신 패턴을 다룬다.
+
+→ [상세 보기](KR_IT_Architecture)
+
 <br/>
 
 ## 참고 자료
@@ -93,3 +166,7 @@ API의 동작 원리·REST 설계 원칙, SSO의 인증 흐름, JWT 토큰 구�
 - [Terraform 공식 문서](https://developer.hashicorp.com/terraform/docs)
 - [Google SRE Book (무료 공개)](https://sre.google/sre-book/table-of-contents/)
 - [OpenTelemetry 공식 문서](https://opentelemetry.io/docs/)
+- [NIST SP 800-207 Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/)
+- [The Twelve-Factor App](https://12factor.net/)
+- [OpenGitOps Principles](https://opengitops.dev/)
