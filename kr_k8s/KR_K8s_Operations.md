@@ -1,4 +1,4 @@
-# 쿠버네티스 운영
+# Kubernetes 운영
 
 ### 16. Kubernetes Graceful Shutdown
 

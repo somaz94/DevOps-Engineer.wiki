@@ -1,6 +1,6 @@
-# 쿠버네티스 기본 개념
+# Kubernetes 기본 개념
 
-### 1. 왜 쿠버네티스를 사용해야 할까?
+### 1. 왜 Kubernetes를 사용해야 할까?
 
 Kubernetes를 사용하면서도 **"왜 Kubernetes를 사용해야 할까?"** 에 대한 의문점에 대해서 크게 생각해본 적이 없었다.
 
@@ -116,7 +116,7 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 ##### DNS 서비스(ex: CoreDNS)
 
 - Kubernetes 클러스터에 DNS 서비스를 제공하여 서비스 및 Pod 이름을 IP 주소로 변환한다.
-- Pod가 생성되면 IP 주소와 DNS 이름을 얻는다. `CoreDNS`는 레코드를 업데이트하여 클러스터 내의 DNS 이름을 통해 Pod에 액세스할 수 있도록 한다.
+- Pod가 생성되면 IP 주소와 DNS 이름을 얻는다. `CoreDNS`는 레코드를 업데이트하여 클러스터 내의 DNS 이름으로 Pod에 액세스할 수 있다.
 
 
 
@@ -129,7 +129,7 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 
 ##### Addon
 
-- `Addon`은 쿠버네티스 리소스(데몬셋, 디폴로이먼트 등)을 이용하여 클러스터 기능을 구현한다.
+- `Addon`은 Kubernetes 리소스(데몬셋, 디폴로이먼트 등)을 이용하여 클러스터 기능을 구현한다.
 - 클러스터 단위의 기능을 제공하기 때문에 애드온에 대한 네임스페이스 리소스는 kube-system 네임스페이스에 속한다.
 
 #### Reference
@@ -148,11 +148,11 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 2. **kube-apiserver (Processing)**:
 
    - API 서버가 배포 요청을 받는다.
-   - 쿠버네티스 데이터베이스에 배포 세부 정보(객체 정의)를 유지한다.
+   - Kubernetes 데이터베이스에 배포 세부 정보(객체 정의)를 유지한다.
 
 3. **etcd (Data Storage)**:
 
-   - etcd는 쿠버네티스에서 구성 및 상태 정보를 포함한 데이터를 지속적으로 저장하는데 사용되는 고가용성 키-값 저장소이다.
+   - etcd는 Kubernetes에서 구성 및 상태 정보를 포함한 데이터를 지속적으로 저장하는데 사용되는 고가용성 키-값 저장소이다.
    - 배포 리소스가 etcd에 저장되면 컨트롤러 매니저에게 알림이 전송된다.
 
 4. **kube-controller-manager (Resource Creation)**:
@@ -175,7 +175,7 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 
    - 배포가 여러 복제본을 지정하는 경우, 각 작업은 etcd에서 `scheduled`으로 표시된다.
    - `kubelet`은 pod 템플릿을 검색하고 컨테이너 런타임 인터페이스(CRI) 데몬에게 컨테이너 생성을 지시한다.
-   - `kubelet`에 의해 호출되어 Pod 내의 컨테이너를 생성 한다.
+   - `kubelet`이 호출하여 Pod 내의 컨테이너를 생성한다.
 
 8. **kubelet (Status Update)**:
    - CRI 데몬 작업이 완료되면 `kubelet`은 `readiness` 및 `liveness` 프로브 검사를 수행한다.

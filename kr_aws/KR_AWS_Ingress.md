@@ -11,7 +11,7 @@
 
 - `alb.ingress.kubernetes.io/group.name` 어노테이션을 사용하여 그룹 이름을 정의한다.
 - 동일한 그룹 이름을 가진 ingress 리소스는 하나의 ALB를 공유하게 된다.
-- ingress group에 할당된 ALB는 `ingress.k8s.aws/stack` 이이는 AWS 태그를 검색하여 찾는다.(리스너 규칙의 태그로 되어있음) 이 태그의 값으로 IngressGroup의 이름을 가지게 된다.
+- ingress group에 할당된 ALB는 `ingress.k8s.aws/stack` AWS 태그를 검색하여 찾는다(이 태그는 리스너 규칙에 설정되어 있음). 이 태그의 값이 곧 IngressGroup의 이름이 된다.
 - ingress group을 사용하지 않은 리소스들은 태그 값은 `namespace/ingressname` 형식으로 설정한다.
 - ingress 리소스에 할당된 groupName을 변경하면, Ingress는 기존 그룹에서 새로운 IngressGroup으로 이동하게 되며, 새로운 IngressGroup의 ALB에서 관리된다.
 - 만약 새로운 IngressGroup에 ALB가 없다면, 새로운 ALB가 자동으로 생성된다.
@@ -246,7 +246,7 @@ spec:
 ### 5. Ingress Access Control
 - `alb.ingress.kubernetes.io/scheme`
   - AWS Application Load Balancer(ALB)와 함께 Kubernetes Ingress 구성에서 로드 밸런서 Access 유형을 정의하는 데 사용한다. 이 주석은 ALB가 인터넷 연결(퍼블릭)인지 내부(프라이빗)인지 여부를 AWS에 알려준다.
-  - `internet-facing`: 인터넷을 통해 ALB에 공개적으로 액세스할 수 있도록 한다.
+  - `internet-facing`: 인터넷을 통해 ALB에 공개적으로 액세스할 수 있다.
   - `internal`: ALB가 VPC 또는 연결된 네트워크 내에서만 액세스 가능하도록 제한하여 비공개로 만든다.
 - `alb.ingress.kubernetes.io/inbound-cidrs`
   - 지정된 IP 범위(CIDR)만 연결하도록 허용하여 ALB에 대한 액세스를 제한한다.

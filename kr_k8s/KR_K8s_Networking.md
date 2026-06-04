@@ -1,4 +1,4 @@
-# 쿠버네티스 네트워킹
+# Kubernetes 네트워킹
 
 ## 서비스 타입 & ExternalTrafficPolicy (Q6)
 

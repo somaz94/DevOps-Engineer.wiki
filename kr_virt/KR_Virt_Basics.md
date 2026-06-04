@@ -10,7 +10,7 @@
 
 #### RAID와 LVM
 
-RAID 및 LVM과의 비교는 IT 인프라의 더 넓은 범위 내에서 가상화를 상황화하는 데 도움이 된다.
+RAID 및 LVM과 비교해 보면 가상화를 IT 인프라 전체 맥락 속에서 더 잘 이해할 수 있다.
 
 **RAID(Redundant Array of Independent Disks)**: 이 기술은 향상된 중복성과 성능을 위해 하드 드라이브와 같은 여러 물리적 저장 장치를 단일 논리 장치로 결합한다. 일반적으로 Windows 시스템과 연관되어 있지만 RAID는 Windows 시스템에만 국한되지 않으며 다양한 환경에서 구현될 수 있다.
 
