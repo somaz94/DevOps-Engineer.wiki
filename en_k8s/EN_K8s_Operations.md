@@ -143,6 +143,50 @@ spec:
 
 ---
 
+### Q31. (Real case) On ALB + Karpenter, how did you fix nodes never being reclaimed after `rollout restart`?
+
+> One-line answer: **It was not a single bug but the interaction of three settings (NodePool policy, deploy strategy, resource request); I guarded both ends of ALB register/deregister to stay zero-downtime while reclaiming the leftover node.**
+
+**① Symptom**
+- A single `kubectl rollout restart` added one node that was never reclaimed after the rollout finished.
+
+**② Root cause (interacting settings)**
+- NodePool `consolidationPolicy: WhenEmpty` → a node with even one Pod left is never reclaimed.
+- `maxSurge: 1` + oversized memory request (2Gi vs. measured idle ~101Mi, ~20x) → the surge Pod wakes a new node, and after the rollout Pods straddle the old and new nodes → neither is empty → it persists.
+
+**③ Debunk "sessions get dropped" first**
+- The app is stateless HTTP (Fastify) with sessions in Redis → session STATE survives a Pod kill.
+- The real cause is not session loss but **502s from ALB still routing to a dying Pod**.
+
+**④ Fix — guard both ends of ALB register/deregister** (interview key: "each mechanism guards a different window")
+
+| Mechanism | Window guarded | Role |
+|-----------|----------------|------|
+| preStop `sleep 35` + `grace 60` | shutdown (Pod leaving) | Keep Pod alive until ALB deregister completes → preserve in-flight |
+| `deregistration_delay=30` (ingress) | shutdown | Cut draining from default 300s → 30s (requires `target-type: ip`) |
+| Readiness Gate (namespace label) | startup (Pod entering) | Hold new Pod NotReady until its ALB target is healthy → block premature cutover |
+| RollingUpdate strategy | replace pace | Small `maxSurge:1` (+1 node) / Large `maxSurge:0 + maxUnavailable:20~25%` (zero node growth). maxSurge as absolute value (never percent) |
+| PDB `minAvailable:1` (replica≥2) | availability | Keep Ready Pods above 0 during consolidation/evict |
+
+**⑤ Timing invariants that must hold**
+- `preStop(35) > ALB dereg(30)` → if the Pod dies before dereg ends, 502 again.
+- `grace(60) > preStop(35)` → so preStop isn't truncated.
+- `grace − preStop(25) ≥ app shutdown time` → headroom to clean up after SIGTERM.
+
+**⑥ Root prevention**
+- Switch NodePool to `WhenEmptyOrUnderutilized + consolidateAfter: 5m` (actively reclaim spare nodes; 5m avoids churn).
+- Right-size memory request 2Gi → 512Mi → better bin-packing removes the straddle itself.
+
+**⑦ Verification (for follow-up questions)**
+- Health loop (`curl` every 0.2s) confirms **0 × 502** during rollout/restart.
+- Confirm the readiness gate holds new Pods NotReady until healthy.
+- Track node count returning to baseline after `consolidateAfter`.
+- Classify per-domain responses with curl → most 404s and SPA catch-all 200s are *intended behavior*; isolate only the real failures.
+
+> Caveat: preStop is best-effort — guaranteed only for voluntary disruptions (rolling/drain/consolidation), not hard crashes / SIGKILL paths. Watch for distroless images lacking `/bin/sh`.
+
+---
+
 ## Reference
 
 - [← Back to EN_Kubernetes](EN_Kubernetes)

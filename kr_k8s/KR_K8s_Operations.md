@@ -215,6 +215,50 @@ Karpenter는 Pod 요구사항(CPU, 메모리, GPU)을 보고 최적의 인스턴
 
 ---
 
+### Q31. (실전) ALB + Karpenter 환경에서 `rollout restart` 후 노드가 회수되지 않는 문제를 어떻게 해결했나?
+
+> 한 줄 답: **단일 버그가 아니라 NodePool 정책·배포 전략·리소스 request 3가지 설정의 상호작용이 원인이었고, ALB 등록/해제의 양 끝을 막아 무중단을 지키면서 잉여 노드를 회수했다.**
+
+**① 증상**
+- `kubectl rollout restart` 한 번에 노드가 +1 됐다가, 롤링이 끝나도 회수되지 않고 영구 잔존.
+
+**② 원인 (설정 상호작용)**
+- NodePool `consolidationPolicy: WhenEmpty` → 파드가 하나라도 남은 노드는 절대 회수 안 함.
+- `maxSurge: 1` + memory request 과대(2Gi, 실측 idle ~101Mi → 약 20배) → surge 파드가 새 노드를 깨우고, 롤링 후 파드가 기존·새 노드에 걸쳐(straddle) → 두 노드 모두 안 비어 잔존.
+
+**③ "세션 끊긴다"는 오해부터 검증**
+- 앱은 stateless HTTP(Fastify) + Redis 세션 → 파드가 죽어도 세션 STATE는 생존.
+- 진짜 원인은 세션 끊김이 아니라 **죽어가는 파드로 ALB가 계속 트래픽을 보내 발생하는 502**.
+
+**④ 해결 — ALB 등록/해제의 양 끝을 모두 막는다** (면접 핵심: "장치마다 막는 구간이 다르다")
+
+| 장치 | 막는 구간 | 역할 |
+|------|----------|------|
+| preStop `sleep 35` + `grace 60` | 종료(파드 나감) | ALB deregister 완료까지 파드를 살려 둠 → in-flight 보존 |
+| `deregistration_delay=30` (ingress) | 종료 | draining 기본 300s → 30s 단축 (`target-type: ip` 필수) |
+| Readiness Gate (네임스페이스 라벨) | 기동(파드 들어옴) | 새 파드를 ALB 타겟 healthy 전까지 NotReady 유지 → 조기 전환 차단 |
+| RollingUpdate 전략 | 교체 리듬 | 소규모 `maxSurge:1`(노드 +1) / 대규모 `maxSurge:0 + maxUnavailable:20~25%`(노드 0 증가). maxSurge는 절대값(퍼센트 금지) |
+| PDB `minAvailable:1` (replica≥2) | 가용성 | consolidation/evict 중에도 Ready 파드 0 방지 |
+
+**⑤ 반드시 지켜야 할 시간 조건**
+- `preStop(35) > ALB dereg(30)` → dereg 끝나기 전에 파드가 죽으면 다시 502.
+- `grace(60) > preStop(35)` → preStop이 잘리지 않게.
+- `grace − preStop(25) ≥ 앱 종료시간` → SIGTERM 후 정리 여유.
+
+**⑥ 근본 예방**
+- NodePool을 `WhenEmptyOrUnderutilized + consolidateAfter: 5m` 로 전환(잉여 노드 능동 회수, 5m은 churn 방지 여유).
+- memory request 2Gi → 512Mi 적정화 → bin-packing 개선으로 straddle 자체를 줄임.
+
+**⑦ 검증 (꼬리질문 대비)**
+- 헬스 루프(`curl` 0.2s)로 롤링/재시작 중 **502 0건** 확인.
+- readiness gate가 새 파드를 healthy 전까지 NotReady로 잡는지 확인.
+- `consolidateAfter` 경과 후 노드 수 원복 추적.
+- 도메인별 응답을 curl로 분류 → 404·SPA catch-all 200 대부분은 *의도된 동작*, 진짜 장애만 분리.
+
+> 주의: preStop은 best-effort — 정상 voluntary disruption(롤링/드레인/consolidation)에서만 보장되고 하드 크래시·SIGKILL 경로엔 미실행. distroless 이미지는 `/bin/sh` 부재 주의.
+
+---
+
 ## 참고
 
 - [← KR_쿠버네티스.md로 돌아가기](KR_쿠버네티스)

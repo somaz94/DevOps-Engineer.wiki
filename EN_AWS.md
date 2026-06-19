@@ -30,6 +30,14 @@ A summary of AWS concepts for DevOps engineers. Click each link for full details
 - **Network ACL (Stateless)**: Per-subnet security — supports both allow and deny rules, evaluated in order by rule number
 - **VPC**: Isolated virtual network — composed of subnets, route tables, and internet gateway
 
+### Architecture & Resource Placement
+
+- **Scope hierarchy**: Narrows from Global/Edge → Region → VPC → AZ → Subnet; the inner layers get closer to a single fault domain
+- **Availability Zone (AZ)**: A group of physically isolated data centers within a region — a single fault domain; a subnet is bound to exactly one AZ
+- **Public Zone**: A subnet whose route table has a `0.0.0.0/0 → IGW` route — hosts internet-facing ALB, NAT Gateway, and bastion
+- **Private Zone**: A subnet with no direct internet route — hosts EC2/EKS, RDS, ElastiCache (outbound via NAT GW when needed)
+- **IGW vs NAT GW**: The IGW is a VPC-level bidirectional gateway (no AZ binding); the NAT GW is outbound-only for private subnets and sits in a Public Subnet (AZ-bound)
+
 <br/>
 
 ## Q&A List
@@ -55,6 +63,22 @@ Covers IngressGroup configuration for consolidating multiple Ingresses into a si
 Explains the differences between Stateful Security Groups (per-instance, allow-only) and Stateless Network ACLs (per-subnet, allow/deny, evaluated by rule number order), with a mermaid diagram illustrating VPC traffic flow (IGW → Router → Route Table → ACL → Subnet → SG → EC2).
 
 → [Details](EN_AWS_Network)
+
+---
+
+### Q7: Resource Architecture Placement (Public/Private Zone & AZ)
+
+Covers where key resources — IGW, NAT Gateway, CloudFront, ALB, RDS — sit by scope (Global/Edge · Region · VPC · AZ · Subnet), why an AZ is a single fault domain, and why Public/Private Zone is not an AWS-defined resource type but a **logical split WE impose via the route table** — along with its meaning (minimized attack surface, defense in depth, outbound control) and a full architecture diagram.
+
+→ [Details](EN_AWS_Architecture)
+
+---
+
+### Q8: Karpenter on EKS (Terraform + Helm, 2 layers)
+
+An interview-style write-up of replacing Cluster Autoscaler with Karpenter on production EKS. Covers CA vs Karpenter, the Terraform (AWS infra) ↔ Helm (in-cluster) **ownership split (contract = 2 strings)**, why **Pod Identity** over IRSA, SQS+EventBridge spot-interruption handling, per-workload NodePool strategy (build=SPOT multi-family vs game=ON_DEMAND `WhenEmpty`+`do-not-disrupt`), `WhenEmpty` vs `WhenEmptyOrUnderutilized` consolidation, and the CRD prepare-hook bootstrap.
+
+→ [Details](EN_AWS_Karpenter)
 
 <br/>
 

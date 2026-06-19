@@ -30,6 +30,14 @@ DevOps 엔지니어를 위한 AWS 핵심 개념 정리. 상세 내용은 각 링
 - **Network ACL (Stateless)**: 서브넷 단위 보안 — 허용·거부 규칙 모두 지원, 번호순 평가
 - **VPC**: 격리된 가상 네트워크 — 서브넷·라우트 테이블·인터넷 게이트웨이로 구성
 
+### 아키텍처 & 리소스 위치
+
+- **범위(Scope) 계층**: Global/Edge → Region → VPC → AZ → Subnet 순으로 좁아지며, 안쪽일수록 단일 장애 도메인에 가까움
+- **Availability Zone (AZ)**: 리전 내 물리적으로 분리된 데이터센터 묶음 — 하나의 장애 도메인, 서브넷은 정확히 한 AZ에 종속
+- **Public Zone**: 라우트 테이블에 `0.0.0.0/0 → IGW` 경로가 있는 서브넷 — Internet-facing ALB·NAT Gateway·Bastion 배치
+- **Private Zone**: 인터넷 직접 경로가 없는 서브넷 — EC2/EKS·RDS·ElastiCache 배치 (필요 시 NAT GW로 아웃바운드)
+- **IGW vs NAT GW**: IGW는 VPC 단위 양방향 게이트웨이(AZ 비종속), NAT GW는 Public Subnet에 위치한 사설 서브넷 아웃바운드 전용(AZ 종속)
+
 <br/>
 
 ## Q&A 목록
@@ -55,6 +63,22 @@ AWS STS의 `sts:AssumeRole`을 사용한 교차 계정 액세스 방법(4단계:
 Stateful Security Group(인스턴스 단위·허용 규칙만)과 Stateless Network ACL(서브넷 단위·허용·거부 규칙·번호순 평가)의 동작 방식 차이와 VPC 내 트래픽 흐름(IGW → Router → Route Table → ACL → Subnet → SG → EC2)을 mermaid 다이어그램으로 설명한다.
 
 → [상세 보기](KR_AWS_Network)
+
+---
+
+### Q7: 리소스 아키텍처 위치 (Public/Private Zone & AZ)
+
+IGW·NAT Gateway·CloudFront·ALB·RDS 등 주요 리소스가 적용 범위(Global/Edge · Region · VPC · AZ · Subnet)별로 어디에 위치하는지, AZ가 왜 하나의 장애 도메인인지, 그리고 Public/Private Zone이 AWS가 정해준 리소스 타입이 아니라 **라우트 테이블로 우리가 나누는 논리적 구분**인 이유와 그 의미(공격 표면 최소화·심층 방어·아웃바운드 통제)를 전체 아키텍처 다이어그램과 함께 정리한다.
+
+→ [상세 보기](KR_AWS_Architecture)
+
+---
+
+### Q8: Karpenter on EKS (Terraform + Helm 2계층)
+
+프로덕션 EKS에서 Cluster Autoscaler를 Karpenter로 교체한 실전 구성을 면접용 Q&A로 정리한다. CA vs Karpenter, Terraform(AWS 인프라)↔Helm(클러스터 내부) **소유권 분리(계약=문자열 2개)**, IRSA 대신 **Pod Identity** 선택 이유, SQS+EventBridge 스팟 중단 대응, 워크로드별 NodePool 전략(build=SPOT 멀티패밀리 vs game=ON_DEMAND `WhenEmpty`+`do-not-disrupt`), consolidation `WhenEmpty` vs `WhenEmptyOrUnderutilized`, CRD prepare-hook 부트스트랩까지 다룬다.
+
+→ [상세 보기](KR_AWS_Karpenter)
 
 <br/>
 
