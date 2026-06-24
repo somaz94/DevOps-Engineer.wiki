@@ -259,6 +259,102 @@ Karpenter는 Pod 요구사항(CPU, 메모리, GPU)을 보고 최적의 인스턴
 
 ---
 
+### Q32. (실전) Graceful Shutdown의 `preStop` / `grace` / ALB `dereg` 세 시간 값을 어떻게 측정해서 정하고, 정한 값이 맞는지 어떻게 검증했나?
+
+> 한 줄 답: **세 숫자는 감이 아니라 측정으로 정한다 — ⓐ ALB deregistration_delay가 preStop의 하한, ⓑ·ⓒ 앱의 SIGTERM 반응·drain(p99)이 grace의 하한이다. 정한 뒤에는 구간을 독립적으로 검증하고 최종 합격선은 "롤링 중 502 = 0"이다.** (Q31이 *왜* 막는지라면, Q32는 *몇 초로* 막는지를 측정·검증한다.)
+
+**① 종료 순서와 역산 공식**
+
+```
+t=0    파드 Terminating → Service Endpoint에서 제외 + preStop sleep 시작
+       (파드는 살아서 기존 요청을 계속 처리)
+t=P    preStop 끝 → 컨테이너 PID 1로 SIGTERM 전달
+t=G    grace 만료 → SIGKILL 강제 종료
+```
+
+```
+preStop sleep   ≥ ALB deregistration_delay (+ 여유)   ← 새 요청 유입을 0으로
+grace           > preStop + 앱 자체 drain(p99) + 여유   ← in-flight 마저 처리
+```
+
+전제: ingress에 `target-type: ip` + `deregistration_delay` 가 선행돼야 성립한다.
+
+**② 설정값을 정하기 위한 측정 (배포 전)**
+
+- **ⓐ ALB deregistration_delay (결정값)** — "종료 중 타겟으로 새 요청이 끊기는 데 걸리는 시간." 기본 300s지만 HTTP·keepalive 없으면 단축 가능 → 여기선 **30s 결정**(= preStop 하한). 어노테이션 `alb.ingress.kubernetes.io/target-group-attributes: deregistration_delay.timeout_seconds=30`.
+- **ⓑ 앱이 SIGTERM에 graceful한가** — 단독 컨테이너에 느린 응답을 in-flight로 만들고 SIGTERM을 쏴서 200으로 끝나는지/끊기는지 확인.
+  ```bash
+  curl -s -o /dev/null -w '%{http_code} %{time_total}s\n' localhost:8080/<느린API> &
+  sleep 1; kill -15 1; wait        # 200=graceful / 000·Empty reply=끊김
+  ```
+  > 주의: 컨테이너 기본 `sh`(dash/busybox)는 `kill -SIGTERM` 표기를 못 받는다. 반드시 `kill -15` / `kill -TERM`.
+- **ⓒ 앱 drain이 몇 초인가 (graceful일 때만, p99 기준)** — grace를 넉넉히 둔 뒤 "SIGTERM 수신 ~ 마지막 요청 완료" 차이를 부하 중에 실측. preStop은 worst-case가 아니라 **p99**로 역산하는 게 정석.
+  ```bash
+  hey -z 90s -c 20 https://game.example.com/health &
+  kubectl -n game rollout restart deployment/game
+  kubectl -n game logs -l app.kubernetes.io/name=game --prefix | grep -i 'SIGTERM\|shutdown\|closed'
+  ```
+
+도출:
+
+```
+preStop sleep = ALB dereg + 여유          = 30 + 5  = 35
+grace         > preStop + 앱 drain + 여유  = 35 + drain + buffer
+```
+
+**③ 런타임별 SIGTERM 행동** (preStop만 넣고 끝내면 502가 남는 경우가 있다)
+
+| 런타임 | SIGTERM 받으면 | 기본 drain | 해야 할 일 |
+|---|---|---|---|
+| ASP.NET Core (.NET 5+) | 자동 graceful drain | ~30s | 거의 그대로 OK (3.x 이하는 5s) |
+| Spring Boot | 기본 즉시 종료 | graceful 켜면 ~30s | `server.shutdown=graceful` 필요 |
+| Node.js / Go | 즉시 종료 | 없음 | preStop이 유일한 방어선 (앱 핸들러 권장) |
+| Python (gunicorn/uvicorn) | graceful | ~30s | 대체로 OK |
+| nginx / PHP-FPM | fast 종료 → in-flight 끊김 | — | `STOPSIGNAL SIGQUIT` 전환 필수 |
+
+특히 nginx는 SIGTERM을 fast shutdown으로 해석해 처리 중 요청을 끊는다 → `STOPSIGNAL SIGQUIT` 또는 preStop `nginx -s quit`. (공식 nginx 이미지는 2020-11부터 기본 STOPSIGNAL이 SIGQUIT.)
+
+**④ 정한 값이 맞는지 검증 (배포 후)** — 각 구간을 **독립적으로** 본다. 총 삭제시간 하나로는 preStop·grace를 구분 못 한다.
+
+| 검증 대상 | 방법 | 합격 기준 |
+|---|---|---|
+| preStop 35s | `delete --wait=false` 후 종료 중 파드에서 `ps -ef \| grep '[s]leep 35'` | 0~35s 존재, 이후 소멸 |
+| grace 60s | `time kubectl -n game delete pod $POD` | 총 ≈ 60s (SIGKILL 천장) |
+| 앱 SIGTERM | `kubectl exec $POD -- sh -c 'kill -15 1; sleep 5; kill -0 1 && echo IGNORED \|\| echo EXITED'` + RESTARTS | IGNORED / EXITED 판정 |
+| ALB dereg 30s | `aws elbv2 describe-target-health --target-group-arn <TG>` | podIP `draining` → ~30s 내 제거 |
+| **종단 (zero-502)** | `hey -z 90s -c 20 https://game.example.com/health` 중 `kubectl rollout restart` | **5xx = 0** ← 최종 합격 |
+
+`time kubectl delete`의 총시간은 **grace 천장(SIGKILL)** 만 보여준다. preStop(35)을 떼어내려면 종료 중 파드 안의 `sleep 35` 생존 구간을 직접 봐야 한다.
+
+```bash
+POD=$(kubectl -n game get pod -l app.kubernetes.io/name=game -o name | head -1 | cut -d/ -f2)
+kubectl -n game delete pod $POD --wait=false
+kubectl -n game exec $POD -- ps -ef | grep '[s]leep 35'   # 0~35s 보임 / 이후 사라짐
+```
+
+**⑤ 실측 결과 (예시, 2026-06-24)** — 배포값 `grace 60` / `preStop sleep 35` / ALB `dereg 30`.
+
+| 측정 | 명령 | 결과 | 의미 |
+|---|---|---|---|
+| grace 천장 | `time kubectl delete pod` | **62s** | grace 60 + 오버헤드 = SIGKILL 천장 |
+| 앱 SIGTERM | `kill -15 1` + RESTARTS | **IGNORED, RESTARTS=0** | 앱이 SIGTERM 무시 (핸들러 없음) |
+
+```
+t=0    Terminating + preStop sleep 35 시작
+t=35   preStop 끝 → SIGTERM 전달  ← 앱이 무시
+t=60   grace 만료 → SIGKILL
+─────  총 ≈ 62초  (preStop 실패가 아니라, SIGTERM 무시로 grace 천장까지 버틴 것)
+```
+
+**⑥ 결론**
+- `preStop 35 > ALB dereg 30` → ✅ 502 방지(트래픽 빠질 때까지 파드 생존)는 이 부등식으로 작동, 새 요청은 0.
+- `grace 60 > preStop 35` → ✅ 유효하나 현재는 과대. 앱이 SIGTERM을 무시해 t=35~60의 25s는 SIGKILL을 기다리는 죽은 시간(502엔 무해, 삭제만 60s).
+- 이 60s가 의미를 가지려면 **앱에 SIGTERM 핸들러(예: Fastify `enableShutdownHooks` + graceful close)** 추가 → ⓒ의 drain이 생겨 `35 + drain + 여유 < 60`으로 grace가 정당해진다. 안 넣을 거면 grace를 40s로 줄여 teardown만 빠르게(정확성엔 무영향).
+
+> 한 줄 요약: 측정(ⓑ·ⓒ)으로 앱 drain을 알아내야 grace 숫자가 정해지고, 검증(④·⑤)으로 그 숫자대로 도는지 + 502가 0인지 확인한다. 위 예시는 "앱 drain=0(SIGTERM 무시)"라 preStop=35만으로 502는 막히고, grace=60은 미래 핸들러용 여유로 남아 있는 상태다.
+
+---
+
 ## 참고
 
 - [← KR_쿠버네티스.md로 돌아가기](KR_쿠버네티스)

@@ -187,6 +187,102 @@ spec:
 
 ---
 
+### Q32. (Real case) How did you measure and set the three timing values (`preStop` / `grace` / ALB `dereg`) for Graceful Shutdown, and how did you verify them?
+
+> One-line answer: **The three numbers come from measurement, not intuition — ⓐ ALB deregistration_delay is the lower bound for preStop; ⓑ/ⓒ the app's SIGTERM behavior and drain (p99) are the lower bound for grace. After setting them you verify each window independently, and the final pass criterion is "0 × 502 during rollout".** (Q31 is *why* you guard each window; Q32 is *how many seconds* — measured and verified.)
+
+**① Termination order and the back-calculation formula**
+
+```
+t=0    Pod Terminating → removed from Service Endpoints + preStop sleep starts
+       (Pod stays alive and keeps serving existing requests)
+t=P    preStop ends → SIGTERM delivered to container PID 1
+t=G    grace expires → SIGKILL force-kill
+```
+
+```
+preStop sleep   ≥ ALB deregistration_delay (+ slack)   ← drive new-request inflow to 0
+grace           > preStop + app drain (p99) + slack     ← finish in-flight requests
+```
+
+Prerequisite: ingress must already have `target-type: ip` + `deregistration_delay`.
+
+**② Measure to set the values (before deploy)**
+
+- **ⓐ ALB deregistration_delay (decision value)** — "time for new requests to a draining target to stop." Default 300s, but can be shortened without HTTP keepalive → **decided 30s** here (= lower bound for preStop). Annotation `alb.ingress.kubernetes.io/target-group-attributes: deregistration_delay.timeout_seconds=30`.
+- **ⓑ Is the app graceful on SIGTERM?** — make a slow response in-flight on a standalone container, send SIGTERM, see whether it finishes 200 or is cut off.
+  ```bash
+  curl -s -o /dev/null -w '%{http_code} %{time_total}s\n' localhost:8080/<slow-api> &
+  sleep 1; kill -15 1; wait        # 200=graceful / 000·Empty reply=cut off
+  ```
+  > Note: the container's default `sh` (dash/busybox) can't take `kill -SIGTERM`. Always use `kill -15` / `kill -TERM`.
+- **ⓒ How many seconds is the app drain? (only when graceful, p99-based)** — give grace generous headroom, then measure "SIGTERM received → last request completed" under load. Back-calculate preStop from **p99**, not worst-case.
+  ```bash
+  hey -z 90s -c 20 https://game.example.com/health &
+  kubectl -n game rollout restart deployment/game
+  kubectl -n game logs -l app.kubernetes.io/name=game --prefix | grep -i 'SIGTERM\|shutdown\|closed'
+  ```
+
+Derivation:
+
+```
+preStop sleep = ALB dereg + slack          = 30 + 5  = 35
+grace         > preStop + app drain + slack = 35 + drain + buffer
+```
+
+**③ Per-runtime SIGTERM behavior** (preStop alone can still leave 502s)
+
+| Runtime | On SIGTERM | Default drain | What to do |
+|---|---|---|---|
+| ASP.NET Core (.NET 5+) | auto graceful drain | ~30s | mostly OK as-is (3.x or lower: 5s) |
+| Spring Boot | exits immediately by default | ~30s when enabled | needs `server.shutdown=graceful` |
+| Node.js / Go | exits immediately | none | preStop is the only line of defense (app handler recommended) |
+| Python (gunicorn/uvicorn) | graceful | ~30s | generally OK |
+| nginx / PHP-FPM | fast exit → in-flight cut off | — | `STOPSIGNAL SIGQUIT` switch required |
+
+In particular nginx reads SIGTERM as a fast shutdown and drops in-flight requests → use `STOPSIGNAL SIGQUIT` or preStop `nginx -s quit`. (The official nginx image has defaulted STOPSIGNAL to SIGQUIT since 2020-11.)
+
+**④ Verify the values (after deploy)** — inspect each window **independently**. A single total-delete time cannot separate preStop from grace.
+
+| Target | Method | Pass criterion |
+|---|---|---|
+| preStop 35s | after `delete --wait=false`, on the terminating Pod run `ps -ef \| grep '[s]leep 35'` | present 0~35s, gone afterward |
+| grace 60s | `time kubectl -n game delete pod $POD` | total ≈ 60s (SIGKILL ceiling) |
+| app SIGTERM | `kubectl exec $POD -- sh -c 'kill -15 1; sleep 5; kill -0 1 && echo IGNORED \|\| echo EXITED'` + RESTARTS | IGNORED / EXITED verdict |
+| ALB dereg 30s | `aws elbv2 describe-target-health --target-group-arn <TG>` | podIP `draining` → removed within ~30s |
+| **end-to-end (zero-502)** | `hey -z 90s -c 20 https://game.example.com/health` during `kubectl rollout restart` | **5xx = 0** ← final pass |
+
+The total of `time kubectl delete` only shows the **grace ceiling (SIGKILL)**. To isolate preStop(35) you must watch the `sleep 35` process living inside the terminating Pod.
+
+```bash
+POD=$(kubectl -n game get pod -l app.kubernetes.io/name=game -o name | head -1 | cut -d/ -f2)
+kubectl -n game delete pod $POD --wait=false
+kubectl -n game exec $POD -- ps -ef | grep '[s]leep 35'   # visible 0~35s / gone after
+```
+
+**⑤ Measured result (example, 2026-06-24)** — deployed values `grace 60` / `preStop sleep 35` / ALB `dereg 30`.
+
+| Measurement | Command | Result | Meaning |
+|---|---|---|---|
+| grace ceiling | `time kubectl delete pod` | **62s** | grace 60 + overhead = SIGKILL ceiling |
+| app SIGTERM | `kill -15 1` + RESTARTS | **IGNORED, RESTARTS=0** | app ignores SIGTERM (no handler) |
+
+```
+t=0    Terminating + preStop sleep 35 starts
+t=35   preStop ends → SIGTERM delivered  ← app ignores it
+t=60   grace expires → SIGKILL
+─────  total ≈ 62s  (not a preStop failure — SIGTERM ignored, so it waits out the grace ceiling)
+```
+
+**⑥ Conclusion**
+- `preStop 35 > ALB dereg 30` → ✅ 502 prevention (Pod survives until traffic drains) works via this inequality; new requests = 0.
+- `grace 60 > preStop 35` → ✅ valid but currently oversized. Since the app ignores SIGTERM, t=35~60 (25s) is dead time waiting for SIGKILL (harmless to 502, but delete always takes 60s).
+- For that 60s to mean something, add a **SIGTERM handler to the app (e.g. Fastify `enableShutdownHooks` + graceful close)** → drain ⓒ appears and grace is justified as `35 + drain + slack < 60`. If not adding one, cut grace to 40s for faster teardown (no impact on correctness).
+
+> One-line summary: measurement (ⓑ/ⓒ) gives you the app drain that fixes the grace number; verification (④/⑤) confirms it runs that way and that 502 = 0. The example above has "app drain = 0 (SIGTERM ignored)", so preStop=35 alone blocks 502s and grace=60 remains as headroom for a future handler.
+
+---
+
 ## Reference
 
 - [← Back to EN_Kubernetes](EN_Kubernetes)
