@@ -28,6 +28,10 @@ DevOps 엔지니어를 위한 가상화 핵심 개념 정리. 상세 내용은 �
 - **Docker Hub**: Docker 이미지 공개 저장소
 - **cgroups**: 프로세스 그룹의 CPU·메모리·I/O 리소스 제한
 - **네임스페이스**: PID·네트워크·마운트 등을 컨테이너별로 격리
+- **Docker-in-Docker (DinD)**: CI 러너 컨테이너 안에서 별도 Docker 데몬(dockerd)을 띄워 이미지를 빌드하는 방식 — `docker:dind` 사이드카를 privileged로 실행해야 dockerd가 cgroup을 마운트할 수 있음
+- **Kaniko**: Docker 데몬 없이(daemonless) userspace에서 Dockerfile을 실행해 이미지를 빌드하는 도구 — non-privileged로 동작해 CI/Kubernetes 친화적이며 레이어 캐시(`--cache`) 지원
+- **BuildKit**: Docker의 차세대 빌드 엔진(병렬 빌드·캐시 mount·멀티아치) — 드라이버: `docker`(내장), `docker-container`(로컬 컨테이너/dind 위), `kubernetes`, `remote`
+- **buildx**: BuildKit을 구동하는 Docker CLI 프론트엔드(`docker buildx`) — `binfmt`/QEMU로 amd64+arm64 멀티아치 manifest list 빌드
 
 <br/>
 
@@ -47,10 +51,38 @@ Docker의 동작 원리(cgroups·네임스페이스·OverlayFS), Dockerfile 문�
 
 → [상세 보기](KR_Virt_Docker)
 
+---
+
+### Q3: CI에서 컨테이너 이미지를 어떻게 빌드하나? (DinD vs Kaniko vs BuildKit)
+
+**핵심 문제**: CI 러너 자체가 컨테이너인데 그 안에서 `docker build`를 하려면 Docker 데몬이 필요하다 — 이를 해결하는 3가지 접근이 있다.
+
+- **DinD**: `docker:dind` 사이드카를 **privileged**로 실행. 진짜 dockerd가 도므로 privileged 비용을 감수하는 대신 완전한 Docker 호환성을 얻는다 — 보안 트레이드오프에도 여전히 널리 쓰이는 이유다. 장점:
+  - **완전한 Docker 호환성**: 모든 Docker 기능·명령을 그대로 사용 — buildx 멀티아치, `docker compose`, BuildKit 고급 기능, 특수 빌드 등. Kaniko의 일부 Dockerfile 명령·기능 제약이 없다.
+  - **빌드 후 즉시 실행·테스트**: 방금 빌드한 이미지를 같은 잡 안에서 바로 `docker run`으로 띄워 통합/스모크 테스트가 가능하다(데몬리스 빌더는 이미지 실행 불가).
+  - **친숙한 워크플로우**: 로컬에서 쓰던 `docker build` 명령·Dockerfile을 CI에서 그대로 사용 — 학습 곡선이 낮고 로컬↔CI 동작이 일치한다.
+  - **잡별 격리된 데몬**: 각 CI 잡이 독립된 dockerd 사이드카를 가져 빌드 환경이 격리되고, 다른 잡의 데몬 상태·캐시 오염이 없다.
+  - **데몬 레이어 캐시**: dockerd의 레이어 캐시를 재사용해 반복 빌드를 가속한다(볼륨/캐시 볼륨 마운트 시).
+
+  단점: privileged는 호스트 커널 접근(보안 blast radius 확대)을 의미하고, 중첩 오버헤드가 있으며, 데몬 캐시 관리가 까다롭다.
+- **Kaniko**: 데몬리스·**non-privileged**. 장점: 보안(privileged 불필요), Kubernetes 친화, 레이어 캐시. 단점: 멀티아치·고급 BuildKit 기능 제약, 일부 Dockerfile 명령의 호환성 문제.
+- **BuildKit + buildx**: 차세대 빌더. `docker-container` 드라이버는 (dind 등) 로컬 컨테이너 위에서, `remote`/`kubernetes` 드라이버는 별도 BuildKit 파드에 연결한다. 멀티아치(binfmt)·병렬 빌드·캐시 mount에 강점이 있다.
+
+| 빌더 | Docker 데몬 | privileged | 멀티아치 | 캐시 | CI·K8s 적합성 |
+|---|---|---|---|---|---|
+| DinD | 필요 (dockerd) | 필요 | 가능 (buildx) | 데몬 캐시 | 동작하나 privileged |
+| Kaniko | 불필요 | 불필요 | 제약 | 레이어 캐시 (`--cache`) | 우수 |
+| BuildKit (buildx) | 드라이버에 따라 다름 | dind 드라이버일 때만 | 가능 (binfmt) | 캐시 mount | 우수 (remote/k8s 드라이버) |
+
+**실무 패턴**: 용도별로 나눠 쓰는 게 흔하다 — 애플리케이션 이미지는 **Kaniko**(non-privileged)로, amd64+arm64 멀티아치 공용 이미지는 **dind + buildx(docker-container 드라이버)**로 빌드한다.
+
 <br/>
 
 ## 참고 자료
 
 - [Docker 공식 문서](https://docs.docker.com/)
 - [Docker Compose 공식 문서](https://docs.docker.com/compose/)
+- [Kaniko (GitHub)](https://github.com/GoogleContainerTools/kaniko)
+- [Docker BuildKit 문서](https://docs.docker.com/build/buildkit/)
+- [Docker buildx 문서](https://docs.docker.com/reference/cli/docker/buildx/)
 - [가상화란?](https://somaz.tistory.com/178)
