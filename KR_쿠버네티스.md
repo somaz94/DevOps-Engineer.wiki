@@ -85,6 +85,11 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 - **API Priority and Fairness**: 요청 분류 및 공정 처리
 - **Finalizer**: 리소스 삭제 전 정리 작업 보장
 - **CRD / Operator**: 커스텀 리소스 타입 정의 / 운영 지식을 코드로 자동화
+- **GitOps**: Git을 SSOT(single source of truth)로 삼아 선언적으로 배포하고, 컨트롤러가 실제 클러스터 상태를 Git 상태로 지속 수렴시키는 운영 모델
+- **ArgoCD**: Kubernetes용 선언적 GitOps 컨트롤러 — Application CR이 소스(Git)·목적지(cluster/namespace)·sync 정책을 선언
+- **App-of-apps**: root Application이 자식 Application·AppProject를 관리 대상으로 두는 계층형 부트스트랩 패턴 — 대규모·멀티클러스터 GitOps를 한 진입점에서 선언 관리
+- **AppProject**: Application 그룹의 권한 경계 — 허용 소스 repo, 배포 목적지, 생성 가능한 리소스 kind(`clusterResourceWhitelist`/`namespaceResourceWhitelist`)를 제한
+- **Sync wave**: `argocd.argoproj.io/sync-wave` annotation으로 리소스·Application 배포 순서를 제어
 
 ### 문제 해결
 
@@ -168,6 +173,16 @@ Pod Priority·Preemption, Topology Spread Constraints vs Pod Anti-Affinity, Tain
 
 → [상세 보기](KR_K8s_Scheduling)
 
+---
+
+### Q: App-of-apps 패턴이란? 대규모 GitOps를 어떻게 안전하게 운영하나?
+
+- **App-of-apps 계층**: root → projects → appsets(ApplicationSet) → leaf Applications. sync-wave로 컨트롤플레인(project/appset)을 먼저, leaf를 나중에 부트스트랩한다.
+- **AppProject 최소권한(least-privilege)**: `clusterResourceWhitelist`/`namespaceResourceWhitelist`를 `*`(전체 허용) 대신 차트가 실제 렌더하는 리소스 kind만 명시한다. 클러스터 스코프는 `Namespace`·`PersistentVolume`만 허용하고 `ClusterRole`/`CRD`는 미부여하여 테넌트가 클러스터 스코프 리소스를 만들 수 없게 한다. CRD/ClusterRole/Webhook 설치가 필요한 인프라 전용 프로젝트만 `*/*`로 분리한다. 효과: blast-radius 축소 + 신규 kind 추가 시 `disallowed-resource` sync 실패로 조기 검출.
+- **resource.exclusions**: 컨트롤플레인이 대량 생성하는 리소스(`Endpoints`/`EndpointSlice`/`coordination.k8s.io` Lease/Authz·Authn)를 ArgoCD 추적에서 제외 → watched events·UI clutter·컨트롤러 부하를 완화한다.
+- **prune-cascade 안전장치**: 컨트롤플레인 레이어는 `prune: false + selfHeal: true`, leaf Application만 `prune: true`로 분리하여 app-of-apps에서 상위 레이어의 실수가 하위 리소스 대량 삭제로 번지는 것을 차단한다.
+- **실무 메모**: 테넌트 앱 프로젝트는 최소권한, 인프라 전용 프로젝트만 광범위 권한으로 분리하는 것이 실무 패턴이다.
+
 <br/>
 
 ## 참고 자료
@@ -176,4 +191,6 @@ Pod Priority·Preemption, Topology Spread Constraints vs Pod Anti-Affinity, Tain
 - [etcd 공식 문서](https://etcd.io/docs/)
 - [Calico 네트워킹](https://docs.tigera.io/calico/latest/about/)
 - [ArgoCD 공식 문서](https://argo-cd.readthedocs.io/)
+- [ArgoCD Declarative Setup](https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/)
+- [ArgoCD Projects (AppProject)](https://argo-cd.readthedocs.io/en/stable/user-guide/projects/)
 - [Prometheus 공식 문서](https://prometheus.io/docs/)

@@ -81,6 +81,11 @@ A summary of Kubernetes concepts for DevOps engineers. Click each link for full 
 - **Garbage Collection**: Automatic cleanup of unused resources via Owner References and Finalizers
 - **CRD (Custom Resource Definition)**: Defines custom resource types
 - **Operator**: Custom controller that automates application management
+- **GitOps**: Operating model that treats Git as the single source of truth (SSOT) — declarative deployment where a controller continuously reconciles actual cluster state toward the declared Git state
+- **ArgoCD**: Declarative GitOps controller for Kubernetes — an Application CR declares the source (Git), destination (cluster/namespace), and sync policy
+- **App-of-apps**: Hierarchical bootstrap pattern where a root Application manages child Applications and AppProjects — declaratively manages large-scale / multi-cluster GitOps from a single entry point
+- **AppProject**: Permission boundary for a group of Applications — restricts allowed source repos, deployment destinations, and creatable resource kinds (`clusterResourceWhitelist` / `namespaceResourceWhitelist`)
+- **Sync wave**: Controls deployment ordering of resources / Applications via the `argocd.argoproj.io/sync-wave` annotation
 
 ### Troubleshooting
 
@@ -164,6 +169,16 @@ Covers Pod Priority and Preemption strategies, Topology Spread Constraints vs Po
 
 → [Details](EN_K8s_Scheduling)
 
+---
+
+### Q: What is the App-of-apps pattern? How do you run large-scale GitOps safely?
+
+- **App-of-apps hierarchy**: root → projects → appsets (ApplicationSet) → leaf Applications. Bootstrap the control-plane layer first (project/appset), then the leaves, ordered by sync-wave.
+- **AppProject least-privilege**: Instead of `*` (allow-all) in `clusterResourceWhitelist` / `namespaceResourceWhitelist`, list only the resource kinds the chart actually renders. Allow only `Namespace` and `PersistentVolume` at cluster scope and withhold `ClusterRole` / `CRD` so tenants cannot create cluster-scoped resources. Split out infra-only projects that get `*/*` solely to install CRDs / ClusterRoles / Webhooks. Effect: smaller blast radius, plus early detection — a newly added kind fails sync with `disallowed-resource`.
+- **resource.exclusions**: Exclude resources the control plane creates in bulk (`Endpoints` / `EndpointSlice` / `coordination.k8s.io` Lease / Authz·Authn) from ArgoCD tracking → reduces watched events, UI clutter, and controller load.
+- **prune-cascade safeguard**: Set the control-plane layer to `prune: false + selfHeal: true` and only leaf Applications to `prune: true`, so a mistake at an upper layer cannot cascade into mass deletion of downstream resources in app-of-apps.
+- **Practical note**: Keep tenant app projects on least-privilege and isolate broad permissions to infra-only projects — the standard production pattern.
+
 <br/>
 
 ## Reference
@@ -172,4 +187,6 @@ Covers Pod Priority and Preemption strategies, Topology Spread Constraints vs Po
 - [etcd Official Docs](https://etcd.io/docs/)
 - [Calico Networking](https://docs.tigera.io/calico/latest/about/)
 - [ArgoCD Official Docs](https://argo-cd.readthedocs.io/)
+- [ArgoCD Declarative Setup](https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/)
+- [ArgoCD Projects (AppProject)](https://argo-cd.readthedocs.io/en/stable/user-guide/projects/)
 - [Prometheus Official Docs](https://prometheus.io/docs/)
