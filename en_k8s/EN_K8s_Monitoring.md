@@ -125,6 +125,73 @@ service:
 
 <br/>
 
+#### Advanced — Span Metrics & Service Graph (Connectors):
+
+Beyond forwarding traces, the Collector can **derive metrics from the span stream** using connectors — no manual counters in application code:
+
+- **`spanmetrics` connector**: generates RED metrics (rate, errors, duration histograms) per service and operation, exported to Prometheus via `prometheusremotewrite`.
+- **`servicegraph` connector**: infers a live service-dependency topology from client/server span pairs, including per-edge error rate and latency.
+- **`forward` connector**: fans the full span stream into a second pipeline so metrics generation and sampled-trace storage run independently.
+
+**Critical ordering — span metrics must be computed from 100% of spans, *before* tail sampling.** If sampling runs first, RED metrics are computed from a partial subset (e.g. 10%) and every rate/error number is wrong.
+
+```yaml
+connectors:
+  spanmetrics:
+    namespace: traces.spanmetrics
+    histogram: {unit: s}
+  servicegraph: {}
+  forward: {}
+
+service:
+  pipelines:
+    traces:                # full stream in -> metrics connectors + fan-out
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [spanmetrics, servicegraph, forward]
+    traces/store:          # sample AFTER metrics are computed, then store
+      receivers: [forward]
+      processors: [tail_sampling, batch]
+      exporters: [otlp/tempo]
+    metrics:               # derived RED + service graph -> Prometheus
+      receivers: [spanmetrics, servicegraph]
+      processors: [batch]
+      exporters: [prometheusremotewrite]
+```
+
+- Metric names: `traces_spanmetrics_duration_seconds_bucket` (labelled `service_name`) and `traces_service_graph_request_total`.
+- **Gotcha**: the `spanmetrics` connector already includes `service.name` / `span.name` / `span.kind` / `status.code` as intrinsic dimensions — re-declaring them under `dimensions:` crashes the Collector with `duplicate dimension name`.
+- **Payoff — decoupled retention**: traces are bulky (keep for days), but the derived metrics are small (keep for months). You can sample traces aggressively for cost yet keep accurate long-term RED dashboards and an always-current service map.
+
+<br/>
+
+#### Advanced — Grafana Tempo as the Trace Backend:
+
+- Tempo stores trace blocks in **object storage** (S3/GCS) — cheap and scalable. Topologies: **monolithic (single-binary)** for small/soft-launch volume, **distributed (microservices)** for scale.
+- On EKS, grant the Tempo ServiceAccount object-storage access with **Pod Identity / IRSA** — no static keys in the cluster.
+- **Retention**: the compactor's `block_retention` governs the trace TTL (e.g. `168h` = 7 days); an object-storage lifecycle rule set slightly longer acts as an orphan safety-net for blocks the compactor misses.
+- Query from Grafana via the **Tempo datasource + TraceQL**, and correlate metric → trace → log in a single view.
+
+<br/>
+
+#### Advanced — Zero-code Instrumentation with the OTel Operator:
+
+- The **OpenTelemetry Operator** injects a language SDK via an `Instrumentation` CR plus a pod annotation — no image rebuild. An init-container adds the SDK at startup:
+
+```yaml
+metadata:
+  annotations:
+    instrumentation.opentelemetry.io/inject-nodejs: "app-instrumentation"  # CR name, not "true"
+    resource.opentelemetry.io/service.name: "checkout"                     # pin the service name
+```
+
+- The Operator's mutating webhook needs TLS, so **cert-manager is a prerequisite** (empty `issuerRef` → self-signed issuer).
+- Reference the CR **by name** (not `"true"`) so multiple CRs can coexist in a shared namespace.
+- **Argo Rollouts caveat**: the Operator does not recognize Rollouts and derives a changing `<name>-<replicaset-hash>` service name; pin it explicitly with `resource.opentelemetry.io/service.name`.
+- **Injection race**: if the `Instrumentation` CR and the workload apply in the same GitOps sync, the first pod can start before the admission webhook is ready and injection is silently skipped (fail-open) — order the CR first, then recreate the pod.
+
+<br/>
+
 ### Q43. How do you long-term retain and analyze Kubernetes Events?
 
 Kubernetes Events are retained for only 1 hour by default, so a long-term retention strategy is required.

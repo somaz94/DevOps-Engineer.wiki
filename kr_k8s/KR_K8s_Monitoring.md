@@ -125,6 +125,73 @@ service:
 
 <br/>
 
+#### 심화 — Span Metrics & Service Graph (Connectors):
+
+Collector는 트레이스를 전달하는 것을 넘어, connector로 **span 스트림에서 메트릭을 직접 생성**할 수 있다 — 애플리케이션 코드에 카운터를 넣을 필요가 없다:
+
+- **`spanmetrics` connector**: 서비스/오퍼레이션별 RED 메트릭(rate, errors, duration 히스토그램)을 생성해 `prometheusremotewrite`로 Prometheus에 전송한다.
+- **`servicegraph` connector**: client/server span 쌍에서 서비스 의존성 토폴로지를 추론한다(엣지별 에러율·지연 포함).
+- **`forward` connector**: 전체 span 스트림을 두 번째 파이프라인으로 분기해, 메트릭 생성과 샘플링된 트레이스 저장을 독립적으로 돌린다.
+
+**핵심 순서 — span metrics는 tail sampling *이전*에 100% span에서 계산해야 한다.** 샘플링이 먼저 실행되면 RED 메트릭이 일부 subset(예: 10%)에서만 계산되어 모든 rate/error 수치가 틀어진다.
+
+```yaml
+connectors:
+  spanmetrics:
+    namespace: traces.spanmetrics
+    histogram: {unit: s}
+  servicegraph: {}
+  forward: {}
+
+service:
+  pipelines:
+    traces:                # 전체 스트림 수신 -> 메트릭 connector + fan-out
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [spanmetrics, servicegraph, forward]
+    traces/store:          # 메트릭 계산 후 샘플링, 그다음 저장
+      receivers: [forward]
+      processors: [tail_sampling, batch]
+      exporters: [otlp/tempo]
+    metrics:               # 파생 RED + service graph -> Prometheus
+      receivers: [spanmetrics, servicegraph]
+      processors: [batch]
+      exporters: [prometheusremotewrite]
+```
+
+- 메트릭명: `traces_spanmetrics_duration_seconds_bucket`(label `service_name`), `traces_service_graph_request_total`.
+- **주의**: `spanmetrics` connector는 `service.name` / `span.name` / `span.kind` / `status.code`를 intrinsic dimension으로 이미 포함한다 — `dimensions:`에 다시 선언하면 `duplicate dimension name`으로 Collector가 crash한다.
+- **이점 — retention 디커플**: 트레이스는 용량이 크지만(며칠 보관), 파생 메트릭은 작다(수개월 보관). 비용을 위해 트레이스를 공격적으로 샘플링하면서도 정확한 장기 RED 대시보드와 항상 최신인 서비스 맵을 유지할 수 있다.
+
+<br/>
+
+#### 심화 — Trace 백엔드로서의 Grafana Tempo:
+
+- Tempo는 트레이스 블록을 **오브젝트 스토리지**(S3/GCS)에 저장한다 — 저렴하고 확장성이 좋다. 토폴로지: 소규모/소프트런치 볼륨엔 **monolithic(single-binary)**, 확장 시엔 **distributed(microservices)**.
+- EKS에서는 **Pod Identity / IRSA**로 Tempo ServiceAccount에 오브젝트 스토리지 접근 권한을 부여한다 — 클러스터에 static key를 두지 않는다.
+- **Retention**: compactor의 `block_retention`이 트레이스 TTL을 결정한다(예: `168h` = 7일). 오브젝트 스토리지 lifecycle 규칙을 조금 더 길게 두면 compactor가 놓친 블록을 회수하는 orphan 안전망이 된다.
+- Grafana에서 **Tempo datasource + TraceQL**로 조회하고, 한 화면에서 metric → trace → log를 상관 조회한다.
+
+<br/>
+
+#### 심화 — OTel Operator로 무(無)코드 계측:
+
+- **OpenTelemetry Operator**는 `Instrumentation` CR과 pod 어노테이션으로 언어별 SDK를 주입한다 — 이미지 재빌드가 없다. init-container가 기동 시 SDK를 추가한다:
+
+```yaml
+metadata:
+  annotations:
+    instrumentation.opentelemetry.io/inject-nodejs: "app-instrumentation"  # "true"가 아니라 CR 이름
+    resource.opentelemetry.io/service.name: "checkout"                     # 서비스명 고정
+```
+
+- Operator의 mutating webhook은 TLS가 필요하므로 **cert-manager가 선행 조건**이다(빈 `issuerRef` → self-signed issuer).
+- 공유 namespace에서 여러 CR이 공존하도록 CR을 **이름으로 참조**한다(`"true"` 아님).
+- **Argo Rollouts 주의**: Operator는 Rollouts를 인식하지 못해 매 배포마다 바뀌는 `<name>-<replicaset-hash>` 서비스명을 잡는다 — `resource.opentelemetry.io/service.name`으로 명시 고정한다.
+- **주입 레이스**: `Instrumentation` CR과 워크로드가 같은 GitOps sync에 적용되면, 첫 파드가 admission webhook 준비 전에 기동해 주입이 조용히 skip될 수 있다(fail-open) — CR을 먼저 적용한 뒤 파드를 재생성한다.
+
+<br/>
+
 ### Q43. Kubernetes Events를 장기 보관하고 분석하는 방법은?
 
 Kubernetes Events는 기본적으로 1시간만 보관되므로 장기 보관 전략이 필요하다.
