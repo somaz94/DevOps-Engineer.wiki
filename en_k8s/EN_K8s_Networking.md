@@ -487,6 +487,240 @@ ip -6 route show
 
 ---
 
+## Network Packet Flow (External → Cluster)
+
+### 19. Kubernetes Network Packet Flow (External → Cluster)
+
+Understanding how external traffic reaches a Kubernetes cluster lets you debug networking issues effectively. Let's walk through the full flow of a packet from the outside to a Pod, step by step.
+
+#### Packet Flow Stages
+
+```mermaid
+graph LR
+    A[External Traffic] --> B[Ingress Controller / LoadBalancer]
+    B --> C[Service ClusterIP]
+    C --> D[kube-proxy iptables/IPVS]
+    D --> E[CNI Network]
+    E --> F[Pod Container Port]
+    
+    D -.DNAT.-> E
+    E -.Overlay Network.-> F
+```
+
+#### 1. External Traffic Entry Point
+
+External traffic first enters the cluster through an **Ingress Controller** or a **LoadBalancer**.
+
+- **Ingress Controller**: Handles HTTP/HTTPS traffic and provides domain-based routing.
+  - e.g., NGINX Ingress, Traefik, HAProxy
+- **LoadBalancer**: An external load balancer provided by the cloud environment.
+  - e.g., AWS ELB, GCP Load Balancer, Azure Load Balancer
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80
+      targetPort: 8080
+  selector:
+    app: my-app
+```
+
+#### 2. Forwarding to the Service Object
+
+Traffic is forwarded to the **ClusterIP** of the **Service** object.
+
+- A **ClusterIP** is a **Virtual IP**, not an actual physical IP.
+- This virtual IP is only valid inside the cluster and is not assigned to a real network interface.
+- The Service finds matching Pods via its Selector and manages their IPs in an **Endpoints** object.
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  selector:
+    app: my-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: ClusterIP
+```
+
+#### 3. Packet Routing by kube-proxy
+
+**kube-proxy** manages iptables or IPVS rules on each node, translating packets destined for the Service IP into the actual Pod IP.
+
+##### kube-proxy operating modes
+
+- **iptables mode** (default):
+  - **DNAT (Destination NAT)** from Service IP to Pod IP
+  - Selects a Pod randomly
+  - Potential performance degradation in large clusters
+
+- **IPVS mode**:
+  - Leverages the Linux kernel's IPVS (IP Virtual Server)
+  - Provides more efficient load-balancing algorithms
+  - Suitable for large clusters
+
+```bash
+# Check the kube-proxy mode
+kubectl get configmap kube-proxy -n kube-system -o yaml | grep mode
+
+# Check iptables rules (run on the node)
+sudo iptables -t nat -L -n | grep my-service
+```
+
+#### 4. Delivery to the Pod Network via CNI
+
+The packet is delivered to the target Pod's container port through the network configured by the **CNI (Container Network Interface)**.
+
+##### CNI roles
+
+- Assigns IP addresses to Pods
+- Configures Pod-to-Pod network connectivity
+- Applies network policies (NetworkPolicy)
+
+##### Major CNI plugins
+
+- **Calico**: NetworkPolicy support, excellent scalability
+- **Flannel**: Simple overlay network
+- **Weave Net**: Encryption support
+- **Cilium**: eBPF-based, high performance
+
+```yaml
+# NetworkPolicy example
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-frontend
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: frontend
+      ports:
+        - protocol: TCP
+          port: 8080
+```
+
+#### 5. Inter-Node Communication (Overlay Network)
+
+When a Pod is on a different node, inter-node communication happens through an **Overlay network**.
+
+##### Overlay Network technologies
+
+- **VXLAN**: The most commonly used overlay protocol
+- **IPIP**: IP-in-IP tunneling
+- **WireGuard**: Encrypted tunneling
+
+```bash
+# Check the VXLAN interface
+ip -d link show type vxlan
+
+# Check the CNI configuration
+cat /etc/cni/net.d/10-calico.conflist
+```
+
+#### Common Networking Problems and Debugging
+
+##### 1. Service Endpoints problem
+
+If a Service has no Pods matching its Selector, no Endpoints are created, causing a **503 error**.
+
+```bash
+# Check Endpoints
+kubectl get endpoints my-service
+
+# Check Service and Pod Selector matching
+kubectl get pods -l app=my-app
+```
+
+##### 2. Communication blocked by NetworkPolicy
+
+A NetworkPolicy configuration can block Pod-to-Pod traffic.
+
+```bash
+# Check NetworkPolicies
+kubectl get networkpolicies
+
+# Inspect a NetworkPolicy in detail
+kubectl describe networkpolicy allow-from-frontend
+```
+
+##### 3. CNI problem
+
+If the CNI fails, inter-node communication becomes impossible.
+
+```bash
+# Check CNI Pod status (Calico example)
+kubectl get pods -n kube-system | grep calico
+
+# Check CNI logs
+kubectl logs -n kube-system calico-node-xxxxx
+```
+
+##### 4. kube-proxy failure
+
+If kube-proxy fails, Service routing becomes impossible.
+
+```bash
+# Check kube-proxy Pod status
+kubectl get pods -n kube-system | grep kube-proxy
+
+# Check kube-proxy logs
+kubectl logs -n kube-system kube-proxy-xxxxx
+```
+
+#### Packet Flow Debugging Tools
+
+```bash
+# 1. Test Pod connectivity
+kubectl exec -it my-pod -- curl http://my-service:80
+
+# 2. Check DNS
+kubectl exec -it my-pod -- nslookup my-service
+
+# 3. Trace the network (tcpdump)
+kubectl exec -it my-pod -- tcpdump -i any -n port 8080
+
+# 4. Service details
+kubectl describe service my-service
+
+# 5. Check Pod network interfaces
+kubectl exec -it my-pod -- ip addr show
+```
+
+#### Full Packet Flow Summary
+
+1. **External Traffic** → enters via Ingress/LoadBalancer
+2. **Ingress/LoadBalancer** → routes to the Service ClusterIP
+3. **Service (Virtual IP)** → recognized by kube-proxy
+4. **kube-proxy** → DNAT to the Pod IP via iptables/IPVS rules
+5. **CNI Network** → delivers the packet to the node hosting the Pod (via the Overlay Network if needed)
+6. **Pod Container Port** → arrives at the final destination
+
+Understanding this flow lets you systematically debug Kubernetes networking issues and quickly identify problems that can occur at each stage.
+
+#### Reference
+
+- [Kubernetes Network Deep Dive](https://kubernetes.io/docs/concepts/services-networking/)
+- [CNI Plugin Overview](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/)
+
+---
+
 ## Reference
 
 - [← Back to EN_Kubernetes](EN_Kubernetes)
