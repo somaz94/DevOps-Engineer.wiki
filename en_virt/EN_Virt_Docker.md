@@ -78,7 +78,12 @@ services:
       POSTGRES_PASSWORD: password
 ```
 
-- The corresponding `doker-compose.yml` file defines web application services and postgreSQL database services. The web service runs on 5000 ports, and the db service is configured through environmental variables.
+- The corresponding `docker-compose.yml` file defines web application services and postgreSQL database services. The web service runs on 5000 ports, and the db service is configured through environmental variables.
+
+#### Reference
+
+- [What is Docker?](https://somaz.tistory.com/53)
+- [What is a Dockerfile?](https://somaz.tistory.com/211)
 
 ---
 

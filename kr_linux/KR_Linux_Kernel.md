@@ -798,7 +798,7 @@ sudo sysctl --system
 
 ---
 
-## 참고 자료
+#### 참고 자료
 
 - [What is Linux Kernel?](https://somaz.tistory.com/345)
 - Linux Documentation: https://www.kernel.org/doc/

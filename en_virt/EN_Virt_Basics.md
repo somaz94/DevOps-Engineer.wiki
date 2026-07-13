@@ -54,6 +54,10 @@ Differentiates based on where the virtualization layer sits (on top of an OS, sh
 - **Performance**: Typically offers better performance and efficiency than host virtualization.
 - **Example**: VMware ESXi, Microsoft Hyper-V.
 
+#### Reference
+
+- [What is Virtualization?](https://somaz.tistory.com/178)
+
 ---
 
 ## Reference

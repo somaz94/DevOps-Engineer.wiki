@@ -159,9 +159,19 @@ CNI(Container Network Interface)는 kubelet과 네트워크 플러그인 간의 
 - **Whereabouts**: etcd/Kubernetes API로 멀티 네트워크 IP 관리.
 
 #### 디버깅:
-- CNI 로그: `/var/log/pods/` 또는 `/opt/cni/bin/` 실행 로그
-- IP 할당 상태: Calico의 경우 `calicoctl ipam show`
-- 네트워크 네임스페이스: `ip netns list`, `nsenter` 명령으로 접근
+
+```bash
+# CNI 로그
+ls /var/log/pods/
+ls /opt/cni/bin/
+
+# IP 할당 상태 (Calico)
+calicoctl ipam show
+
+# 네트워크 네임스페이스 확인
+ip netns list
+nsenter -t <pid> -n ip addr
+```
 
 <br/>
 
