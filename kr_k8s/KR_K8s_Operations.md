@@ -1,6 +1,8 @@
 # Kubernetes 운영
 
-### 16. Kubernetes Graceful Shutdown
+### 16. Kubernetes Graceful Shutdown은 어떻게 동작하나?
+
+> 한 줄 답: **Pod 종료 시 kube-apiserver가 SIGTERM을 보내고 `terminationGracePeriodSeconds`(기본 30초) 동안 preStop 훅 실행·연결 정리를 기다린 뒤, 시간이 초과되면 SIGKILL로 강제 종료한다. 이 사이 엔드포인트에서 제거돼 무중단 종료가 된다.**
 
 Kubernetes에서 Graceful Shutdown(안전한 종료)을 설정하는 옵션과 SIGTERM, SIGKILL 신호는 컨테이너가 종료될 한 자원 관리 및 데이터 손실을 방지하는 데 중요한 역할을 한다. 각각의 개념을 설명하면 다음과 같다.
 
@@ -70,7 +72,9 @@ graph LR
 
 ---
 
-### 17. Kubernetes imagePullPolicy
+### 17. Kubernetes imagePullPolicy의 세 가지 값은?
+
+> 한 줄 답: **`Always`는 매번 레지스트리에서 pull, `IfNotPresent`는 로컬 캐시 우선, `Never`는 로컬 이미지만 사용한다. 태그가 `:latest`거나 생략되면 기본값이 `Always`, 그 외 고정 태그면 `IfNotPresent`가 기본이다.**
 
 Kubernetes에서 `imagePullPolicy` 는 컨테이너 레지스트리에서 컨테이너 이미지를 가져오는 방법과 시기를 제어하는 ​​설정이다. 이는 Pod 사양의 각 컨테이너에 대해 구성되며 Kubernetes가 레지스트리에서 이미지를 가져와야 하는지 아니면 로컬로 캐시된 버전을 사용해야 하는지 결정한다. 세 가지 주요 `imagePullPolicy` 값이 있다.
 
@@ -100,7 +104,9 @@ Kubernetes에서 `imagePullPolicy` 는 컨테이너 레지스트리에서 컨테
 
 ---
 
-### 18. Kubernetes Deployment Strategy
+### 18. Kubernetes 배포 전략(RollingUpdate vs Recreate)은?
+
+> 한 줄 답: **RollingUpdate(기본)는 `maxUnavailable`·`maxSurge`로 파드를 점진 교체해 무중단 배포하고, Recreate는 기존 파드를 모두 종료한 뒤 새로 띄워 순간 다운타임이 있지만 버전 혼재를 막는다.**
 
 Kubernetes에서 **배포 전략(deployment strategies)** 은 새로운 애플리케이션 버전 또는 컨테이너 이미지를 배포할 때, Pod(또는 Pod 집합)를 어떻게 업데이트할지 정의합니다. 주요 배포 전략은 두 가지이다.
 

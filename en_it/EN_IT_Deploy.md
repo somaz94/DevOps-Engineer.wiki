@@ -2,6 +2,8 @@
 
 ### 23. What are Deployment Strategies?
 
+> One-line answer: **A strategy for how you replace a new version — Rolling (incremental replacement), Blue-Green (full switch), Canary (validate with a slice of traffic) — controlling downtime and risk.**
+
 A **deployment strategy** is a pattern that defines how a new version of an application replaces the existing version when it is rolled out to production. The choice of strategy directly determines downtime, rollback speed, resource cost, and the level of risk exposed to users. There is no single correct answer; the right strategy depends on the service's SLO, traffic characteristics, and how much infrastructure cost you can afford.
 
 The core consideration is the trade-off between **"are users affected during the deployment"** and **"how quickly can you roll back when something goes wrong."** Reducing downtime and speeding up rollback usually requires more resources, because the old and new versions must run side by side.
@@ -102,6 +104,8 @@ A plain `Deployment` only supports Recreate and RollingUpdate. Blue-Green and Ca
 
 ### 24. What is a Feature Flag?
 
+> One-line answer: **A technique that separates code deployment from feature activation, toggling specific features of deployed code at runtime — enabling gradual rollout, A/B testing, and instant rollback.**
+
 A **feature flag** (also called a feature toggle) is a conditional-branch mechanism that lets you turn a specific feature on or off at runtime without changing code. Its core value is **decoupling deployment from release**. Even after code is deployed to production, if the flag is off, users never see it — so you can decide "when to ship the code" and "when to turn the feature on" independently.
 
 ```python
@@ -149,6 +153,8 @@ Because a flag is fundamentally a conditional branch in code, leaving expired fl
 ---
 
 ### 25. What is GitOps?
+
+> One-line answer: **An operating model that treats a Git repository as the single source of truth (SSOT), defining state declaratively while a controller continuously reconciles the actual state toward the Git state.**
 
 **GitOps** is an operating model that treats a Git repository as the single source of truth, declaratively managing the desired state of infrastructure and applications, and automatically synchronizing that state into the actual environment. In one line: "the desired state lives in Git, and the cluster converges toward it."
 
@@ -198,6 +204,8 @@ GitOps inherits the principles of IaC (Infrastructure as Code) — declarative a
 ---
 
 ### 26. What is Progressive Delivery?
+
+> One-line answer: **An evolved deployment strategy based on Canary and Feature Flags that gradually increases traffic while automatically validating and rolling back based on metrics.**
 
 **Progressive delivery** is an evolved deployment approach that combines Canary deployment with **automated metric analysis** and **automatic rollback**. Beyond simply increasing traffic in small steps, it automatically evaluates real-time metrics at each step — advancing to the next step if they pass, and instantly rolling back without human intervention if a regression is detected.
 

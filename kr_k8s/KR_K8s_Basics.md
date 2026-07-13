@@ -2,6 +2,8 @@
 
 ### 1. 왜 Kubernetes를 사용해야 할까?
 
+> 한 줄 답: **컨테이너의 배포·확장·복구를 자동화하는 오케스트레이션 플랫폼으로, 자가 치유·오토스케일링·로드밸런싱·선언적 구성·무중단 롤아웃/롤백을 제공해 대규모 컨테이너 운영 부담을 없앤다.**
+
 Kubernetes를 사용하면서도 **"왜 Kubernetes를 사용해야 할까?"** 에 대한 의문점에 대해서 크게 생각해본 적이 없었다.
 
 그렇다면 Kubernetes를 사용해야만 하는 이유에 대해서 알아보자.
@@ -61,6 +63,8 @@ Kubernetes 외에도 오케스트레이션 기능을 제공하는 Docker Swarm �
 ---
 
 ### 2. Kubernetes 구성요소란?
+
+> 한 줄 답: **Control Plane(kube-apiserver·etcd·kube-scheduler·kube-controller-manager)이 클러스터의 두뇌 역할을 하고, 각 노드의 kubelet·kube-proxy·컨테이너 런타임이 실제 Pod를 실행·연결한다.**
 
 Kubernetes는 머신 클러스터 전체에서 컨테이너화된 애플리케이션을 관리하기 위한 시스템이다.
 
@@ -138,7 +142,9 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 
 ---
 
-### 3. Kubernetes Pod 생성 방식
+### 3. Kubernetes는 Pod를 어떻게 생성하나? (전체 흐름)
+
+> 한 줄 답: **kubectl apply → kube-apiserver가 받아 etcd에 저장 → controller-manager가 replica 수만큼 Pod 생성 → scheduler가 노드 선정 → kubelet이 CRI로 컨테이너 실행 → probe 통과 시 running으로 갱신, 순서로 진행된다.**
 
 1. **kubectl (Execute)**:
 

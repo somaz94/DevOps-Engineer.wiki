@@ -6,6 +6,8 @@
 
 ### 1. HTTP vs HTTPS
 
+> One-line answer: **HTTP communicates in plaintext and is vulnerable to eavesdropping and tampering, while HTTPS adds TLS encryption, server authentication, and integrity. HTTP uses port 80, HTTPS port 443.**
+
 #### HTTP
 
 HTTP defines how data is transferred between a web browser and a server.
@@ -56,6 +58,8 @@ HTTPS works as follows.
 
 ### 2. What are the OSI 7 Layers & TCP/IP 4 Layers?
 
+> One-line answer: **OSI conceptualizes communication into 7 layers (physical, data link, network, transport, session, presentation, application), while TCP/IP is the practical model that condenses them into 4 layers (network access, internet, transport, application).**
+
 Both the OSI 7 layers and the TCP/IP 4 layers are components of a network protocol stack. However, each organizes its layers in a different way.
 
 Comparing the OSI 7 layers and the TCP/IP 4 layers, the top three layers of the OSI model — the session layer, presentation layer, and application layer — handle functions related to applications, and standard protocols are defined for them.
@@ -104,6 +108,8 @@ The 4 layers are composed as follows.
 
 ### 3. What is an AS (Autonomous System)?
 
+> One-line answer: **A collection of routers/networks operated by a single administrative authority, holding a unique AS number and exchanging routes with other ASes via BGP — the unit of internet routing.**
+
 AS stands for **Autonomous System** — a group of routers managed by a single network administrator, a group of routers operated under a single administrative policy, or a group of routers configured under a single management strategy.
 
 #### Interior Routing Protocols
@@ -135,6 +141,8 @@ At this point, the routing protocol a router uses within an AS is called an Inte
 ---
 
 ### 4. What is BGP (Border Gateway Protocol)?
+
+> One-line answer: **The internet's standard inter-AS routing protocol (EGP), a path-vector protocol that selects the best route using attributes like AS-PATH.**
 
 BGP is the Border Gateway Protocol. The protocol between the BGs (Border Gateways) located at the edges of ASes is called BGP.
 
@@ -194,6 +202,8 @@ Unlike IGP, it is possible to form a BGP Peer (Neighbor) relationship with a dev
 ---
 
 ### 5. What is an HTTP Method?
+
+> One-line answer: **GET (read), POST (create), PUT (full update), PATCH (partial update), DELETE (remove), etc. define actions on resources — and their safe/idempotent properties drive caching and retry design.**
 
 An HTTP method is **a way for the client to indicate to the web server what kind of action it wants**.
 Each method is designed to perform a specific kind of operation.
@@ -268,6 +278,8 @@ Each method is designed to perform a specific kind of operation.
 
 ### 6. What is an HTTP Status Code?
 
+> One-line answer: **1xx (informational), 2xx (success), 3xx (redirect), 4xx (client error), and 5xx (server error) classify the response outcome so the client can decide its next action.**
+
 An HTTP status code is **a way for the server to convey the result of request processing to the client in an HTTP response**.
 
 This code consists of three digits, and each digit means the following.
@@ -285,6 +297,8 @@ This code consists of three digits, and each digit means the following.
 ---
 
 ### 7. What is DNS?
+
+> One-line answer: **A distributed hierarchical directory that resolves domain names to IP addresses, querying Root → TLD → Authoritative in order and using caching for performance.**
 
 DNS (Domain Name System) is a system used on the internet to convert host names (domain names) into actual IP addresses.
 
@@ -353,6 +367,8 @@ There are many types of DNS records. The following are a few examples of common 
 
 ### 8. Service Mesh vs API Gateway
 
+> One-line answer: **A Service Mesh handles service-to-service (East-West) mTLS, retries, and observability via sidecars, while an API Gateway handles authentication, routing, and rate limiting at the external→internal (North-South) entry point.**
+
 #### Service Mesh
 
 A Service Mesh is an infrastructure for managing communication between services in distributed applications.
@@ -405,6 +421,8 @@ Therefore, an **API Gateway** is a server that mediates communication between cl
 
 ### 9. What is a Reverse Proxy?
 
+> One-line answer: **A server that sits in front of backends, receiving client requests on their behalf and providing load balancing, SSL termination, caching, and backend hiding (the opposite direction of a Forward Proxy, which represents the client).**
+
 A **Reverse Proxy** is a type of server that sits in front of a web server and forwards client (e.g., web browser) requests to the web server. The main difference between a reverse proxy and a forward proxy lies in the direction of service. A forward proxy acts as a gateway between users and the vast resources of the internet, whereas a reverse proxy acts as a gateway between the internet and a smaller group of servers.
 
 #### Features of a Reverse Proxy
@@ -450,6 +468,8 @@ http {
 
 ### 10. What are STP (Spanning Tree Protocol) and RSTP (Rapid Spanning Tree Protocol)?
 
+> One-line answer: **STP blocks redundant paths to prevent loops in a switched network, and RSTP is the enhanced version that improves convergence speed to the order of seconds.**
+
 STP (Spanning Tree Protocol) and RSTP (Rapid Spanning Tree Protocol) are two network protocols used to prevent loop conditions in a network environment. This is especially important in Ethernet networks that include multiple paths between switches.
 
 #### Spanning Tree Protocol (STP)
@@ -487,6 +507,8 @@ In summary, STP is effective at preventing network loops, but RSTP improves on S
 
 ### 11. What is a Hub & Spoke Network Architecture?
 
+> One-line answer: **An architecture with a central hub to which each spoke (site) connects — reducing the number of connections and easing centralized management, but the hub can become a SPOF.**
+
 The Hub & Spoke network architecture is a fundamental design applied in various fields that require centralized management and efficient use of connections. It is suitable for organizations that want strong control over a central point and want to scale their network infrastructure efficiently.
 
 #### Structure
@@ -514,6 +536,8 @@ The Hub & Spoke network architecture is a fundamental design applied in various 
 ---
 
 ### 12. IPsec vs SSL/TLS
+
+> One-line answer: **IPsec encrypts IP packets at the network (L3) layer for site-to-site VPNs, while SSL/TLS encrypts application traffic above the transport (L4) layer for remote-access VPNs and HTTPS.**
 
 **IPsec (Internet Protocol Security)** and **SSL (Secure Sockets Layer)** are both protocols used to protect network traffic. They provide data integrity, confidentiality, and authenticity over the internet, but they operate at different layers of the network stack.
 

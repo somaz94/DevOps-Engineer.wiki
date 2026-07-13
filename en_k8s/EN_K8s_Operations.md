@@ -1,6 +1,8 @@
 # Kubernetes Operations
 
-### 16. Kubernetes Graceful Shutdown
+### 16. How Does Kubernetes Graceful Shutdown Work?
+
+> One-line answer: **On Pod termination, the kube-apiserver sends SIGTERM and waits `terminationGracePeriodSeconds` (default 30s) for the preStop hook and connection draining; if it times out, it force-kills with SIGKILL. Meanwhile the Pod is removed from endpoints, giving zero-downtime shutdown.**
 
 In Kubernetes, configuring Graceful Shutdown and handling SIGTERM and SIGKILL signals play an important role in managing resources and preventing data loss when containers are terminated. Each concept is explained as follows:
 
@@ -66,7 +68,9 @@ graph LR
 
 ---
 
-### 17. Kubernetes imagePullPolicy
+### 17. What Are the Three imagePullPolicy Values?
+
+> One-line answer: **`Always` pulls from the registry every time, `IfNotPresent` prefers the local cache, and `Never` uses only local images. The default is `Always` when the tag is `:latest` or omitted, and `IfNotPresent` for any other fixed tag.**
 
 In Kubernetes, `imagePullPolicy` is a setting that controls how and when container images are pulled from the container registry. This is configured for each container in the Pod specification and determines whether Kubernetes should pull the image from the registry or use a locally cached version. There are three main `imagePullPolicy` values:
 
@@ -96,7 +100,9 @@ In Kubernetes, `imagePullPolicy` is a setting that controls how and when contain
 
 ---
 
-### 18. Kubernetes Deployment Strategy
+### 18. What Are the Kubernetes Deployment Strategies (RollingUpdate vs Recreate)?
+
+> One-line answer: **RollingUpdate (default) replaces Pods incrementally via `maxUnavailable`/`maxSurge` for zero-downtime deploys, while Recreate terminates all existing Pods before starting new ones — brief downtime but no version mixing.**
 
 In Kubernetes, **deployment strategies** define how to update a Pod (or set of Pods) when deploying a new application version or container image. There are two main deployment strategies:
 

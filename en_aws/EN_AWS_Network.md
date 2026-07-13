@@ -1,6 +1,12 @@
 # AWS Network ACL vs Security Group
 
-### 6. AWS Network ACL vs Security Group
+> The behavioral differences between the Stateful Security Group and the Stateless Network ACL, and VPC traffic flow, written as interview Q&A.
+
+---
+
+### Q6. What's the Difference Between Network ACL and Security Group?
+
+> One-line answer: **A Security Group is a per-instance stateful firewall (allow rules only, auto-allows outbound responses, evaluates all rules); a Network ACL is a per-subnet stateless firewall (supports both allow and deny, evaluated by rule number order, requires explicit response rules).**
 
 | Security Group(Stateful)                      | AWS Network ACL(Stateless)                       |
 |-----------------------------------------------|--------------------------------------------------|
@@ -48,6 +54,17 @@ flowchart TB
         end
     end
 ```
+
+#### Limits
+
+- Network ACL
+  - Up to 200 Network ACLs can be created per VPC.
+  - Each Network ACL can register up to 20 inbound and 20 outbound rules including the default deny rule. The limit can be raised to 40, but the added rules increase the processing workload and may affect network performance.
+
+- Security Group
+  - Up to 2,500 Security Groups can be created per VPC.
+  - Each Security Group can register up to 60 inbound and 60 outbound rules.
+  - Up to 5 Security Groups can be attached to a single instance network interface.
 
 <br/>
 

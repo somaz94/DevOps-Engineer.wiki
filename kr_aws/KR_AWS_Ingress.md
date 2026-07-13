@@ -1,6 +1,12 @@
 # AWS ALB Ingress 설정
 
-### 2. Ingress Group
+> 여러 Ingress를 하나의 ALB로 통합(IngressGroup)하고, 수신 포트·SSL 리디렉션·타깃 모드·접근 제어를 어노테이션으로 다루는 방법을 면접 Q&A로 정리.
+
+---
+
+### Q2. 여러 Ingress를 하나의 ALB로 통합하려면? (IngressGroup)
+
+> 한 줄 답: **`alb.ingress.kubernetes.io/group.name`이 같은 Ingress끼리 하나의 ALB를 공유하고, `group.order`(낮을수록 우선)로 규칙 우선순위를 정한다 — 여러 팀·네임스페이스가 ALB 하나를 나눠 쓰며 비용·관리를 절약한다.**
 
 - AWS에서 ingress group은 여러 개의 ingress 리소스를 하나의 로드 밸런서(ALB)로 통합하여 관리할 수 있게 해주는 기능이다.
 - 이를 통해 여러 Kubernetes 네임스페이스나 서로 다른 팀의 애플리케이션들이 같은 ALB를 공유하면서도 각기 다른 Ingress 규칙을 설정할 수 있다.
@@ -80,7 +86,9 @@ spec:
 
 ---
 
-### 3. Ingress Traffic Listening
+### Q3. ALB 수신 포트와 SSL 리디렉션은 어떻게 설정하나?
+
+> 한 줄 답: **`listen-ports`로 ALB가 받을 HTTP/HTTPS 포트를 지정하고, `ssl-redirect: '443'`으로 모든 HTTP를 HTTPS로 리디렉션한다. 두 설정 모두 IngressGroup 전체에 적용된다.**
 
 #### listen-ports
 
@@ -117,7 +125,10 @@ spec:
 
 ---
 
-### 4. Ingress Traffic Routing
+### Q4. 트래픽을 파드로 어떻게 라우팅하나? (instance vs ip 모드·조건 기반 규칙)
+
+> 한 줄 답: **`target-type`이 `instance`면 NodePort 경유로 노드에, `ip`면 파드 IP로 직접 라우팅한다(스티키 세션엔 ip 필수). `actions.*`/`conditions.*`로 host·path·헤더·메서드·소스 IP 등 조건 기반 리스너 규칙을 구성한다.**
+
 - `alb.ingress.kubernetes.io/load-balancer-name`
   - IngressGroup 내의 모든 Ingress는 동일한 load balancer 이름을 사용해야 한다.
   - 이름은 32자를 초과할 수 없으며, 초과 시 오류가 발생한다.
@@ -243,7 +254,10 @@ spec:
 
 ---
 
-### 5. Ingress Access Control
+### Q5. ALB 접근 제어는 어떻게 하나? (scheme·inbound-cidrs·security-groups)
+
+> 한 줄 답: **`scheme`으로 internet-facing(공개)/internal(VPC 내부)을 정하고, `inbound-cidrs`로 허용 IP 대역을, `security-groups`로 연결 보안 그룹을 지정한다. `security-groups`를 지정하면 `inbound-cidrs`는 무시된다.**
+
 - `alb.ingress.kubernetes.io/scheme`
   - AWS Application Load Balancer(ALB)와 함께 Kubernetes Ingress 구성에서 로드 밸런서 Access 유형을 정의하는 데 사용한다. 이 주석은 ALB가 인터넷 연결(퍼블릭)인지 내부(프라이빗)인지 여부를 AWS에 알려준다.
   - `internet-facing`: 인터넷을 통해 ALB에 공개적으로 액세스할 수 있다.

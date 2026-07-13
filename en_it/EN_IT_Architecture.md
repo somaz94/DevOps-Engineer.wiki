@@ -2,6 +2,8 @@
 
 ### 31. Monolith vs Microservices
 
+> One-line answer: **A monolith bundles all functionality into a single deployment unit — simple but hard to scale or deploy in parts — while microservices deploy and scale independently per function, at the cost of distributed-system complexity (networking, data consistency).**
+
 A **Monolith** is an architecture where all functionality (UI, business logic, data access) is integrated into a single deployment unit, while **Microservices** is an architecture that decomposes a system into a collection of small, independently deployable services. A monolith runs as a single codebase and single process, whereas microservices run each service as its own process, communicating over the network (typically HTTP/gRPC or messaging).
 
 The key point is that microservices are not always the right choice. Microservices trade organizational and operational complexity for the cost of a distributed system, and that cost is only worth paying when you have the team size and operational maturity to absorb it.
@@ -41,6 +43,8 @@ In Domain-Driven Design (DDD), the boundary within which a single model applies 
 ---
 
 ### 32. Serverless / FaaS
+
+> One-line answer: **A model that delegates server provisioning and operation to the provider and deploys only code as functions — with event-driven execution, usage-based billing, and auto-scaling; statelessness and cold starts are the trade-offs.**
 
 **Serverless** is a model where you delegate code execution to the cloud without directly provisioning or managing servers. It does not mean there are no servers — it means the responsibility for managing them disappears from the developer. **FaaS (Function as a Service)** is the representative implementation of serverless: you deploy code as functions, and they execute in response to events.
 
@@ -84,6 +88,8 @@ AWS Lambda, Google Cloud Functions, Azure Functions, Knative (open serverless on
 
 ### 33. The Twelve-Factor App
 
+> One-line answer: **Twelve design principles for SaaS/cloud-native apps (codebase, dependencies, config, backing services, build/release/run separation, stateless processes, port binding, concurrency, disposability, dev/prod parity, logs, admin processes) that improve portability and scalability.**
+
 **The Twelve-Factor App** is a methodology of twelve principles for building SaaS and cloud-native applications, codified by Heroku engineers. It is a set of principles for building apps suited to portability, declarative configuration, deployment automation, and horizontal scaling, and is effectively the baseline assumption of modern container and Kubernetes environments.
 
 | # | Factor | Explanation |
@@ -104,6 +110,8 @@ AWS Lambda, Google Cloud Functions, Azure Functions, Knative (open serverless on
 ---
 
 ### 34. API Gateway & Service Mesh
+
+> One-line answer: **An API Gateway sits at the external→internal (North-South) entry point handling authentication, routing, and rate limiting, while a Service Mesh handles service-to-service (East-West) mTLS, retries, and observability via sidecars.**
 
 These are two layers for handling microservice traffic. An **API Gateway** is the single entry point for external→internal (North-South) traffic, while a **Service Mesh** controls service-to-service (East-West) communication at the infrastructure layer.
 
@@ -146,6 +154,8 @@ Separates service-to-service communication into an infrastructure layer outside 
 ---
 
 ### 35. Event-Driven Architecture
+
+> One-line answer: **An architecture where components are loosely coupled by publishing/subscribing to events — gaining asynchronous processing, scalability, and resilience, at the cost of managing event ordering, duplication, and eventual consistency.**
 
 **Event-Driven Architecture (EDA)** is an architecture where components collaborate through producing, publishing, and consuming events instead of direct calls. Producers and consumers are decoupled in both time and space, yielding high scalability and flexibility.
 

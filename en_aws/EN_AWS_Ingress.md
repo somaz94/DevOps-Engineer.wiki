@@ -1,6 +1,12 @@
 # AWS ALB Ingress Configuration
 
-### 2. Ingress Group
+> How to consolidate multiple Ingresses into a single ALB (IngressGroup) and handle listen ports, SSL redirect, target modes, and access control via annotations, written as interview Q&A.
+
+---
+
+### Q2. How Do You Consolidate Multiple Ingresses into a Single ALB? (IngressGroup)
+
+> One-line answer: **Ingresses sharing the same `alb.ingress.kubernetes.io/group.name` share one ALB, and `group.order` (lower applies first) sets rule priority — letting multiple teams/namespaces share a single ALB and save cost and management overhead.**
 
 - In AWS, ingress group is a function that allows you to manage multiple ingress resources by consolidating them into one load balancer (ALB).
 - This allows multiple Kubernetes namespaces or applications from different teams to share the same ALB and set different Ingress rules.
@@ -80,7 +86,9 @@ spec:
 
 ---
 
-### 3. Ingress Traffic Listening
+### Q3. How Do You Configure ALB Listen Ports and SSL Redirect?
+
+> One-line answer: **`listen-ports` specifies which HTTP/HTTPS ports the ALB accepts, and `ssl-redirect: '443'` redirects all HTTP to HTTPS. Both settings apply to the entire IngressGroup.**
 
 #### listen-ports
 
@@ -118,7 +126,9 @@ spec:
 
 ---
 
-### 4. Ingress Traffic Routing
+### Q4. How Do You Route Traffic to Pods? (instance vs ip mode · condition-based rules)
+
+> One-line answer: **With `target-type`, `instance` routes to nodes via NodePort and `ip` routes directly to Pod IPs (sticky sessions require ip). `actions.*`/`conditions.*` build condition-based listener rules on host, path, header, method, source IP, and more.**
 
 - `alb.ingress.kubernetes.io/load-balancer-name`
   - All Ingresses within an IngressGroup must use the same load balancer name.
@@ -252,7 +262,9 @@ spec:
 
 ---
 
-### 5. Ingress Access Control
+### Q5. How Do You Control Access to the ALB? (scheme · inbound-cidrs · security-groups)
+
+> One-line answer: **`scheme` sets internet-facing (public) vs internal (VPC-only), `inbound-cidrs` restricts allowed IP ranges, and `security-groups` attaches specific security groups. When `security-groups` is specified, `inbound-cidrs` is ignored.**
 
 - `alb.ingress.kubernetes.io/scheme`
   - Used to define load balancer access types in Kubernetes Ingress configurations with AWS Application Load Balancer (ALB).

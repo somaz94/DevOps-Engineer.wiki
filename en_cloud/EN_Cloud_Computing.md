@@ -2,6 +2,8 @@
 
 ### 1. What is cloud computing?
 
+> One-line answer: **A model for leasing computing resources (servers, storage, databases, networking, software) over the internet and paying as you go — without owning or managing infrastructure yourself, gaining agility and scalability.**
+
 Cloud computing is a technology that allows users to access and use computing resources (e.g. servers, storage, databases, networking, software, etc.) through the Internet. Instead of owning and maintaining physical servers and data centers, businesses and individuals can lease access to these resources from cloud service providers. This approach offers several advantages:
 
 #### Key Benefits
@@ -40,7 +42,9 @@ Private cloud examples include:
 
 ---
 
-### 2. What is a cloud service?
+### 2. What is a cloud service? (IaaS/PaaS/SaaS)
+
+> One-line answer: **Classified by scope into IaaS (infrastructure), PaaS (platform), and SaaS (finished software) — the higher you go, the less the user manages and the more the provider takes responsibility for.**
 
 Cloud services are generally classified into three basic service models: Infrastructure as a Service (IaaS), Platform as a Service (PaaS), and Software as a Service (SaaS). Each of these models represents a different way to provide cloud services to users and businesses.
 

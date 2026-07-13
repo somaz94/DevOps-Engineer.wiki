@@ -2,6 +2,8 @@
 
 ### 1. Web 1.0 vs Web 2.0 vs Web 3.0
 
+> One-line answer: **The web evolved from Web 1.0 (read-only static web) to Web 2.0 (user participation and interaction — social media, platforms) to Web 3.0 (decentralized, semantic, blockchain-based web).**
+
 The evolution of the Internet through Web 1.0, Web 2.0, and Web 3.0 represents distinct phases with unique characteristics and technologies. These stages reflect changes in how the Internet is used and its underlying technologies.
 
 #### Web 1.0
@@ -21,7 +23,9 @@ The evolution of the Internet through Web 1.0, Web 2.0, and Web 3.0 represents d
 
 ---
 
-### 2. Git
+### 2. What is Git?
+
+> One-line answer: **A distributed version control system where each developer holds a full copy of the history and works in parallel via branching and merging, tracking every change.**
 
 **Git** is a distributed version control system widely used for source code management in software development. This system allows multiple developers to work on a project simultaneously without interfering with each other. Git tracks file changes and coordinates collaboration between multiple contributors. It integrates functions such as branch creation, merging, and reverting to help manage various versions of a project efficiently and maintain a systematic change history.
 

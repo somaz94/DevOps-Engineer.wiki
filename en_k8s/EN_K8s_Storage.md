@@ -1,6 +1,8 @@
 # Kubernetes Storage
 
-### 7. Kubernetes Persistent Volumes (PV) and Persistent Volume Claims (PVC), StorageClass, and CSI (Container Storage Interface)
+### 7. What Are PV, PVC, StorageClass, and CSI, and How Do They Connect?
+
+> One-line answer: **A PV is a cluster-level storage resource and a PVC is a user's storage request; the two bind together. A StorageClass defines the dynamic provisioning method, and CSI is the plugin spec that connects external storage vendors through a standard interface.**
 
 ```mermaid
 graph TD

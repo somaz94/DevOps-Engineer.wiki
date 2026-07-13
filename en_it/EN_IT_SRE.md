@@ -2,6 +2,8 @@
 
 ### 12. What is MTTR (Mean Time To Recovery)?
 
+> One-line answer: **The average time from failure to recovery — the lower the better for resilience. It is the sum of detection (MTTD) and repair time, shortened by automated detection, rollback, and runbooks.**
+
 **MTTR (Mean Time To Recovery)** is the average time it takes from the moment a failure occurs until normal service is restored. The acronym stands for Mean Time To Recovery, or sometimes Mean Time To Repair, and it is one of the core metrics that directly determines service availability. It is measured as the average of (recovery completion time − failure start time) across the N failures that occurred during a given period. For example, if four failures occurred in one month with recovery times of 30 minutes, 60 minutes, 15 minutes, and 45 minutes respectively, the MTTR is 37.5 minutes.
 
 Reducing MTTR is usually a more practical lever for improving availability than increasing MTBF. You cannot prevent every failure in advance, but you can recover quickly from the failures that do occur.
@@ -46,6 +48,8 @@ Availability = MTBF / (MTBF + MTTR)
 
 ### 13. What is a Postmortem?
 
+> One-line answer: **A document/process that captures a failure's cause, timeline, impact, and prevention measures after it is resolved — focused on system improvement, without blaming individuals (Blameless).**
+
 A **Postmortem** is both a document and a process for summarizing what happened, why it happened, and how to prevent it from happening again after a failure has been resolved. The term derives from the Latin "post mortem" (after death) and is a core asset of SRE culture. It is not merely about writing an incident report; it is the activity of accumulating organizational learning so that the same kind of failure does not recur.
 
 A good postmortem does not blame people (Blameless), seeks the root cause rather than surface symptoms (RCA), and concludes with clear action items. When a postmortem becomes a mere report, the same failure repeats; when it is accumulated as a systemic asset, the reliability curve trends upward.
@@ -83,6 +87,8 @@ A culture that looks for flaws in the system rather than individual mistakes, an
 ---
 
 ### 14. What are SLO / SLI / SLA?
+
+> One-line answer: **SLI is the measured indicator (availability, latency), SLO is the target (e.g. 99.9%), and SLA is the contract with customers (with penalties on breach). The gap between the SLO and reality is the Error Budget.**
 
 **SLO / SLI / SLA** are three-tiered concepts for quantitatively defining, measuring, and committing to service quality. The SLI is the current measured value, the SLO is the internal target, and the SLA is the external contract. They are typically designed with a safety-margin structure of SLA (external commitment) < SLO (internal target) < SLI (actual measured value).
 
@@ -125,6 +131,8 @@ The slack remaining from 100% − SLO, representing "allowed downtime." A 99.9% 
 ---
 
 ### 15. What is a SPOF (Single Point of Failure)?
+
+> One-line answer: **A single point whose failure halts the entire system — eliminated through redundancy, replication, and automatic failover. It covers both physical and human SPOFs.**
 
 A **SPOF (Single Point of Failure)** is a component whose failure brings down the entire system. It is the greatest enemy of availability and the first thing an SRE checks for. SPOFs typically arise not only in physical components but also in human resources (a system that only one person knows).
 
@@ -171,6 +179,8 @@ Manual operational work that could be automated. Google SRE recommends keeping T
 ---
 
 ### 16. What is Observability?
+
+> One-line answer: **The ability to infer a system's internal state from the outside via the three pillars — logs, metrics, and traces — so you can ask questions and find the root cause even of unforeseen failures.**
 
 **Observability** is the ability to infer the internal state of a system from its externally observable outputs. It differs from simple Monitoring.
 

@@ -1,6 +1,8 @@
 # Kubernetes 스토리지
 
-### 7. Kubernetes Persistent Volumes (PV) and Persistent Volume Claims (PVC) and StorageClass and CSI(Constainer Storage Interface)
+### 7. PV·PVC·StorageClass·CSI는 각각 무엇이고 어떻게 연결되나?
+
+> 한 줄 답: **PV는 클러스터 수준 스토리지 리소스, PVC는 사용자의 스토리지 요청이며 둘이 바인딩된다. StorageClass는 동적 프로비저닝 방식을 정의하고, CSI는 외부 스토리지 벤더를 표준 인터페이스로 연결하는 플러그인 규격이다.**
 
 ```mermaid
 graph TD

@@ -2,7 +2,7 @@
 
 ## 서비스 타입 & ExternalTrafficPolicy (Q6)
 
-### 6. Kubernetes Service Type & ExternalTrafficPoilcy
+### Q6. Kubernetes Service Type & ExternalTrafficPolicy
 
 #### Kubernetes Service Type
 

@@ -1,6 +1,8 @@
 # Network: Services & Proxies
 
-### 8. Service Mesh vs API Gateway
+### 8. How Do Service Mesh and API Gateway Differ?
+
+> One-line answer: **A Service Mesh uses sidecar proxies to transparently handle mTLS, retries, and observability for service-to-service (East-West) traffic, while an API Gateway sits at the external→internal (North-South) entry point handling authentication, routing, and rate limiting.**
 
 #### Service Mesh
 
@@ -46,6 +48,8 @@ Thus, **API Gateway** mediates communication between clients and backend service
 ---
 
 ### 9. What is Reverse Proxy?
+
+> One-line answer: **A server that sits in front of backends, receiving client requests on their behalf and forwarding them — providing load balancing, SSL termination, caching, and backend hiding (the opposite direction of a Forward Proxy, which represents the client).**
 
 **Reverse Proxy** is a type of server that sits in front of a web server and forwards client (e.g. web browser) requests to the web server. The main difference between reverse proxy and forward proxy is the direction of service. A forward proxy acts as a gateway between users and the vast resources of the Internet, while a reverse proxy acts as a gateway between the Internet and a smaller group of servers.
 

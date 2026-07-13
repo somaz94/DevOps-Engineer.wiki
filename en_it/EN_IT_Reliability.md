@@ -2,6 +2,8 @@
 
 ### 27. What are Circuit Breaker & Rate Limiting?
 
+> One-line answer: **A Circuit Breaker blocks calls to a failing service to prevent cascading failures, while Rate Limiting caps request volume to prevent overload and abuse — both defensive patterns that protect system resilience.**
+
 **Circuit Breaker** and **Rate Limiting** are two of the most common reliability patterns for preventing failures from propagating and overload from collapsing a system. A circuit breaker focuses on "blocking calls to a broken dependency," while rate limiting focuses on "controlling the volume of requests itself." Both patterns stop a problem in one component from spreading into a cascading failure across a distributed system.
 
 #### The Three Circuit Breaker States
@@ -60,6 +62,8 @@ Because Fixed Window resets its counter the instant the window rolls over, if re
 
 ### 28. What is Idempotency?
 
+> One-line answer: **The property that performing the same operation multiple times yields the same result as performing it once — the core of API design that stays safe under retries and duplicate requests (e.g. PUT, idempotency keys).**
+
 **Idempotency** is the property that performing the same operation once or many times leaves the system in the same final state. In distributed systems the network is inherently unreliable, so retries are unavoidable—and only with idempotency can you retry safely. The key idea is "sending it again has no side effect."
 
 #### Idempotent vs Non-Idempotent HTTP Methods
@@ -108,6 +112,8 @@ A technique that filters duplicate messages/requests so they are processed only 
 ---
 
 ### 29. What are Graceful Shutdown & Retry/Backoff?
+
+> One-line answer: **Graceful Shutdown finishes in-flight requests and cleans up before terminating on a shutdown signal, while Retry/Backoff retries on failure with increasing waits (exponential backoff + jitter) to absorb transient failures.**
 
 **Graceful Shutdown** and **Retry/Backoff** prevent request loss on both sides—"shutting down cleanly" and "recovering from failure." At shutdown, finish in-flight requests; on failure, retry without overwhelming the system.
 
@@ -195,6 +201,8 @@ Retrying without limit becomes load in itself. Cap the share of total traffic th
 ---
 
 ### 30. What is Chaos Engineering?
+
+> One-line answer: **A method of deliberately injecting failures into the production environment to experiment with and validate system resilience — discovering weaknesses before a real outage occurs (e.g. Netflix Chaos Monkey).**
 
 **Chaos Engineering** is the experimental discipline of intentionally injecting failures in the production environment to build confidence that a system can withstand unexpected conditions. The idea is: "Failures will happen anyway—so let us trigger them first, in a controlled way, to find weaknesses." Distributed systems are too complex to predict behavior by reasoning alone, so we verify by experiment.
 

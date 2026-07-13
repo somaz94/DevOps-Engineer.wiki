@@ -1,6 +1,8 @@
 # Docker & Dockerfile & Docker Compose
 
-### 2. Docker & DockerFile & Docker Compose
+### 2. What Are Docker, Dockerfile, and Docker Compose?
+
+> One-line answer: **Docker is a platform that packages and runs apps as containers, a Dockerfile is the declarative recipe that builds an image, and Docker Compose is a tool that defines and orchestrates multiple containers from a single YAML file.**
 
 Docker is an open-source platform for deploying applications within software containers. It provides additional abstraction and automation for operating system-level virtualization on Linux.
 

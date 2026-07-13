@@ -1,6 +1,12 @@
 # AWS Network ACL vs Security Group
 
-### 6. AWS Network ACL vs Security Group
+> Stateful Security Group과 Stateless Network ACL의 동작 차이와 VPC 트래픽 흐름을 면접 Q&A로 정리.
+
+---
+
+### Q6. Network ACL과 Security Group의 차이는?
+
+> 한 줄 답: **Security Group은 인스턴스 단위 Stateful 방화벽(허용 규칙만·아웃바운드 응답 자동 허용·모든 규칙 평가), Network ACL은 서브넷 단위 Stateless 방화벽(허용·거부 모두 지원·번호순 평가·응답 규칙 별도 정의)이다.**
 
 | Security Group(Stateful)                   | AWS Network ACL(Stateless)                    |
 |--------------------------------------------|-----------------------------------------------|

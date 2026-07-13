@@ -1,6 +1,8 @@
 # Kubernetes Workloads & Scheduling
 
-### 8. Kubernetes Autoscaling
+### 8. How Do Kubernetes Autoscalers (HPA/VPA/CA) Differ?
+
+> One-line answer: **HPA adjusts the number of Pods based on metrics (CPU, memory, custom), VPA adjusts a Pod's requests/limits, and Cluster Autoscaler/Karpenter adjust the number of nodes — scaling Pod count, Pod size, and nodes respectively.**
 
 Kubernetes Auto Scaling refers to the ability of a Kubernetes cluster to automatically adjust capacity according to workload. It helps ensure that pods have enough resources to run efficiently while optimizing resource usage to prevent waste.
 
@@ -21,7 +23,9 @@ Scale up (vertical scaling) and Scale out (horizontal scaling) are strategies us
 
 ---
 
-### 9. Kubernetes Probe
+### 9. What's the Difference Between Liveness, Readiness, and Startup Probes?
+
+> One-line answer: **Liveness restarts the container on failure, Readiness removes the Pod from Service endpoints (cutting traffic) on failure, and Startup delays the Liveness/Readiness checks until a slow-starting app finishes booting.**
 
 Kubernetes probes are a critical component for managing and ensuring the health of Pods within a Kubernetes cluster. This allows Kubernetes to perform regular checks on running containers to determine their health and take appropriate action based on the state of the application.
 
@@ -156,7 +160,9 @@ terminationGracePeriodSeconds wait (default 30s)
 
 ---
 
-### 10. Kubernetes Affinity and Scheduling
+### 10. How Do You Control Pod Placement in Kubernetes? (Affinity · Taint · Topology)
+
+> One-line answer: **nodeSelector/Node Affinity select nodes, Pod Affinity/Anti-Affinity control placement relative to other Pods, Taint/Toleration isolate nodes, and Topology Spread Constraints distribute Pods evenly across domains.**
 
 Kubernetes allows you to control where pods are deployed within your cluster through several mechanisms:
 
@@ -345,6 +351,8 @@ Kubernetes allows you to control where pods are deployed within your cluster thr
 
 ### 12. What is an Operator? (With Kubernetes)
 
+> One-line answer: **An Operator codifies an application's operational knowledge (install, upgrade, backup, recovery) using a CRD plus a custom controller, automating the Day-2 operations a human used to perform.**
+
 In the Kubernetes ecosystem, an Operator is a method to package, deploy, and manage Kubernetes applications. Kubernetes applications are deployed on Kubernetes and managed using the Kubernetes API and the `kubectl` tooling. Operators adhere to the Kubernetes principle of controllers, which are loops that monitor the state of the cluster and then make or request changes when necessary. An Operator extends Kubernetes to automate the entire lifecycle management of specific applications.
 
 #### Concept and How It Works
@@ -378,6 +386,8 @@ There are frameworks and tools available to help develop Operators, such as the 
 ---
 
 ### 14. What is Kubernetes Custom Resource Definitions (CRDs)
+
+> One-line answer: **A CRD extends the Kubernetes API to register custom resource types, letting you manage them like built-in resources via kubectl/API — and it is the foundation for Operators.**
 
 Kubernetes Custom Resource Definitions (CRDs) are a powerful feature that allows you to extend Kubernetes capabilities with custom resources. CRDs enable you to create your own specific resources within a Kubernetes cluster in a manner similar to how standard Kubernetes resources like Pods, Deployments, or Services are handled. This can be incredibly useful for developing custom applications or integrations on top of the Kubernetes platform.
 
@@ -461,6 +471,8 @@ spec:
 ---
 
 ### 15. What is Kubernetes Garbage Collection (GC)?
+
+> One-line answer: **Based on Owner References, when an owner is deleted its dependent objects are cleaned up too — via three cascade policies: Foreground (dependents first), Background (owner first), and Orphan (leave dependents behind).**
 
 The Kubernetes Garbage Collection (GC) is a system that automatically manages resource cleanups, primarily with an emphasis on removing unused objects, such as pods, containers, images, and other Kubernetes resources. There are three main types of Garbage Collection in Kubernetes.
 

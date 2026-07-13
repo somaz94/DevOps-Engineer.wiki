@@ -2,6 +2,8 @@
 
 ### 17. What is Zero Trust?
 
+> One-line answer: **A security model built on "never trust, always verify" — authenticating, authorizing, and encrypting every request regardless of network location, and enforcing least privilege.**
+
 **Zero Trust** is a security model built on the core philosophy of "never trust, always verify." No user, device, or workload is automatically trusted simply because it sits inside the network; every access request is explicitly verified, every time. The U.S. NIST publication **NIST SP 800-207 (Zero Trust Architecture)** is the de facto standard definition document.
 
 Traditional security followed the **castle-and-moat** model, treating everything inside the firewall perimeter as a "trusted zone." But with the spread of cloud, remote work, and microservices, the "inside/outside" boundary blurred, and a single breached perimeter let attackers move laterally through the internal network freely. Zero Trust responds by refusing to trust that perimeter at all.
@@ -44,7 +46,9 @@ Google's **BeyondCorp** is the canonical large-scale Zero Trust implementation. 
 
 ---
 
-### 18. RBAC, Least Privilege & IAM
+### 18. What are RBAC, Least Privilege & IAM?
+
+> One-line answer: **RBAC bundles permissions into roles granted to subjects, Least Privilege is the principle of granting only the permissions actually needed, and IAM is the system that manages these identities and permissions.**
 
 #### RBAC (Role-Based Access Control)
 
@@ -110,7 +114,9 @@ Carelessly granting a broad role like `cluster-admin` to a service account means
 
 ---
 
-### 19. mTLS & PKI
+### 19. What are mTLS & PKI?
+
+> One-line answer: **mTLS is bidirectional TLS where client and server mutually authenticate with certificates, and PKI is the trust system (CA) that manages certificate issuance, verification, and revocation.**
 
 #### TLS vs mTLS
 
@@ -156,7 +162,9 @@ Since Zero Trust holds that "even the internal network is not trusted," service-
 
 ---
 
-### 20. OAuth 2.0 & OIDC
+### 20. What are OAuth 2.0 & OIDC?
+
+> One-line answer: **OAuth 2.0 is a delegation (authorization) protocol that issues access tokens, and OIDC adds an identity layer (ID token) on top to also provide authentication.**
 
 #### Authorization (OAuth) vs Authentication (OIDC)
 
@@ -196,6 +204,8 @@ OIDC's ID Token is itself the **JWT** format covered in another entry — a `hea
 
 ### 21. What is Secret Management?
 
+> One-line answer: **Separating secrets like passwords, API keys, and certificates from code to store, rotate, and access-control them securely — using tools like Vault and AWS Secrets Manager.**
+
 #### The Hardcoded-Secret Anti-Pattern
 
 Embedding secrets like API keys, DB passwords, and tokens directly into source code, config files, or container images is the most common and dangerous anti-pattern. Once committed to git, a secret lives forever in history, so it remains exposed even if you later delete the file. **Never commit secrets to git** is the first rule.
@@ -228,7 +238,9 @@ A policy of periodically replacing secrets (or immediately upon suspected exposu
 
 ---
 
-### 22. Supply Chain Security & DevSecOps
+### 22. What are Supply Chain Security & DevSecOps?
+
+> One-line answer: **DevSecOps that verifies integrity across the whole code-dependency-build-deploy chain (SBOM, signing, scanning) and shifts security left in the pipeline to defend against supply-chain attacks.**
 
 #### DevSecOps & Shift-Left
 

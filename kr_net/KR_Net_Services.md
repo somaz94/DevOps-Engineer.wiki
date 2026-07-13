@@ -1,6 +1,8 @@
 # 네트워크 서비스 & 프록시
 
-### 8. Service Mesh vs API Gateway
+### 8. Service Mesh와 API Gateway는 어떻게 다른가?
+
+> 한 줄 답: **Service Mesh는 사이드카 프록시로 서비스 간(East-West) 트래픽의 mTLS·재시도·관측성을 투명하게 처리하고, API Gateway는 외부→내부(North-South) 진입점에서 인증·라우팅·rate limiting을 담당한다.**
 
 #### Service Mesh
 
@@ -46,6 +48,8 @@ API Gateway는 마이크로서비스 아키텍처에서 필수적인 구성 요�
 ---
 
 ### 9. Reverse Proxy란?
+
+> 한 줄 답: **서버 앞단에 위치해 클라이언트 요청을 대신 받아 백엔드로 전달하는 서버로, 로드밸런싱·SSL termination·캐싱·백엔드 은닉을 제공한다 (클라이언트를 대변하는 Forward Proxy와 방향이 반대).**
 
 **Reverse Proxy**는 웹 서버 앞에 위치하여 클라이언트(예: 웹 브라우저)의 요청을 웹 서버로 전달하는 서버의 한 유형이다. 역방향 프록시(reverse proxy)와 순방향 프록시(forward proxy)의 주요 차이점은 서비스의 방향이다. 순방향 프록시는 사용자와 인터넷의 방대한 자원 사이의 게이트웨이 역할을 하는 반면, 역방향 프록시는 인터넷과 더 작은 서버 그룹 사이의 게이트웨이 역할을 한다.
 

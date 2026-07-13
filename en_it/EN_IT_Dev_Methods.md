@@ -1,6 +1,8 @@
 # IT Terminology: Development Methodologies
 
-### 3. Appliance
+### 3. What is an Appliance?
+
+> One-line answer: **A device/solution optimized for a specific function, delivered as an integrated hardware + software unit — simple to install and operate, and ready to use out of the box.**
 
 The term "**Appliance**" generally refers to a specialized hardware or software package that is pre-configured and optimized to perform a specific purpose or function. In the IT field, appliances are typically used to refer to devices or software designed to efficiently perform specific tasks, such as network appliances, storage appliances, and virtual appliances.
 
@@ -25,7 +27,9 @@ A virtual appliance is a form of software appliance that consists of a pre-confi
 
 ---
 
-### 4. Agile Framework
+### 4. What is the Agile Framework?
+
+> One-line answer: **A development methodology that responds quickly to changing requirements through short iterations of incremental development and feedback.**
 
 The **Agile Framework** is a methodology designed for project management and software development that enables rapid and flexible response to change.
 
@@ -51,7 +55,9 @@ Several frameworks exist within Agile methodology, each offering different appro
 
 ---
 
-### 5. Scrum
+### 5. What is Scrum?
+
+> One-line answer: **The leading framework for implementing Agile — processing the backlog in sprints and iteratively improving through daily scrums, reviews, and retrospectives.**
 
 **Scrum** is an **Agile Framework** widely used for managing complex software development projects. It divides the development process into short cycles (usually between 2 to 4 weeks, known as sprints), facilitating continuous improvement and flexible response to requirements. Scrum helps teams focus on clear objectives and quickly adapt to change.
 
@@ -69,7 +75,9 @@ Several frameworks exist within Agile methodology, each offering different appro
 
 ---
 
-### 6. API (Application Programming Interface)
+### 6. What is an API (Application Programming Interface)?
+
+> One-line answer: **An interface that defines how applications interact, hiding internal implementation and exposing functionality for reuse through a fixed contract (request/response).**
 
 The **API (Application Programming Interface)** is an agreement or interface that enables interaction between various software applications, systems, and libraries.
 

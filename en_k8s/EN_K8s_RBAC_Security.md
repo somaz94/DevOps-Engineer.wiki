@@ -1,6 +1,8 @@
 # Kubernetes RBAC, Security & Service Account
 
-### 4. Kubernetes API Group & RBAC (Role Based Access Control)
+### 4. How Do Kubernetes API Groups and RBAC Work?
+
+> One-line answer: **The API is split into the Core (`''`) and Named API Groups, and RBAC binds a Role/ClusterRole (a set of permissions) to subjects (User, Group, ServiceAccount) via a RoleBinding/ClusterRoleBinding to control "who can do what."**
 
 #### API Group
 
@@ -84,7 +86,9 @@ roleRef:
 
 ---
 
-### 5. Kubernetes Secret
+### 5. What Is a Kubernetes Secret and How Do You Manage It Securely?
+
+> One-line answer: **A Secret stores sensitive data (passwords, tokens, certificates) separately from application code and mounts it as files or env vars — but it is base64-encoded (not encrypted) by default, so it needs etcd encryption at rest, RBAC access restriction, and External Secrets integration.**
 
 Kubernetes secrets are utilized to securely store sensitive data like passwords, API keys, tokens, or certificates within a Kubernetes cluster. They aid in isolating sensitive information from application code and configuration files. Secrets can be mounted as files or environment variables for use by pods and containers in your cluster.
 
@@ -100,7 +104,9 @@ The resources that can be stored as Kubernetes Secrets include:
 
 ---
 
-### 11. Kubernetes Security
+### 11. What Layers Does Kubernetes Security Defend?
+
+> One-line answer: **It combines Security Context (runAsNonRoot, readOnlyRootFilesystem, capability drop), Pod Security Standards, NetworkPolicy, and least-privilege RBAC to defend the container, Pod, network, and authentication layers in depth.**
 
 Kubernetes is an open-source platform for managing container-based applications and services.
 
@@ -226,6 +232,8 @@ spec:
 ---
 
 ### 13. What is Kubernetes Service Account?
+
+> One-line answer: **A User Account is for people; a Service Account is a credential that a process inside a Pod uses to authenticate to the API server. Its token is auto-mounted into the Pod, and permissions are granted via RBAC.**
 
 First, let's briefly explain User Account and Service Account. User accounts are for people. Service accounts are for processes running in pods.
 

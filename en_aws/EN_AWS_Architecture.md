@@ -1,14 +1,12 @@
 # AWS Network Architecture (Public/Private Zone & AZ)
 
-From a DevOps perspective, this page summarizes where key resources — IGW, NAT Gateway, CloudFront, ALB, RDS, etc. — sit architecturally (Global/Edge · Region · VPC · AZ · Subnet), and **why** we split a VPC into a Public Zone and a Private Zone.
+> Where key resources — IGW, NAT Gateway, CloudFront, ALB, RDS — sit architecturally (Global/Edge · Region · VPC · AZ · Subnet), and why we split a VPC into Public and Private zones, written as interview-style Q&A.
 
-<br/>
+---
 
-### 7. Where Do Resources Sit Architecturally?
+### Q7-1. Where Do AWS Resources Sit Architecturally? (Scope Hierarchy)
 
-AWS resources are bound to different layers depending on their scope. Knowing which layer a resource belongs to makes the fault domain and high-availability design clear.
-
-#### Scope Hierarchy
+> One-line answer: **Each resource is bound to a different scope, narrowing from Global/Edge → Region → VPC → AZ → Subnet. Knowing which layer a resource belongs to makes the fault domain and HA design clear.**
 
 The outer layers cover a broader scope; the inner layers get closer to a single fault domain.
 
@@ -29,9 +27,11 @@ flowchart TB
 - **Availability Zone (AZ)**: A group of physically isolated data centers — subnets and NAT GWs are bound here
 - **Subnet**: An IP range within an AZ — where actual resources like EC2 and RDS are placed
 
-<br/>
+---
 
-#### What Is an Availability Zone (AZ)?
+### Q7-2. Why Is an Availability Zone (AZ) a Single Fault Domain?
+
+> One-line answer: **An AZ is a group of physically isolated data centers with independent power, cooling, and networking, so a failure in one AZ does not spread to another — it is a single fault domain. Since a subnet belongs to exactly one AZ, Multi-AZ means distributing resources across subnets in different AZs.**
 
 - **An AZ is a group of one or more physically isolated data centers within a region.** Each AZ has independent power, cooling, and physical networking.
 - Different AZs in the same region are physically separated, so a power outage, fire, or network failure in one AZ does not spread to another. In other words, **an AZ is a single fault domain.**
@@ -39,11 +39,11 @@ flowchart TB
 - **A subnet belongs to exactly one AZ.** So to spread resources across multiple AZs, you must create a separate subnet per AZ. "Deploying Multi-AZ" ultimately means **distributing resources across subnets in different AZs.**
 - Design principle: to survive a data-center-level failure, spread workloads across **at least 2 AZs (3 recommended).**
 
-<br/>
+---
 
-#### Public Zone vs Private Zone — Why Split?
+### Q7-3. Why Split into Public and Private Zones, and What Goes Where?
 
-> Key point: **AWS has no resource type called a "public subnet" or "private subnet."** A subnet is just a subnet — Public/Private is a **logical distinction WE impose via the route table.**
+> One-line answer: **AWS has no "public/private subnet" resource type. A `0.0.0.0/0 → IGW` route makes it Public; the absence of one makes it Private — a logical split WE impose via the route table. We split it to minimize the attack surface, apply defense in depth, control outbound, and enforce compliance.**
 
 - **Public Subnet**: A subnet whose route table has a `0.0.0.0/0 → IGW` route. It can communicate directly with the internet in both directions.
 - **Private Subnet**: A subnet with no direct route out to the internet. If outbound is needed, you add a `0.0.0.0/0 → NAT Gateway` route.
@@ -58,20 +58,14 @@ flowchart TB
 
 > That is why **the NAT Gateway lives in the Public Zone.** Its job is to send private subnets' traffic out to the internet on their behalf, so it must sit in a Public Subnet that has a route to the IGW. Conversely, the EC2/RDS that use that NAT go in the Private Zone.
 
-<br/>
-
-#### What Lives in the Public Zone?
-
-The rule is simple: if a resource **"must be reachable directly from the internet, or sends private resources' traffic out to the internet on their behalf,"** it belongs in the Public Zone.
+**What lives in the Public Zone?** — The rule is simple: if a resource **"must be reachable directly from the internet, or sends private resources' traffic out to the internet on their behalf,"** it belongs in the Public Zone.
 
 - **Internet-facing ALB / NLB**: The entry point that first receives external user requests. It must be exposed via a public IP, so it goes in the Public Zone. The actual backends (EC2/EKS) stay Private — only the ALB is exposed in front.
 - **NAT Gateway**: Handles private subnets' outbound traffic on their behalf. Because it must itself have a route out to the IGW, it sits in the Public Zone.
 - **Bastion / Jump Host**: A jump host that operators SSH into before reaching private resources. It must be reachable externally, so it goes in the Public Zone.
 - **(Optional) Proxies / VPN endpoints, etc.**: Gateway-type resources that need a direct handshake with the outside.
 
-#### What Lives in the Private Zone?
-
-The rule: if a resource is **"the actual data or compute that does not need to be reached directly from the internet,"** it belongs in the Private Zone.
+**What lives in the Private Zone?** — The rule: if a resource is **"the actual data or compute that does not need to be reached directly from the internet,"** it belongs in the Private Zone.
 
 - **EC2 / EKS Worker Node**: Application workloads. They receive external requests only through the ALB and are never exposed directly.
 - **RDS / Aurora**: Databases — the canonical Private resource, never exposed via a public IP.
@@ -81,9 +75,11 @@ The rule: if a resource is **"the actual data or compute that does not need to b
 
 > One-line summary: **only "what must come in" and "what sends things out" are Public; all the actual substance is Private.**
 
-<br/>
+---
 
-#### Resource Placement Summary
+### Q7-4. Which Scope/Zone Does Each Resource Go In?
+
+> One-line answer: **Resources bind from Global (Route 53·CloudFront) → Region (VPC·S3·ACM) → VPC (IGW·Route Table) → AZ (Subnet·NAT GW) → Subnet (EC2·RDS); only entry points and NAT go in Public Subnets, while actual workloads and databases go in Private Subnets.**
 
 Ordered from the broadest scope (Global) down to the narrowest (Subnet).
 
@@ -116,9 +112,11 @@ Ordered from the broadest scope (Global) down to the narrowest (Subnet).
 | Lambda (VPC-attached) | AZ | **Private Subnet** | Accesses VPC resources via an ENI |
 | VPC Interface Endpoint | AZ | Subnet (ENI) | PrivateLink; private access to AWS services |
 
-<br/>
+---
 
-#### IGW vs NAT Gateway
+### Q7-5. What's the Difference Between IGW and NAT Gateway? (with Traffic Flow)
+
+> One-line answer: **The IGW is a VPC-level bidirectional gateway (no AZ binding, free, allows inbound initiation); the NAT Gateway is outbound-only for private subnets, sits in a Public Subnet (AZ-bound, paid, requires an EIP).**
 
 Both are used for internet communication, but their direction and location differ.
 
@@ -130,10 +128,6 @@ Both are used for internet communication, but their direction and location diffe
 | High availability | Inherently multi-AZ / horizontally scaled | Must be placed per AZ for HA |
 | Cost | Free | Hourly + data processing charges |
 | IP | No separate IP | Requires a fixed EIP |
-
-<br/>
-
-#### Traffic Flow
 
 **Inbound (external → app)**
 
@@ -149,9 +143,11 @@ EC2/EKS (Private Subnet) → Route Table (0.0.0.0/0 → NAT)
      → NAT Gateway (Public Subnet) → IGW → Internet
 ```
 
-<br/>
+---
 
-#### Full Architecture Diagram
+### Q7-6. How Do You Design for Multi-AZ High Availability?
+
+> One-line answer: **Duplicate AZ-bound resources (Subnet·NAT GW·RDS) in every AZ, register the ALB across multi-AZ subnets for cross-AZ balancing, and use RDS Multi-AZ for automatic failover. The IGW, CloudFront, and Route 53 are region/Global-level HA, so they need no per-AZ redundancy.**
 
 ```mermaid
 flowchart TB
@@ -201,9 +197,7 @@ flowchart TB
 
 In the diagram above, **the zone distinction is defined by routing — not by color or resource type.** The Public Subnet has a route out to the IGW, so the ALB and NAT GW sit there; the Private Subnet has no such route, so EC2 and RDS only reach the outside through the NAT GW.
 
-<br/>
-
-#### High-Availability (Multi-AZ) Design Points
+**Design points**
 
 - **Subnets and NAT Gateways are AZ-bound** → place a Public/Private subnet and a NAT Gateway in each AZ to withstand a single-AZ failure.
 - **Register the ALB across multi-AZ subnets** and it automatically load-balances across AZs.

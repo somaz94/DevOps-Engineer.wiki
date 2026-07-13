@@ -1,6 +1,8 @@
 # Kubernetes RBAC · 보안 · Service Account
 
-### 4. Kubernetes API Group & RBAC(Role Based Access Control)
+### 4. Kubernetes API Group과 RBAC은 어떻게 동작하나?
+
+> 한 줄 답: **API는 Core(`''`)와 Named API Group으로 나뉘고, RBAC은 Role/ClusterRole(권한 집합)을 RoleBinding/ClusterRoleBinding으로 주체(User·Group·ServiceAccount)에 연결해 "누가 무엇을 할 수 있는지"를 제어한다.**
 
 #### API Group
 
@@ -117,7 +119,9 @@ roleRef:
 
 ---
 
-### 5. Kubernetes Secret
+### 5. Kubernetes Secret은 무엇이고 어떻게 안전하게 관리하나?
+
+> 한 줄 답: **Secret은 비밀번호·토큰·인증서를 애플리케이션 코드와 분리해 저장하고 파일/환경변수로 마운트하는 리소스지만, 기본은 base64 인코딩(암호화 아님)이라 etcd 저장 시 암호화·RBAC 접근 제한·External Secrets 연동이 필요하다.**
 
 Kubernetes 시크릿은 비밀번호, API 키, 토큰 또는 인증서와 같은 민감한 정보를 Kubernetes 클러스터 내에 안전하게 저장하는 데 사용된다. 민감한 데이터를 애플리케이션 코드 및 구성 파일과 분리하는 데 도움이 된다. 시크릿은 클러스터의 파드 및 컨테이너에서 사용할 파일 또는 환경 변수로 마운트할 수 있다.
 
@@ -144,7 +148,9 @@ Kubernetes Secrets으로 저장할 수 있는 리소스는 아래와 같다.
 
 ---
 
-### 11. Kubernetes Security
+### 11. Kubernetes 보안은 어떤 계층으로 방어하나?
+
+> 한 줄 답: **Security Context(runAsNonRoot·readOnlyRootFilesystem·capability drop), Pod Security Standards, NetworkPolicy, RBAC 최소 권한을 조합해 컨테이너·Pod·네트워크·인증 계층을 심층 방어(Defense in Depth)한다.**
 
 Kubernetes는 컨테이너 기반의 애플리케이션 및 서비스를 관리하기 위한 오픈 소스 플랫폼이다.
 
@@ -274,6 +280,8 @@ spec:
 ---
 
 ### 13. Kuberntes Service Account란?
+
+> 한 줄 답: **User Account는 사람용, Service Account는 Pod 내 프로세스가 API 서버에 인증하는 자격 증명이다. 토큰이 Pod에 자동 마운트되며 RBAC으로 권한을 부여한다.**
 
 먼저 간단하게 User Account와 Service Account에 대해 설명해보자면, 사용자 어카운트는 사람을 위한 것이다. 서비스 어카운트는 파드에서 실행되는 프로세스를 위한 것이다.
 

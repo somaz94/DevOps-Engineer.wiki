@@ -1,6 +1,8 @@
 # Kubernetes 워크로드 & 스케줄링
 
-### 8. Kubernetes Autoscaling
+### 8. Kubernetes 오토스케일링(HPA/VPA/CA)은 어떻게 다른가?
+
+> 한 줄 답: **HPA는 메트릭(CPU·메모리·커스텀)에 따라 Pod 수를, VPA는 Pod의 requests/limits를, Cluster Autoscaler·Karpenter는 노드 수를 자동 조정한다 — 스케일 대상이 각각 Pod 개수·Pod 크기·노드다.**
 
 Kubernetes Auto Scaling은 Kubernetes 클러스터가 워크로드에 따라 용량을 자동으로 조정하는 기능을 말한다.
 
@@ -32,7 +34,9 @@ VPA는 리소스를 변경하는 과정에서 pod의 재시작이 불가피하�
 
 ---
 
-### 9. Kubernetes Probe
+### 9. Kubernetes Probe(Liveness/Readiness/Startup)의 차이는?
+
+> 한 줄 답: **Liveness는 실패 시 컨테이너를 재시작, Readiness는 실패 시 Service 엔드포인트에서 제외해 트래픽을 끊고, Startup은 느린 시작 앱의 구동 완료 전까지 Liveness/Readiness를 지연시킨다.**
 
 Kubernetes 프로브는 Kubernetes 클러스터 내의 Pod 상태를 관리하고 보장하는 데 중요한 구성 요소이다. 이를 통해 Kubernetes는 실행 중인 컨테이너에 대해 정기적인 검사를 수행하여 상태를 확인하고 애플리케이션의 상태에 따라 적절한 조치를 취할 수 있다.
 
@@ -141,7 +145,9 @@ spec:
 
 ---
 
-### 10. Kubernetes Affinity and Scheduling
+### 10. Kubernetes에서 Pod 배치는 어떻게 제어하나? (Affinity·Taint·Topology)
+
+> 한 줄 답: **nodeSelector·Node Affinity로 노드를 고르고, Pod Affinity/Anti-Affinity로 파드 간 배치를, Taint/Toleration으로 노드 격리를, Topology Spread Constraints로 도메인 간 균등 분산을 제어한다.**
 
 Kubernetes에서는 다음과 같은 여러 메커니즘을 통해 클러스터 내에서 파드가 배포되는 위치를 제어할 수 있다.
 
@@ -330,6 +336,8 @@ Kubernetes에서는 다음과 같은 여러 메커니즘을 통해 클러스터 
 
 ### 12. Operator란? (With Kubernetes)
 
+> 한 줄 답: **Operator는 CRD + 커스텀 컨트롤러로 특정 애플리케이션의 운영 지식(설치·업그레이드·백업·복구)을 코드화해, 사람이 하던 Day-2 운영을 자동화하는 패턴이다.**
+
 Kubernetes 생태계에서 Operator는 Kubernetes 애플리케이션을 패키징, 배포, 관리하는 방법이다. Kubernetes 애플리케이션은 Kubernetes에 배포되고 Kubernetes API 및 `kubectl` 도구를 사용하여 관리된다. Operator는 클러스터 상태를 감시한 다음 필요한 경우 변경을 수행하거나 요청하는 루프인 컨트롤러의 Kubernetes 원칙을 따른다. Operator는 Kubernetes를 확장하여 특정 애플리케이션의 전체 수명주기 관리를 자동화한다.
 
 #### 개념 및 작동 방식
@@ -363,6 +371,8 @@ Operator는 애플리케이션을 관리하기 위해 Kubernetes의 `control loo
 ---
 
 ### 14. Kubernetes Custom Resource Definitions (CRDs)란?
+
+> 한 줄 답: **CRD는 Kubernetes API를 확장해 사용자 정의 리소스 타입을 등록하는 기능으로, 기본 리소스처럼 kubectl·API로 다룰 수 있게 하며 Operator의 기반이 된다.**
 
 Kubernetes 사용자 정의 리소스 정의(CRD)는 사용자 정의 리소스로 Kubernetes 기능을 확장할 수 있는 강력한 기능이다. CRD를 사용하면 파드, 배포 또는 서비스와 같은 표준 Kubernetes 리소스가 처리되는 방식과 유사한 방식으로 Kubernetes 클러스터 내에 고유한 특정 리소스를 생성할 수 있다. 이는 Kubernetes 플랫폼을 기반으로 맞춤형 애플리케이션이나 통합을 개발하는 데 매우 유용할 수 있다.
 
@@ -445,6 +455,8 @@ spec:
 ---
 
 ### 15. Kubernetes Garbage Collection (GC)란?
+
+> 한 줄 답: **Owner Reference를 기준으로 소유자가 삭제되면 종속 객체를 함께 정리한다 — Foreground(종속 먼저)·Background(소유자 먼저)·Orphan(고아로 남김) 세 가지 cascade 정책이 있다.**
 
 Kubernetes GC(Garbage Collection)는 주로 파드, 컨테이너, 이미지 및 기타 Kubernetes 리소스와 같이 사용되지 않는 객체를 제거하는 데 중점을 두고 리소스 정리를 자동으로 관리하는 시스템이다. Kubernetes에는 3가지 주요 유형의 Garbage Collection이 있다.
 

@@ -1,6 +1,8 @@
 # Docker & Dockerfile & Docker Compose
 
-### 2. Docker & DockerFile & Docker Compose
+### 2. Docker · Dockerfile · Docker Compose란?
+
+> 한 줄 답: **Docker는 앱을 컨테이너로 패키징·실행하는 플랫폼, Dockerfile은 이미지를 빌드하는 선언적 레시피, Docker Compose는 여러 컨테이너를 YAML 하나로 정의·오케스트레이션하는 도구다.**
 
 Docker는 소프트웨어 컨테이너 내에서 애플리케이션을 배포하기 위한 오픈 소스 플랫폼이다. 리눅스의 운영체제 수준 가상화에 대한 추가적인 추상화 및 자동화를 제공한다.
 

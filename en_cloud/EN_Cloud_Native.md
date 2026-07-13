@@ -2,6 +2,8 @@
 
 ### 3. What is a Cloud-native application?
 
+> One-line answer: **An application designed from the ground up for the cloud, built on containers, microservices, CI/CD, and declarative orchestration — aiming for elastic scaling, fast deployment, and resilience.**
+
 Cloud-native applications are designed from the ground up to take advantage of the scalability, elasticity, and flexibility of cloud computing architecture. It leverages a suite of technologies focused on building and running scalable applications in dynamic environments such as public, private, and hybrid clouds. Cloud-native applications are not only about where applications run, but also about how they are built, deployed, and operated. Cloud-native development, with its emphasis on microservices, containers, DevOps, and elasticity, aims to maximize the benefits of cloud computing to achieve more agile, scalable, and reliable software.
 
 - Designed for the Cloud
@@ -15,7 +17,9 @@ Cloud-native applications are designed from the ground up to take advantage of t
 
 ---
 
-### 4. Serverless Computing
+### 4. What is Serverless Computing?
+
+> One-line answer: **An execution model where the provider manages server provisioning and operation and the user uploads only code as functions/events — running only on demand, with usage-based billing and automatic scaling.**
 
 **Serverless computing** is a cloud computing execution model in which the cloud provider dynamically manages the allocation and provisioning of servers. Serverless architecture allows users to write and deploy code without worrying about the underlying infrastructure. The term "serverless" is somewhat misleading; it means that servers are still used, but developers don't have to manage those servers.
 

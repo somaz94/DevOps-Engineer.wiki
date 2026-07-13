@@ -2,6 +2,8 @@
 
 ### 1. What is virtualization?
 
+> One-line answer: **A technology that abstracts physical resources (CPU, memory, storage, network) via a hypervisor to run multiple isolated virtual machines on one physical machine, improving resource utilization and isolation.**
+
 Virtualization is a technology that involves creating virtual versions of physical devices or resources within a system. This process allows for the abstraction of physical components into logical units, enhancing flexibility and efficiency in resource usage. Virtualization can be applied to various system aspects, including hardware platforms, storage devices, network resources, and operating systems.
 
 #### RAID and LVM

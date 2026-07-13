@@ -2,6 +2,8 @@
 
 ### 7. What is SSO (Single Sign-On)?
 
+> One-line answer: **An authentication method that lets a user access multiple systems/apps with a single login, exchanging authentication info securely between a trusted identity provider and services via standard protocols like OAuth, SAML, and OpenID Connect.**
+
 SSO, or Single Sign-On, is an authentication process that allows users to access multiple systems or applications through one authentication. Users can log in to multiple services with a single ID and password, which improves user experience and reduces the complexity of authentication management. SSO also contributes to efficient resource management and enhanced security. For example, when employees use various services such as company email, document tools, and internal portals, they can access all services with a single login without having to remember different login information for each.
 
 SSO implementation can be accomplished in several ways, typically using standard protocols such as OAuth, SAML (Security Assertion Markup Language), and OpenID Connect. These protocols ensure the secure exchange of authentication information and mediate communication between service providers and trusted authentication providers.
@@ -39,6 +41,8 @@ SSO implementation can be accomplished in several ways, typically using standard
 ---
 
 ### 8. What is JWT Token?
+
+> One-line answer: **A signed token with three parts — header, payload, signature — that carries claims (user info, permissions) to implement stateless authentication without server sessions, with the signature verifying integrity against tampering.**
 
 **JSON Web Tokens (JWT)** are a URL-safe, concise means of representing claims to be transferred between two parties. Claims within a JWT are encoded as JSON objects and digitally signed using JSON Web Signatures (JWS). Optionally, you can also encrypt it using JSON Web Encryption (JWE).
 
@@ -115,6 +119,8 @@ sequenceDiagram
 
 ### 9. What is Infrastructure as Code (IaC)?
 
+> One-line answer: **Managing infrastructure as code (declarative definitions) to gain version control, reproducibility, and automated provisioning — Terraform and CloudFormation being the canonical tools.**
+
 **Infrastructure as Code (IaC)** is the managing and provisioning of infrastructure through code instead of through manual processes. With IaC, infrastructure is managed using configuration files rather than hardware. This approach enables developers and IT operations teams to automatically manage, monitor, and provision resources, rather than manually setting up hardware or configurations.
 
 #### Key Principles
@@ -143,6 +149,8 @@ Several tools facilitate IaC, each with its own syntax and ecosystem:
 ---
 
 ### 10. What is CI/CD?
+
+> One-line answer: **CI frequently integrates code changes and verifies quality via automated build and test, while CD automatically deploys the verified artifacts through to staging/production, shortening the release cycle.**
 
 #### CI (Continuous Integration)
 
@@ -174,6 +182,8 @@ There are several tools available to build and manage CI/CD pipelines. Some of t
 ---
 
 ### 11. What is APM(Application Performance Monitoring)?
+
+> One-line answer: **Monitoring that collects and analyzes an application's response time, throughput, error rate, and transaction traces in real time to diagnose performance bottlenecks and failures early.**
 
 **Application Performance Monitoring (APM)** refers to the process of using software tools and telemetry data to monitor the performance of business-critical applications. APM helps IT professionals detect and diagnose complex application performance issues to ensure applications meet expected service levels.
 
