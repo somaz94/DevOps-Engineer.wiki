@@ -21,6 +21,10 @@ Scale up (vertical scaling) and Scale out (horizontal scaling) are strategies us
 
 - Image Reference : https://tecoble.techcourse.co.kr/post/2021-10-12-scale-up-scale-out/
 
+#### Reference
+
+- [Kubernetes Autoscaling & Karpenter](https://somaz.tistory.com/235)
+
 ---
 
 ### 9. What's the Difference Between Liveness, Readiness, and Startup Probes?
@@ -157,6 +161,10 @@ terminationGracePeriodSeconds wait (default 30s)
 - **Startup Probe `failureThreshold × periodSeconds`** must exceed the app's maximum startup time.
 - **Readiness-only without Liveness**: Container may stay Running but broken — monitoring won't detect it.
 - **Liveness-only without Readiness**: Temporary slowdowns trigger unnecessary restarts instead of traffic rerouting.
+
+#### Reference
+
+- [Kubernetes Probe (Liveness, Readiness, Startup)](https://somaz.tistory.com/110)
 
 ---
 
@@ -347,6 +355,10 @@ Kubernetes allows you to control where pods are deployed within your cluster thr
      kubectl drain nodeName
      ```
 
+#### Reference
+
+- [Kubernetes Affinity and Scheduling](https://somaz.tistory.com/84)
+
 ---
 
 ### 12. What is an Operator? (With Kubernetes)
@@ -494,6 +506,32 @@ flowchart TB
     kubelet["Kubelet"] -- "Manages Pod Lifecycle" --> node["Node"]
     kubelet -- "Performs Image GC" --> img["Container Images"]
 ```
+
+---
+
+## Workload Operations Q&A (StatefulSet / CronJob / DaemonSet)
+
+### Q26. How do you manage a StatefulSet's Headless Service and Persistent Volumes?
+- A Headless Service (clusterIP: None) provides per-Pod DNS (pod-0.service.namespace.svc.cluster.local) to access StatefulSet Pods directly.
+- volumeClaimTemplates automatically create an independent PVC per Pod and reconnect the same PVC on Pod restart.
+- On Pod deletion the PVC is preserved, and even on StatefulSet deletion it must be deleted manually.
+- Ordering guarantee: created sequentially from pod-0, deleted in reverse. podManagementPolicy: OrderedReady (sequential) vs Parallel. Canary updates are possible using partition.
+
+
+### Q27. What are CronJob's time-zone issues and failure-handling strategy?
+- A CronJob runs in UTC, so Korea time (KST, UTC+9) must be considered. It can be set explicitly with the timeZone field (K8s 1.25+).
+- concurrencyPolicy: Allow (permit overlap), Forbid (skip until the previous Job finishes), Replace (run after terminating the previous Job).
+- startingDeadlineSeconds is the retry deadline when a schedule is missed. Failure handling: limit retries with backoffLimit,
+- restartPolicy: OnFailure to restart the Pod. Ensuring idempotency is important, and use a distributed lock (Redis, etcd) to prevent duplicate execution.
+
+
+### Q28. What is a DaemonSet's update strategy and node selection method?
+- A DaemonSet runs exactly one Pod on all (or specific) nodes.
+- updateStrategy: RollingUpdate (sequential update, controlled by maxUnavailable) vs OnDelete (update on manual deletion).
+- RollingUpdate is safe as it updates one at a time.
+- Node selection: combine nodeSelector (simple), nodeAffinity (advanced), and tolerations (allow Taints).
+- Exclude specific nodes via nodeName AntiAffinity.
+- Monitoring Agents (node-exporter), CNI, and kube-proxy are deployed as DaemonSets; to include master nodes too, add a Toleration.
 
 ---
 

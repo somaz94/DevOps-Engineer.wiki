@@ -47,6 +47,10 @@ In other words, container orchestration refers to the process of constructing ta
 
 In addition to Kubernetes, there are tools like Docker Swarm and Apache Mesos that also provide orchestration capabilities.
 
+#### Reference
+
+- [Kubernetes components and Pod creation flow](https://somaz.tistory.com/263)
+
 ---
 
 ### 2. What are Kubernetes components?
@@ -107,6 +111,10 @@ Within Kubernetes, the `kube-system` namespace contains several important system
 - `Addon` implements cluster functions using Kubernetes resources (daemonset, deployment, etc.).
 - Because it provides cluster-level functionality, the namespace resource for the add-on belongs to the kube-system namespace.
 
+#### Reference
+
+- [Kubernetes components and Pod creation flow](https://somaz.tistory.com/263)
+
 ---
 
 ### 3. How Does Kubernetes Create a Pod? (End-to-End Flow)
@@ -150,6 +158,130 @@ Within Kubernetes, the `kube-system` namespace contains several important system
 8. **kubelet (Status Update)**:
    - Performs readiness and liveness probes.
    - Updates pod status to `running` if checks pass.
+
+#### Reference
+
+- [Kubernetes components and Pod creation flow](https://somaz.tistory.com/263)
+
+---
+
+## Core Concepts Q&A (Q1-Q10)
+
+### Q1. Explain the main Kubernetes components and the full Pod creation flow.
+- It consists of the Control Plane (kube-apiserver, etcd, kube-scheduler, kube-controller-manager) and Node components (kubelet, kube-proxy, Container Runtime, CoreDNS).
+
+#### Pod creation flow:
+- kubectl request →
+- kube-apiserver stores it in etcd →
+- kube-controller-manager creates the Pod resource →
+- kube-scheduler selects a suitable node →
+- the node's kubelet calls the CRI daemon →
+- the container is created →
+- kubelet updates the status to kube-apiserver →
+- the final state is stored in etcd.
+
+
+### Q2. Explain the relationship between RBAC and API Groups, and how does a ServiceAccount work?
+- RBAC provides fine-grained access control per API Group (Core Group, Named Group).
+- A Role defines verbs (get, list, create, etc.) on resources of a specific API Group, and a RoleBinding assigns it to a ServiceAccount.
+- A ServiceAccount is the authentication credential for a Pod to communicate with the API server, containing a Token (JWT), ca.crt (CA certificate), and Namespace. Since K8s 1.24, automatic token generation is disabled and must be created explicitly.
+
+
+### Q3. How do you strengthen Secret management, and what is the role of the External Secrets Operator?
+- Since Secrets are base64-encoded (not encrypted), enabling etcd encryption, minimizing RBAC permissions, and mounting into Pods only when necessary are essential.
+- The External Secrets Operator integrates with external secret stores like AWS Secrets Manager, HashiCorp Vault, and GCP Secret Manager to synchronize K8s Secrets, supporting centralized management and automatic rotation.
+
+
+### Q4. What is the difference between a Service's ExternalTrafficPolicy and InternalTrafficPolicy, and their use scenarios?
+- ExternalTrafficPolicy controls external traffic routing. Cluster (default) distributes across all nodes but loses the source IP, while Local routes only to nodes with a Pod, preserving the source IP but causing imbalance.
+- InternalTrafficPolicy (K8s 1.22+) applies the same policy to in-cluster traffic; when set to Local, it sends traffic only to Pods on the same node, reducing network hops.
+
+
+### Q5. Explain the PV Reclaim Policy and the Storage Class Volume Binding Mode.
+- The `Reclaim Policy` is how a PV is handled after its PVC is deleted.
+- `Retain` (manual cleanup, data preserved), Delete (automatic deletion, the default for dynamic provisioning), Recycle (Deprecated, basic scrub-and-reuse).
+- The `Volume Binding Mode` has Immediate (binds as soon as the PVC is created) and WaitForFirstConsumer (binds after Pod scheduling, considering topology constraints).
+- `WaitForFirstConsumer` optimizes performance in multi-AZ environments by creating the volume in the same AZ as the Pod.
+
+
+### Q6. Explain HPA's metric types and scaling algorithm.
+- HPA supports Resource Metrics (CPU/Memory), Custom Metrics (Prometheus, etc.), and External Metrics (external systems).
+
+#### Scaling algorithm:
+- desiredReplicas = ceil[currentReplicas * (currentMetricValue / targetMetricValue)].
+- stabilizationWindowSeconds prevents flapping, the behavior setting controls scale up/down speed, and when multiple metrics are used, the largest replica count is chosen.
+
+- KEDA (Kubernetes Event-Driven Autoscaling) supports event-driven 0→N scaling.
+
+
+### Q7. What is the optimal configuration strategy for Liveness, Readiness, and Startup Probes?
+- The Startup Probe is for slow-starting applications; set a long initialDelaySeconds, and it disables the Liveness probe until it succeeds.
+- The Liveness Probe detects application deadlocks; set failureThreshold to 3 or more to prevent false positives.
+- The Readiness Probe checks readiness to receive traffic; treat failure immediately (failureThreshold=1) so traffic does not reach unhealthy Pods.
+- For all probes, set timeoutSeconds longer than the application's response time.
+
+#### Handler Types
+- **HTTP GET**: An HTTP request to a specified path. Success on a 200–399 response.
+- **TCP Socket**: Attempts a TCP connection to a specified port. Passes on a successful connection.
+- **Exec**: Runs a command inside the container. Success on exit code 0.
+- **gRPC** (K8s 1.24+ GA): Health check via the `grpc.health.v1.Health` protocol. Usable by gRPC-native services without a separate HTTP endpoint.
+
+#### Probe Failure Behavior
+
+| Probe | Failure Action | Scope | Recovery |
+|-------|---------------|-------|----------|
+| Startup | Container restart (restartPolicy) | Container | kubelet kill → restart |
+| Liveness | Container restart | Container | kubelet kill → restart |
+| Readiness | Remove Pod IP from Endpoint | Service traffic | Auto-restored on success |
+
+> **Key difference**: Liveness failure → container restart, Readiness failure → traffic blocked only.
+
+#### Configuration Parameters
+- **initialDelaySeconds**: Wait time after container start before the first probe. Too short causes false positives.
+- **timeoutSeconds**: Maximum wait for a probe response. Allow enough for slow I/O operations.
+- **failureThreshold**: Number of consecutive failures. The key to tuning sensitivity.
+- **periodSeconds**: Probe execution interval. Too short increases system load.
+
+#### Framework-specific Recommended Values
+
+| Framework | initialDelaySeconds | periodSeconds | timeoutSeconds | failureThreshold |
+|-----------|-------------------|--------------|---------------|-----------------|
+| Spring Boot | 30~60 | 10 | 5 | 3 |
+| Node.js | 5~10 | 5~10 | 3 | 3 |
+| Go | 3~5 | 10 | 3 | 3 |
+| Python (Django, FastAPI) | 10~20 | 10 | 5 | 3 |
+
+#### Best Practices
+- Separate the `/healthz` (process liveness) and `/ready` (including external dependencies) endpoints.
+- Do not put external dependencies (DB, Redis) in the Liveness Probe — an external outage would cause unnecessary restarts.
+- The Startup Probe's `failureThreshold × periodSeconds` must exceed the app's maximum startup time.
+- On Liveness failure, kubelet processes SIGTERM → waits `terminationGracePeriodSeconds` → SIGKILL.
+
+
+### Q8. How do you use Node Affinity's requiredDuringSchedulingIgnoredDuringExecution vs preferredDuringSchedulingIgnoredDuringExecution in practice?
+- required is a hard constraint; if the condition is unmet, the Pod stays Pending. Use it for GPU nodes, specific instance types, and regulatory compliance.
+- preferred is a soft constraint; even if unmet, the Pod is scheduled to another node, with priority set by weight.
+- Use it for cost optimization (prefer Spot instances), performance optimization (prefer SSD nodes), and regional preference.
+- Combine it with Pod Anti-Affinity to ensure high availability.
+
+
+### Q9. What are the optimal maxUnavailable and maxSurge values in a Deployment's RollingUpdate strategy?
+maxUnavailable is the ratio of Pods that can be unavailable during an update, and maxSurge is the ratio of extra Pods that can be created. The defaults (25%, 25%) suit typical situations.
+
+Fast deploy: maxSurge=100%, maxUnavailable=0 (needs 2× resources, zero downtime). Resource-constrained: maxSurge=0, maxUnavailable=1 (slow but no extra resources).
+- Blue-Green-like: maxSurge=100%, maxUnavailable=0, then terminate the old version once complete.
+- Canary: adjust the replica count and use progressDeadlineSeconds to roll back on problem detection.
+
+
+### Q10. What is the relationship between the preStop Hook and terminationGracePeriodSeconds in a Graceful Shutdown?
+
+#### Pod termination flow:
+- ① preStop Hook runs (blocking) →
+- ② SIGTERM is sent →
+- ③ waits terminationGracePeriodSeconds (default 30s) →
+- ④ SIGKILL force-kill on timeout. The preStop Hook is used for load balancer deregistration, waiting for in-flight requests to complete, and connection cleanup.
+
+Since the preStop execution time is also counted within terminationGracePeriodSeconds, set it to 60 seconds or more considering the total cleanup time. Add a sleep to allow time for Endpoint update propagation.
 
 ---
 

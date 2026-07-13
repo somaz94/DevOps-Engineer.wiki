@@ -84,6 +84,10 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
 ```
 
+#### Reference
+
+- [What is the Kubernetes API Server, Group / RBAC?](https://somaz.tistory.com/199)
+
 ---
 
 ### 5. What Is a Kubernetes Secret and How Do You Manage It Securely?
@@ -101,6 +105,10 @@ The resources that can be stored as Kubernetes Secrets include:
 - SSH authentication secrets
 - TLS secrets
 - External Secrets
+
+#### Reference
+
+- [What is a Kubernetes Secret?](https://somaz.tistory.com/220)
 
 ---
 
@@ -229,6 +237,10 @@ spec:
     - "*"
 ```
 
+#### Reference
+
+- [EKS Security](https://somaz.tistory.com/239)
+
 ---
 
 ### 13. What is Kubernetes Service Account?
@@ -255,6 +267,94 @@ A Kubernetes Service Account is a credential used to authorize pods running with
 - **Token**: A token is a JSON web token (JWT) that can be used to authenticate requests to the Kubernetes API server on behalf of a service account. This token is signed with the private key of the Kubernetes API server and can be verified using the corresponding public key (in ca.crt). The token contains information about the service account, such as its name and the namespace it belongs to.
 - **ca.crt**: The ca.crt file contains the certificate authority (CA) certificate for the Kubernetes cluster. It is used to establish trust between the client and the API server when making a request. The client can use this CA certificate to verify that the API server's certificate is valid and signed by the same CA. This ensures that the client is communicating with an authenticated API server and not a malicious actor.
 - **Namespace**: Namespace is a key component of Kubernetes' multi-tenant architecture. Namespaces are used to logically separate resources within a cluster, allowing multiple teams or projects to share the same cluster without interfering with each other.
+
+#### Reference
+
+- [What is a Kubernetes Service Account?](https://somaz.tistory.com/221)
+
+---
+
+## Advanced Security Q&A (Q36-Q40)
+
+### Q36. What is the difference between Pod Security Standards (PSS) and the PSA enforce/audit/warn modes?
+Pod Security Standards provide three policy levels:
+- **Privileged** (unrestricted), **Baseline** (prevents known privilege escalations), **Restricted** (strong security).
+
+Pod Security Admission (PSA) is applied at the namespace level and has three modes:
+- **enforce** (rejects Pod creation on violation), **audit** (logs violations, allows creation), **warn** (warns the user, allows creation).
+
+In practice, use warn for development, audit for staging, and enforce for production.
+
+Start with Baseline and gradually move to Restricted, setting the `pod-security.kubernetes.io/enforce: restricted` label on the namespace.
+
+
+### Q37. What are the Egress rules of a Network Policy and the DNS allow pattern?
+A NetworkPolicy's Egress controls traffic leaving a Pod.
+
+A whitelist approach is recommended: a default deny-all policy, then allowing only the necessary traffic.
+
+#### Required DNS allow pattern:
+```yaml
+egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53
+```
+
+#### Allow only specific external APIs:
+- Use CIDR-based restrictions and Pod/Namespace Selector combinations.
+- Calico GlobalNetworkPolicy supports cluster-wide policies, and Cilium provides L7 (HTTP) level filtering and FQDN-based Egress.
+
+
+### Q38. How does IRSA (IAM Roles for Service Accounts) work, and how do you implement it?
+IRSA is a mechanism that lets a Pod use an IAM Role when accessing AWS resources.
+
+#### How it works:
+- ① Create an OIDC Provider on the EKS cluster →
+- ② Set a Trust Relationship on the IAM Role (OIDC Provider + ServiceAccount condition) →
+- ③ Add the `eks.amazonaws.com/role-arn` annotation to the ServiceAccount →
+- ④ On Pod creation, a Webhook injects the AWS_ROLE_ARN and AWS_WEB_IDENTITY_TOKEN_FILE environment variables →
+- ⑤ The AWS SDK automatically calls STS AssumeRoleWithWebIdentity.
+
+Advantages: finer-grained permission control than a Node IAM Role, per-Pod permission separation, and stronger security.
+
+It can be automated with eksctl or Terraform, and is essential for S3, DynamoDB, and RDS access.
+
+
+### Q39. What is the strategy for integrating container security scanning with Admission Controllers?
+Container image security scanning should be performed both in the CI/CD pipeline and at runtime.
+
+#### CI/CD stage:
+- Scan for vulnerabilities at build time with Trivy, Clair, or Anchore, failing the build based on severity (Critical/High).
+
+#### Runtime stage:
+- Validate before deployment with Admission Webhooks (Kyverno, OPA Gatekeeper), and block unsigned images (Sigstore/Cosign).
+
+#### Policy examples:
+- Allow only specific registries, ban the latest tag, forbid running as root, block privileged containers.
+
+Use Falco for runtime anomaly detection, and Aqua Security/Sysdig for integrated security management.
+
+
+### Q40. What is Secrets encryption, and how do Sealed Secrets and the External Secrets Operator compare?
+A Kubernetes Secret is stored in etcd in plaintext by default, so encryption is essential.
+
+#### Option comparison:
+
+**etcd encryption (EncryptionConfiguration)**:
+- Encrypts on etcd storage via kube-apiserver configuration, integrates with KMS (AWS/GCP), but key rotation is complex.
+
+**Sealed Secrets (Bitnami)**:
+- A SealedSecret encrypted with a public key can be stored in Git; the controller decrypts and creates the Secret. GitOps-friendly, but tied to a single cluster.
+
+**External Secrets Operator**:
+- Synchronizes with AWS Secrets Manager, Vault, and GCP Secret Manager. Centralized management, automatic rotation, multi-cluster support, but adds an external dependency.
+
+Selection criteria: Sealed Secrets for GitOps environments, External Secrets Operator for multi-cluster/enterprise, etcd encryption for simple environments.
 
 ---
 

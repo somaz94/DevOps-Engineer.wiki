@@ -139,6 +139,32 @@ spec:
 - **2. Readiness Probe**: Startup Probe가 성공하면 Readiness Probe가 시작된다. Readiness Probe는 컨테이너가 요청을 받을 준비가 되었는지 확인한다. 실패하면 Readiness 확인을 통과할 때까지 컨테이너가 서비스의 로드 밸런서에서 제거된다.
 - **3. Liveness Probe**: Readiness Probe와 함께 Liveness Probe는 컨테이너가 예상대로 계속 실행되고 있는지 확인한다. Liveness Probe가 실패하면(초기 지연 이후 및 실패 임계값 내에서) 컨테이너가 다시 시작된다.
 
+#### terminationGracePeriodSeconds와 Probe
+
+```
+Liveness Probe 실패 (failureThreshold 도달)
+    │
+    ▼
+kubelet → SIGTERM
+    │
+    ▼
+terminationGracePeriodSeconds 대기 (기본 30초)
+    │
+    ├── 앱 종료 → 정상 종료
+    └── 시간 초과 → SIGKILL 강제 종료
+```
+
+- 진행 중 세션이 있는 앱(예: 게임 서버)은 `terminationGracePeriodSeconds`를 늘린다.
+- `preStop` 훅으로 SIGTERM 처리 전 연결 드레이닝을 수행한다.
+
+#### 모범 사례
+
+- **`/healthz`와 `/ready` 엔드포인트 분리**: `/healthz`는 프로세스 생존만, `/ready`는 외부 의존성(DB, 캐시)까지 확인한다.
+- **Liveness Probe에 외부 의존성을 넣지 말 것**: DB가 죽으면 Liveness 실패로 모든 파드가 재시작 → 상황이 더 악화된다.
+- **Startup Probe의 `failureThreshold × periodSeconds`**는 앱 최대 기동 시간보다 커야 한다.
+- **Readiness만 있고 Liveness가 없으면**: 컨테이너가 Running이지만 고장난 상태로 남아 모니터링이 감지하지 못한다.
+- **Liveness만 있고 Readiness가 없으면**: 일시적 지연이 트래픽 우회 대신 불필요한 재시작을 유발한다.
+
 #### Reference
 
 - [Kubernetes Probe (Liveness, Readiness, Startup)](https://somaz.tistory.com/110)

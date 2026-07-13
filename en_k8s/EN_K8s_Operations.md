@@ -149,6 +149,79 @@ spec:
 
 ---
 
+## Infrastructure Operations Q&A (Q22-Q30)
+
+### Q22. How do you automate etcd Compaction and Defragmentation?
+etcd stores all change history via revision-based MVCC, so its disk grows. Compaction deletes old revisions, and Defragmentation reclaims the actual disk space.
+
+#### Run periodically via CronJob:
+  - ① Check DB size with etcdctl endpoint status →
+  - ② Delete revisions older than 3 hours with etcdctl compact →
+  - ③ Defrag all members with etcdctl defrag →
+  - ④ Raise etcd_quota_backend_bytes to 8GB. Enable automatic compaction with the `--auto-compaction-retention=1h` option.
+
+Monitor `etcd_mvcc_db_total_size_in_bytes` with Prometheus.
+
+
+### Q22-1. What is the Kubernetes Control Plane HA setup and etcd quorum strategy?
+- etcd needs a quorum (majority) via the Raft consensus algorithm. 3 nodes (tolerates 1 failure) and 5 nodes (tolerates 2 failures) are common; even numbers are discouraged as they tolerate fewer failures than odd.
+- Run multiple kube-apiservers and distribute across a LoadBalancer.
+- Configure kube-scheduler and kube-controller-manager in Active-Standby via leader election.
+- For multi-AZ placement, put etcd across an odd number of AZs and choose AZs with low network latency.
+- Back up etcd periodically with etcdctl snapshot save and store to S3.
+
+
+### Q23. What is the practical configuration strategy for a Pod Disruption Budget (PDB)?
+- A PDB guarantees a minimum number of available Pods during voluntary disruptions.
+- minAvailable vs maxUnavailable: `minAvailable=2` always keeps at least 2, `maxUnavailable=1` allows at most 1 to be disrupted.
+- Set critical services to `minAvailable=replicas-1` to allow only minimal disruption. During a Drain, if the PDB would be violated, Pods are not evicted and the Drain is blocked.
+- In that case, force-delete with the `--disable-eviction` option or temporarily modify the PDB. During a cluster upgrade, drain nodes sequentially considering the PDB.
+
+
+### Q24. What are the QoS classes of Resource Requests vs Limits and how do you resolve OOMKilled?
+
+#### QoS classes:
+- ① Guaranteed (Requests=Limits) - highest protection,
+- ② Burstable (Requests<Limits) - medium protection,
+- ③ BestEffort (unset) - terminated first. On memory pressure, the OOM Killer terminates the lowest QoS class first.
+
+#### OOMKilled resolution:
+- ① Set Requests based on actual usage (reference VPA recommendations) →
+- ② Set Limits with headroom to allow spikes →
+- ③ Set namespace defaults with LimitRange →
+- ④ Cap total resources with ResourceQuota.
+- Set the JVM with `-XX:MaxRAMPercentage` so it recognizes the container memory.
+
+
+### Q25. What is the difference between Cluster Autoscaler and Karpenter, and how do you choose?
+Cluster Autoscaler scales by Node Group and is slow, checking every 10 seconds after detecting Pending Pods.
+- It uses only specific instance types, and downscale occurs after 10 minutes.
+
+Karpenter looks at Pod requirements (CPU, memory, GPU) and immediately provisions the optimal instance.
+- It provides Spot/On-Demand mixing, automatic selection of diverse instance types, resource optimization via Consolidation, and fast scaling (seconds).
+- CA is recommended for small scale, Karpenter for large/complex workloads.
+
+
+### Q29. How do you use Admission Webhooks (Mutating/Validating) in practice, and how do you implement them?
+- Admission Webhooks perform validation/transformation on resource creation/modification.
+- A Mutating Webhook modifies resources (sidecar injection, label addition), and a Validating Webhook validates them (naming rules, security policies).
+
+#### Practical uses:
+- ① Automatic sidecar injection by Istio/Linkerd →
+- ② Policy validation by OPA Gatekeeper →
+- ③ Secret injection by Vault →
+- ④ Custom validation (per-team namespace rules). Implementation: a webhook server (Go/Python) + TLS certificate + MutatingWebhookConfiguration/ValidatingWebhookConfiguration resources. failurePolicy: Ignore (allow on failure) vs Fail (deny on failure).
+
+
+### Q30. What are the Kubernetes API server's Rate Limiting and Priority & Fairness?
+- API Priority & Fairness (APF, K8s 1.20+) classifies client requests and handles them fairly.
+- A FlowSchema classifies requests, and a PriorityLevelConfiguration defines the concurrency and queue length.
+- It assigns priorities such as system-leader-election (high), workload-high (medium), workload-low (low).
+- Rate Limiting is controlled by `--max-requests-inflight` (default 400) and `--max-mutating-requests-inflight` (default 200).
+- In large clusters, List requests can overload the API server, so increase the Informer resync period and use pagination.
+
+---
+
 ### Q31. (Real case) On ALB + Karpenter, how did you fix nodes never being reclaimed after `rollout restart`?
 
 > One-line answer: **It was not a single bug but the interaction of three settings (NodePool policy, deploy strategy, resource request); I guarded both ends of ALB register/deregister to stay zero-downtime while reclaiming the leftover node.**
