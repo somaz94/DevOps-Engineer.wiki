@@ -361,6 +361,94 @@ t=60   grace 만료 → SIGKILL
 
 ---
 
+### Q33. (실전) blue-green Argo Rollout이 앱은 정상인데 배포마다 ELB 503을 냈다 — 원인과 해결은?
+
+> 한 줄 답: **503은 앱이 아니라 ALB가 직접 낸 것이었다(ELB 5xx > 0 인데 Target 5xx = 0). blue-green의 all-at-once active 타깃그룹 스왑이 순간적으로 healthy 타깃 0을 만들었기 때문이다. stepless canary(`maxSurge:1` / `maxUnavailable:0`, trafficRouting 없음)로 바꾸면 ready가 desired 밑으로 안 내려가 active TG가 절대 0-healthy가 되지 않는다 → 503 레이스 소멸.** (Q31·Q32가 개별 파드 교체를 안전하게 만든다면, Q33은 *교체의 연속(sequence)*이 타깃그룹을 비우지 않게 만든다.)
+
+**① 장애를 국소화하는 신호 (ALB vs 앱)**
+
+| 신호 | 배포 중 값 | 의미 |
+|---|---|---|
+| `HTTPCode_ELB_5XX_Count` | 1분에 22 | **ALB**가 5xx를 생성 |
+| `HTTPCode_Target_5XX_Count` | 0 | **백엔드 파드는** 5xx를 낸 적 없음 |
+| `RequestCount` | ~200/min, 평탄 | 과부하 아님 — 정상 트래픽 |
+
+ELB 5xx > 0 인데 Target 5xx = 0 이면, 그 순간 ALB가 **라우팅할 healthy 타깃이 없었다**는 뜻 — 절대 앱 버그가 아니다. 게다가 **비결정적**이었다(한 배포는 22×503, 다음은 0×) → 정적 오설정이 아니라 **레이스**의 지문.
+
+**② blue-green이 0-healthy로 레이스하는 이유**
+
+blue-green은 옛 ReplicaSet(blue)을 active TG에 두고, 새 것(green)을 *preview* TG에서 띄운다. 승격 시 active Service selector를 blue → green으로 **한 번에** 뒤집는다. 그런데 green은 이제 *active* TG에서 등록 + health check를 처음부터 다시 통과해야 한다. blue가 green의 active TG 등록 **전에** 빠지면, active TG는 순간 비어 → ALB가 직접 503.
+
+```
+[blue ×2 active] → 승격(selector flip) → ⚠️ blue 빠짐, green 아직 여기 등록 안 됨
+                                          → 0 healthy → 503
+                                        → [green ×2 active] → 503 멈춤
+```
+
+`prePromotionAnalysis`는 **도움 안 된다** — 승격 *여부*를 게이팅할 뿐, 스왑의 원자성은 못 막는다.
+
+**③ 판단 — 이 서비스가 혼재 트래픽을 견디나?**
+
+canary는 all-at-once 스왑을 파드 단위 교체로 바꾸므로, 옛·새 파드가 몇 초간 **동시에** 실트래픽을 받는다. 요청이 둘 중 어디로 가도 결과가 같아야만 안전하다.
+
+| 속성 | 이 서비스 | 혼재 안전? |
+|---|---|---|
+| 프로토콜 | stateless HTTP (Fastify) | 예 — 롱커넥션 없음 |
+| WebSocket / gRPC 스트림 | 없음 | 예 — 커넥션 affinity 없음 |
+| 인증 | JWT (stateless) | 예 — 어느 파드나 토큰 검증 |
+| 세션 / 상태 | Redis + DB로 외부화 | 예 — 파드에 고정될 상태 없음 |
+
+전제 조건(blue-green도 이미 요구하던 것): 모든 배포는 버전 간 **하위호환**이어야 한다(필드 삭제·비호환 페이로드·파괴적 마이그레이션 금지). 진짜 breaking 변경은 대신 의도적 유지보수 창 cutover로 배포한다.
+
+**④ 해결 — stepless canary**
+
+```yaml
+strategy:
+  canary:
+    maxSurge: 1        # 새 파드를 desired 위로 먼저 하나 추가
+    maxUnavailable: 0  # ready가 desired 밑으로 절대 안 내려가게
+```
+
+`maxUnavailable: 0` + 단일 active TG = 타깃그룹이 **절대 0-healthy가 안 됨**. `maxSurge: 1`로 add-before-remove, 한 번에 한 파드씩. `steps`·`trafficRouting` 없음.
+
+```
+[old ×2] ready=2 → [old ×2][new ×1] ready=2 → [old ×1][new ×1] ready=2
+        → [old ×1][new ×2] ready=2 → [new ×2] ready=2   (절대 2 미만 안 됨)
+```
+
+**공용 차트**일 때의 하위호환: `rollout.strategy`를 기본값 `blueGreen`인 스위치로 만들고(다른 서비스는 전부 그대로 렌더), blue-green **preview 스캐폴딩**(preview Service + preview Ingress/TG)을 `strategy == blueGreen`으로 게이팅해 canary에선 렌더 중단 — 그리고 prune 되게 한다.
+
+**⑤ weight(가중치)를 왜 안 줬나**
+
+| | stepless canary (채택) | weighted canary + trafficRouting |
+|---|---|---|
+| trafficRouting | 없음 | 필수 (ALB / NGINX / SMI) |
+| steps / setWeight | 없음 | 5% → 25% → 50% → … |
+| 트래픽 분할 | 제어 안 됨 — 우발적 old:new 비율, 항상 100%로 직행 | 제어된 % — 각 weight에서 멈춰 관찰·게이팅·롤백 |
+| 목적 | gap-free 교체 (503 레이스 제거) | 점진·분석 게이팅 배포 |
+| 타깃그룹 | 1 (active) | 2 (stable + canary) |
+
+`setWeight`는 `trafficRouting`이 **있어야만** 동작한다 — 트래픽 라우터가 없으면 줄 weight 자체가 없다. weight는 progressive delivery(5% 흘리고 관찰 후 전진)용이라 "0-healthy 레이스 제거"와는 목적이 다르다. 넣었다면 없던 문제에 기계장치만 더하는 셈.
+
+**⑥ 검증** — canary strategy를 타고 rolling restart를 강제하고 지표를 관찰:
+
+| 신호 | 결과 |
+|---|---|
+| 파드 | 하나씩 교체, 옛 파드는 graceful 종료(preStop) |
+| Ready / desired | 순간 1로 dip, **0은 안 됨** |
+| `HTTPCode_ELB_5XX_Count` | 전 구간 **0** |
+| `HTTPCode_Target_5XX_Count` | **0** |
+
+뉘앙스: **restart**는 같은 ReplicaSet에서 파드를 재생성(delete-then-recreate)하므로 ready가 1까지 dip 가능 — 하지만 종료 중 파드가 draining 동안 계속 서빙(preStop > dereg, Q32)이라 503은 없다. **새 이미지 배포**는 *새* ReplicaSet 파드를 surge하며 `maxUnavailable:0`을 엄격 적용해 ready가 아예 desired 밑으로 안 내려간다.
+
+**⑦ 결론**
+- ELB 5xx 상승 + Target 5xx 평탄 = LB가 healthy 타깃을 못 찾은 것이지 앱 실패가 아니다.
+- blue-green의 all-at-once 스왑은 0-healthy window를 연다 — 타이밍 의존적이고 `prePromotionAnalysis`로도 못 막는다.
+- stepless canary(`maxSurge:1` / `maxUnavailable:0`)는 단일 active TG를 항상 ready ≥ desired로 유지 → gap-free, 503 없음, 최소 설정.
+- weight canary는 점진·분석 게이팅 배포용 도구 — 롤아웃을 천천히 흘려보며 관찰해야 할 때 쓰는 것이지, 단지 gap-free만 필요할 땐 아니다.
+
+---
+
 ## 참고
 
 - [← KR_쿠버네티스.md로 돌아가기](KR_쿠버네티스)

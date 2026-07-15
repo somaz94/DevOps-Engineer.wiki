@@ -362,6 +362,94 @@ t=60   grace expires → SIGKILL
 
 ---
 
+### Q33. (Real case) A blue-green Argo Rollout threw ELB 503s on every deploy while the app was healthy — what caused it and how did you fix it?
+
+> One-line answer: **The 503s came from the ALB itself (ELB 5xx > 0 while Target 5xx = 0), because blue-green's all-at-once active-target-group swap momentarily left the group with 0 healthy targets. Switching to a stepless canary (`maxSurge:1` / `maxUnavailable:0`, no trafficRouting) keeps ready ≥ desired, so the active TG is never 0-healthy — the 503 race is gone.** (Q31/Q32 make an individual pod swap safe; Q33 makes the *sequence* of swaps never empty the target group.)
+
+**① The signal that localizes the fault (ALB vs app)**
+
+| Signal | During a deploy | Meaning |
+|---|---|---|
+| `HTTPCode_ELB_5XX_Count` | 22 in one minute | The **ALB** generated the 5xx |
+| `HTTPCode_Target_5XX_Count` | 0 | **No backend pod** ever returned a 5xx |
+| `RequestCount` | ~200/min, flat | Not overload — normal traffic |
+
+ELB 5xx > 0 while Target 5xx = 0 means the ALB had **no healthy target** to route to at that instant — never an app bug. It was also **non-deterministic** (one deploy 22×503, the next 0×) → the fingerprint of a **race**, not a static misconfiguration.
+
+**② Why blue-green races to 0 healthy targets**
+
+Blue-green keeps the old ReplicaSet (blue) on the active TG while the new one (green) comes up in a *preview* TG. On promotion it flips the active Service selector blue → green **all-at-once**. But green must now register + pass health checks in the *active* TG all over again. If blue drains out **before** green finishes registering there, the active TG is momentarily empty → the ALB emits 503 directly.
+
+```
+[blue ×2 active] → promote (selector flip) → ⚠️ blue drained, green not yet
+                                              registered-here → 0 healthy → 503
+                                            → [green ×2 active] → 503s stop
+```
+
+`prePromotionAnalysis` does **not** help — it gates *whether* to promote, not the atomicity of the swap.
+
+**③ The decision — can the service tolerate mixed traffic?**
+
+Canary replaces the all-at-once swap with a pod-by-pod one, so old + new serve real traffic **at the same time** for a few seconds. That is only safe if a request hitting either version is equivalent:
+
+| Property | This service | Mixed-traffic safe? |
+|---|---|---|
+| Protocol | Stateless HTTP (Fastify) | Yes — no long-lived connection |
+| WebSocket / gRPC stream | None | Yes — no connection affinity |
+| Auth | JWT (stateless) | Yes — any pod validates any token |
+| Session / state | Externalized to Redis + DB | Yes — no in-pod state to pin to |
+
+Standing requirement (blue-green already demanded it too): every deploy must be **backward-compatible** across versions (no removed field, no incompatible payload, no destructive migration). A genuinely breaking change is instead shipped as a deliberate maintenance-window cutover.
+
+**④ The fix — a stepless canary**
+
+```yaml
+strategy:
+  canary:
+    maxSurge: 1        # add one new pod ABOVE desired first
+    maxUnavailable: 0  # never let ready drop below desired
+```
+
+`maxUnavailable: 0` + a single active TG = the group is **never 0-healthy**. `maxSurge: 1` makes it add-before-remove, one pod at a time. No `steps`, no `trafficRouting`.
+
+```
+[old ×2] ready=2 → [old ×2][new ×1] ready=2 → [old ×1][new ×1] ready=2
+        → [old ×1][new ×2] ready=2 → [new ×2] ready=2   (never below 2)
+```
+
+Backward-compat when this is a **shared chart**: make `rollout.strategy` a switch defaulting to `blueGreen` (every other service re-renders unchanged), and gate the blue-green **preview scaffolding** (preview Service + preview Ingress/TG) on `strategy == blueGreen` so canary stops rendering — and prunes — it.
+
+**⑤ Why no weight-based traffic splitting**
+
+| | Stepless canary (used) | Weighted canary + trafficRouting |
+|---|---|---|
+| trafficRouting | None | Required (ALB / NGINX / SMI) |
+| steps / setWeight | None | 5% → 25% → 50% → … |
+| Traffic split | Not controlled — incidental old:new ratio, always rolls to 100% | Controlled % — holds at each weight to observe / gate / roll back |
+| Goal | Gap-free replacement (kill the 503 race) | Progressive, analysis-gated delivery |
+| Target groups | 1 (active) | 2 (stable + canary) |
+
+`setWeight` only works **with** `trafficRouting`; without a traffic router there is no weight to set. Weight is for progressive delivery (send 5%, watch, advance) — a different goal than "eliminate the 0-healthy race". Adding it would be extra machinery for a problem we didn't have.
+
+**⑥ Verification** — forced a rolling restart through the canary strategy and watched the metrics:
+
+| Signal | Result |
+|---|---|
+| Pods | Replaced one at a time; old pods drained gracefully (preStop) |
+| Ready / desired | Dipped to 1 briefly, **never 0** |
+| `HTTPCode_ELB_5XX_Count` | **0** across the whole window |
+| `HTTPCode_Target_5XX_Count` | **0** |
+
+Nuance: a **restart** recreates pods in the same ReplicaSet (delete-then-recreate), so ready can dip to 1 — but the draining pod keeps serving (preStop > dereg, Q32), so still no 503. A **new-image deploy** surges a *new* ReplicaSet pod with `maxUnavailable:0` strictly honored, so ready never drops below desired at all.
+
+**⑦ Conclusion**
+- ELB 5xx up + Target 5xx flat = the load balancer had no healthy target, not an app failure.
+- Blue-green's all-at-once swap opens a 0-healthy window; it is timing-dependent and immune to `prePromotionAnalysis`.
+- A stepless canary (`maxSurge:1` / `maxUnavailable:0`) keeps the single active TG at ≥ desired ready → gap-free, no 503, minimal config.
+- Weight-based canary is a different tool for progressive, analysis-gated delivery — reach for it when you need to bleed a rollout in slowly, not when you just need it gap-free.
+
+---
+
 ## Reference
 
 - [← Back to EN_Kubernetes](EN_Kubernetes)
