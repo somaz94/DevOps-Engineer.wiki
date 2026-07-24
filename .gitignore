@@ -2,3 +2,8 @@
 # The pre-split originals are already preserved in git history (the parent of each
 # "refactor: split ... into detail pages" commit), so these .bak files are redundant in the tree.
 backup/
+
+# Claude Code local settings (per-machine; the shared agents/commands/skills under
+# .claude/ stay tracked, only the settings files are local-only).
+.claude/settings.json
+.claude/settings.local.json
