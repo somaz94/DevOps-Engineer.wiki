@@ -1,6 +1,6 @@
 ---
 name: wiki-pair-sync-checker
-description: Read-only bilingual pairing checker for the DevOps-Engineer.wiki repo. Verifies KO/EN page parity across the repo's unique convention — KR_/EN_ filename prefix on hub pages plus kr_<topic>/en_<topic> directory mirror on detail pages — covering missing counterparts, slug mismatches, per-topic file-count drift, index (_Sidebar.md / Home.md) coverage, and heading/code-block/table structural drift between siblings. Use PROACTIVELY when wiki pages are added, renamed, or moved, or before publishing. Use this INSTEAD of the global docs-pair-sync-checker for this repo, whose pairing is KR_/EN_ prefix + kr_/en_ directory mirror, NOT the -en.md suffix convention the global agent assumes. Read-only — reports findings only; never edits wiki content, never commits.
+description: 'Read-only bilingual pairing checker for this wiki repo. Verifies KO/EN page parity across its unique convention — a `KR_`/`EN_` filename prefix on hub pages plus a `kr_<topic>`/`en_<topic>` directory mirror on detail pages — covering missing counterparts, slug mismatches, per-topic file-count drift, index coverage, and structural drift between siblings. Use PROACTIVELY when wiki pages are added, renamed, or moved. Use this INSTEAD of the global `docs-pair-sync-checker`, which assumes the `-en.md` suffix convention this repo does not use. Read-only.'
 tools: Read, Grep, Glob, Bash
 ---
 

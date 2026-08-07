@@ -1,6 +1,6 @@
 ---
 name: wiki-pair-sync-checker
-description: DevOps-Engineer.wiki repo 를 위한 read-only 이중언어 pairing 체커. repo 고유 컨벤션 — hub 페이지의 KR_/EN_ 파일명 prefix + detail 페이지의 kr_<topic>/en_<topic> 디렉토리 미러 — 전반에서 KO/EN 페이지 parity 를 검증하며, 누락된 counterpart, slug 불일치, topic 별 파일 수 drift, index (_Sidebar.md / Home.md) 커버리지 누락, sibling 간 heading/code-block/table 구조 drift 를 점검함. wiki 페이지가 추가/이름변경/이동되거나 publish 하기 전에 PROACTIVELY 사용. 이 repo 에서는 글로벌 docs-pair-sync-checker 대신 이 agent 를 사용 — 이 repo 의 pairing 은 글로벌 agent 가 가정하는 -en.md suffix 컨벤션이 아니라 KR_/EN_ prefix + kr_/en_ 디렉토리 미러이기 때문. Read-only — findings 만 보고; wiki 내용 편집 안 함, commit 안 함.
+description: '이 wiki repo 전용 read-only 이중 언어 페어링 체커. 이 repo 고유 컨벤션 — 허브 페이지의 `KR_`/`EN_` 파일명 접두사 + 상세 페이지의 `kr_<topic>`/`en_<topic>` 디렉토리 미러 — 에 따라 KO/EN 페이지 대응을 검증하며, 짝 없는 페이지, slug 불일치, 주제별 파일 수 drift, 인덱스 커버리지, 형제 문서 간 구조 drift 를 다룬다. wiki 페이지가 추가·이름 변경·이동될 때 PROACTIVELY 사용. 전역 `docs-pair-sync-checker` 대신 이것을 사용할 것 — 그 agent 는 이 repo 가 쓰지 않는 `-en.md` 접미사 컨벤션을 전제한다. Read-only.'
 tools: Read, Grep, Glob, Bash
 ---
 
