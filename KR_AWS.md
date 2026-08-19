@@ -23,6 +23,13 @@ DevOps 엔지니어를 위한 AWS 핵심 개념 정리. 상세 내용은 각 링
 - **scheme**: `internet-facing` (공개) 또는 `internal` (VPC 내부) ALB 접근 유형 설정
 - **inbound-cidrs**: ALB 접근 허용 IP 범위 제한
 - **security-groups**: 로드밸런서에 연결할 보안 그룹 지정
+- **target-group-attributes**: 타깃 그룹 속성을 Ingress에서 지정 (`deregistration_delay.timeout_seconds` 등)
+- **pod-readiness-gate-inject**: 네임스페이스 레이블 — AWS LB Controller가 해당 네임스페이스 Pod에 타깃 상태 readiness gate를 주입
+
+### 로드밸런서 동작
+
+- **Target Group**: 로드밸런서가 트래픽을 보내는 대상 묶음 — `target-type: ip`면 Pod IP가 직접 등록되고, 정상 대상이 0이면 ALB 자신이 503을 반환
+- **Deregistration Delay**: 대상 등록 해제 시 기존 연결이 끝나기를 기다리는 시간 (기본 300초) — 이 시간 동안 새 요청은 그 대상으로 가지 않음
 
 ### 네트워크 보안
 

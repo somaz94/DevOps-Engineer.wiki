@@ -56,6 +56,10 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 - **CronJob**: Cron 표현식 기반 주기적 Job 실행
 - **RollingUpdate**: maxUnavailable·maxSurge로 무중단 점진적 업데이트
 - **Blue-Green / Canary**: 전체 전환 / 일부 트래픽으로 새 버전 테스트
+- **maxSurge / maxUnavailable**: 롤아웃 중 정원보다 더 띄울 Pod 수 / 동시에 내릴 수 있는 Pod 수 — 앞은 노드 증가, 뒤는 롤아웃 속도와 용량 저하를 결정
+- **Pod Readiness Gate**: Pod의 Ready 조건에 외부 판정을 추가하는 필드 — 로드밸런서 등록이 끝나야 Ready로 세어 롤아웃이 구 Pod를 먼저 빼지 않게 함
+- **preStop Hook**: 컨테이너에 SIGTERM을 보내기 직전 실행되는 훅 — 로드밸런서가 대상을 빼는 동안 Pod를 살려 둬 종료 중 새 요청이 가지 않게 함
+- **terminationGracePeriodSeconds**: 종료 시작부터 SIGKILL까지의 총 유예 시간 — preStop 대기와 앱의 in-flight 정리 시간을 모두 포함해야 함
 
 ### 보안 & 인증
 
