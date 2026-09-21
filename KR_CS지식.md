@@ -64,6 +64,8 @@
 - **Blocking**: 작업 완료까지 다음 작업이 대기
 - **Non-blocking**: 작업 완료를 기다리지 않고 즉시 반환
 - **Event Loop**: JavaScript의 비동기 처리 메커니즘
+- **Backpressure**: 처리가 밀릴 때 앞 단계에 속도를 늦추라고 신호를 보내는 방식
+- **Little's Law**: 대기 중인 평균 개수 = 도착률 × 평균 체류 시간 (L = λW)
 
 ### 아키텍처 설계
 
@@ -73,6 +75,8 @@
 - **Interface Adapters**: Use Case와 외부 시스템 간 변환 계층
 - **Frameworks & Drivers**: 가장 외부 계층 — DB, 웹 프레임워크, 디바이스 드라이버
 - **WAS (Web Application Server)**: 비즈니스 로직과 동적 콘텐츠를 처리하는 서버
+- **Quorum**: 분산 시스템에서 결정을 확정하는 데 필요한 최소 동의 수 (보통 과반수)
+- **Split Brain**: 클러스터가 둘로 갈라져 양쪽이 각자 자신을 주 노드로 여기는 상태
 
 ### 클라우드 네이티브 패턴
 

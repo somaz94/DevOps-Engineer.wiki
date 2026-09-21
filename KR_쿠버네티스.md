@@ -15,6 +15,7 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 - **kubelet**: 각 노드에서 Pod·컨테이너 상태 관리
 - **kube-proxy**: 서비스 추상화 구현 및 네트워크 규칙 관리
 - **Container Runtime**: 실제 컨테이너 실행 소프트웨어 (containerd, CRI-O)
+- **Leader Election**: 같은 컨트롤러를 여러 개 띄워도 한 번에 하나만 실제로 일하게 하는 방식
 
 ### 네트워킹
 
@@ -47,6 +48,7 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 - **QoS**: Guaranteed > Burstable > BestEffort (메모리 부족 시 BestEffort부터 종료)
 - **HPA**: Pod 수 자동 조정 / **VPA**: 리소스 요청 자동 조정 / **Cluster Autoscaler**: 노드 수 조정
 - **PriorityClass / Preemption**: Pod 우선순위 정의 및 낮은 우선순위 Pod 축출
+- **Bin-packing**: 파드를 가능한 한 적은 노드에 몰아 배치해 노드 수를 줄이는 전략
 
 ### 워크로드 리소스
 
@@ -94,6 +96,7 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 - **App-of-apps**: root Application이 자식 Application·AppProject를 관리 대상으로 두는 계층형 부트스트랩 패턴 — 대규모·멀티클러스터 GitOps를 한 진입점에서 선언 관리
 - **AppProject**: Application 그룹의 권한 경계 — 허용 소스 repo, 배포 목적지, 생성 가능한 리소스 kind(`clusterResourceWhitelist`/`namespaceResourceWhitelist`)를 제한
 - **Sync wave**: `argocd.argoproj.io/sync-wave` annotation으로 리소스·Application 배포 순서를 제어
+- **Drift**: 선언된 구성과 실제 리소스 상태가 어긋난 상태 — GitOps 동기화 이탈, Karpenter 노드 교체 사유
 
 ### 문제 해결
 

@@ -51,6 +51,7 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 - **Toil**: 반복 운영 부담 — 자동화 가능한 수동 운영 작업
 - **Observability (관측성)**: Logs + Metrics + Traces 의 cross-reference 로 내부 상태 추론
 - **OpenTelemetry (OTel)**: 관측성 데이터 통합 수집의 CNCF 표준
+- **Cardinality**: 메트릭이 레이블 값의 조합만큼 만들어 내는 시계열의 개수
 
 ### 보안
 
@@ -83,6 +84,8 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 - **Graceful Shutdown**: 진행 중 요청을 마치고 안전하게 종료 (SIGTERM 처리)
 - **Retry & Backoff**: 재시도 + 지수 백오프 + 지터로 thundering herd 회피
 - **Chaos Engineering**: 의도적 장애 주입으로 약점을 사전 발견
+- **Blast Radius**: 장애 영향 범위 — 한 곳의 장애가 번질 수 있는 최대 범위
+- **Jitter**: 재시도·주기 작업의 대기 시간에 일부러 섞는 무작위 값
 
 ### 아키텍처
 
