@@ -2,9 +2,9 @@
 
 ### 16. Kubernetes Graceful Shutdown은 어떻게 동작하나?
 
-> 한 줄 답: **Pod 종료 시 kube-apiserver가 SIGTERM을 보내고 `terminationGracePeriodSeconds`(기본 30초) 동안 preStop 훅 실행·연결 정리를 기다린 뒤, 시간이 초과되면 SIGKILL로 강제 종료한다. 이 사이 엔드포인트에서 제거돼 무중단 종료가 된다.**
+> 한 줄 답: **Pod 종료 시 kubelet이 preStop 훅을 먼저 실행한 뒤 SIGTERM을 보내고, preStop을 포함한 `terminationGracePeriodSeconds`(기본 30초)가 지나도 끝나지 않으면 SIGKILL로 강제 종료한다. 이 사이 엔드포인트에서 제거돼 무중단 종료가 된다.**
 
-Kubernetes에서 Graceful Shutdown(안전한 종료)을 설정하는 옵션과 SIGTERM, SIGKILL 신호는 컨테이너가 종료될 때 자원 관리 및 데이터 손실을 방지하는 데 중요한 역할을 한다. 각각의 개념을 설명하면 다음과 같다.
+SIGTERM·SIGKILL 신호와 Graceful Shutdown(안전한 종료) 설정은 컨테이너가 종료될 때 자원을 정리하고 데이터 손실을 막는 데 중요하다. 각각의 개념을 설명하면 다음과 같다.
 
 - terminationGracePeriodSeconds
 - Prestop
@@ -37,7 +37,7 @@ lifecycle:
       command: ["/bin/sh", "-c", "sleep 10"] # 컨테이너 종료 전 10초 대기
 ```
 
-- preStop 훅을 사용해 컨테이너 종료 전에 10초 대기하도록 하고, 이후에 SIGTERM이 발생한 후 terminationGracePeriodSeconds 동안 정리 작업을 할 수 있다.
+- preStop 훅으로 컨테이너 종료 전에 10초 대기한 뒤 SIGTERM이 전달된다. 정리 작업은 preStop 시간을 포함한 terminationGracePeriodSeconds 안에 끝나야 한다.
 
 #### SIGTERM (Terminate Signal)
 
@@ -53,18 +53,18 @@ lifecycle:
 
 #### Graceful Shutdown 흐름 요약
 
-1. Pod 종료 요청이 발생하면 Kubernetes는 먼저 해당 Pod에 SIGTERM 신호를 보낸다.
-2. preStop 훅이 있는 경우, 훅이 실행되며 애플리케이션은 SIGTERM 신호를 처리할 준비를 한다.
-3. 애플리케이션은 terminationGracePeriodSeconds 내에 SIGTERM 신호를 처리하고, 정리 작업을 수행한다.
+1. Pod 종료 요청이 발생하면 kubelet은 preStop 훅이 있으면 먼저 실행하고, 훅이 끝나면 컨테이너에 SIGTERM 신호를 보낸다.
+2. SIGTERM을 받은 애플리케이션은 종료 준비를 시작한다.
+3. 애플리케이션은 terminationGracePeriodSeconds 안에 SIGTERM 신호를 처리하고 정리 작업을 마친다.
 4. terminationGracePeriodSeconds 내에 컨테이너가 종료되지 않으면 Kubernetes는 SIGKILL을 보내 컨테이너를 강제로 종료한다.
 
 ```mermaid
 graph LR
-    A[Pod termination request] --> B[SIGTERM sent to Pod]
-    B --> C{preStop hook defined?}
+    A[Pod termination request] --> C{preStop hook defined?}
     C -- Yes --> D[Execute preStop hook]
-    D --> E[SIGTERM signal handled by application]
-    C -- No --> E
+    D --> B[SIGTERM sent to Pod]
+    C -- No --> B
+    B --> E[SIGTERM signal handled by application]
     E --> F[Graceful shutdown within terminationGracePeriodSeconds]
     F -->|Success| G[Pod terminates cleanly]
     F -->|Timeout| H[SIGKILL sent to force termination]
@@ -76,7 +76,7 @@ graph LR
 
 > 한 줄 답: **`Always`는 매번 레지스트리에서 pull, `IfNotPresent`는 로컬 캐시 우선, `Never`는 로컬 이미지만 사용한다. 태그가 `:latest`거나 생략되면 기본값이 `Always`, 그 외 고정 태그면 `IfNotPresent`가 기본이다.**
 
-Kubernetes에서 `imagePullPolicy` 는 컨테이너 레지스트리에서 컨테이너 이미지를 가져오는 방법과 시기를 제어하는 설정이다. 이는 Pod 사양의 각 컨테이너에 대해 구성되며 Kubernetes가 레지스트리에서 이미지를 가져와야 하는지 아니면 로컬로 캐시된 버전을 사용해야 하는지 결정한다. 세 가지 주요 `imagePullPolicy` 값이 있다.
+Kubernetes에서 `imagePullPolicy` 는 컨테이너 이미지를 레지스트리에서 언제, 어떻게 가져올지 정하는 설정이다. Pod 스펙의 컨테이너마다 지정하며, 레지스트리에서 새로 받을지 노드에 캐시된 이미지를 쓸지를 이 값으로 결정한다. 세 가지 주요 `imagePullPolicy` 값이 있다.
 
 - Always
 - IfNotPresent
@@ -99,29 +99,29 @@ Kubernetes에서 `imagePullPolicy` 는 컨테이너 레지스트리에서 컨테
 
 #### 기본 설정
 
-- 최신 태그 사용: 최신 태그를 사용하는 경우 Kubernetes는 기본적으로 이미지 풀정책을 `Always` 으로 설정한다.
-- 다른 태그 포함: 최신 태그가 아닌 태그를 지정하면 Kubernetes는 기본적으로 `IfNotPresent` 로 설정된다.
+- `latest` 태그 사용: 태그가 `latest`이거나 생략되면 Kubernetes는 `imagePullPolicy` 기본값을 `Always`로 설정한다.
+- 다른 태그 지정: `latest`가 아닌 태그를 지정하면 Kubernetes는 기본적으로 `IfNotPresent` 로 설정된다.
 
 ---
 
 ### 18. Kubernetes 배포 전략(RollingUpdate vs Recreate)은?
 
-> 한 줄 답: **RollingUpdate(기본)는 `maxUnavailable`·`maxSurge`로 파드를 점진 교체해 무중단 배포하고, Recreate는 기존 파드를 모두 종료한 뒤 새로 띄워 순간 다운타임이 있지만 버전 혼재를 막는다.**
+> 한 줄 답: **RollingUpdate(기본)는 `maxUnavailable`·`maxSurge`로 Pod를 점진 교체해 무중단 배포하고, Recreate는 기존 Pod를 모두 종료한 뒤 새로 띄워 순간 다운타임이 있지만 버전 혼재를 막는다.**
 
-Kubernetes에서 **배포 전략(deployment strategies)** 은 새로운 애플리케이션 버전 또는 컨테이너 이미지를 배포할 때, Pod(또는 Pod 집합)를 어떻게 업데이트할지 정의합니다. 주요 배포 전략은 두 가지이다.
+Kubernetes에서 **배포 전략(deployment strategies)** 은 새로운 애플리케이션 버전 또는 컨테이너 이미지를 배포할 때, Pod(또는 Pod 집합)를 어떻게 업데이트할지 정의한다. 주요 배포 전략은 두 가지이다.
 
 - **RollingUpdate** (기본 전략)
 - **Recreate**
 
 #### RollingUpdate (기본값)
 
-- **RollingUpdate**는 Kubernetes의 기본값이자 가장 널리 사용되는 전략이다. 배포 내의 Pod을 점진적으로 업데이트
-- 롤링 업데이트 동안 Kubernetes는 새로운 버전의 Pod을 생성하고, 동시에 오래된 Pod을 소규모 배치로 종료한다. 이 과정에서 일부 Pod이 계속 실행되므로 다운타임이 최소화
-- 이 전략은 **고가용성** 을 유지해야 하는 경우 이상적
-- `maxUnavailable`: 업데이트 중 사용할 수 없는 Pod의 최대 수(또는 비율)를 지정한다. 예를 들어, `maxUnavailable: 25%`는 업데이트 중 최대 25%의 Pod이 다운될 수 있음을 의미
-- `maxSurge`: 원하는 복제본 수를 초과하여 임시로 생성할 수 있는 추가 Pod의 최대 수(또는 비율)를 지정한다. 예를 들어, `maxSurge: 1`은 업데이트 중 임시로 하나의 추가 Pod을 생성할 수 있음을 의미
-- 장점: 새로운 Pod을 점진적으로 업데이트하고 배포하여 서비스 다운타임이 없다.
-- 사용 사례: 업데이트 중 연속적인 가용성이 필요한 프로덕션 환경에 이상적
+- **RollingUpdate**는 Kubernetes의 기본값이자 가장 널리 사용되는 전략이다. 배포 내의 Pod를 점진적으로 업데이트한다.
+- 롤링 업데이트 동안 Kubernetes는 새로운 버전의 Pod를 생성하고, 동시에 오래된 Pod를 소규모 배치로 종료한다. 이 과정에서 일부 Pod가 계속 실행되므로 다운타임이 최소화된다.
+- 이 전략은 **고가용성**을 유지해야 하는 경우에 적합하다.
+- `maxUnavailable`: 업데이트 중 사용할 수 없는 Pod의 최대 수(또는 비율)를 지정한다. 예를 들어, `maxUnavailable: 25%`는 업데이트 중 최대 25%의 Pod가 다운될 수 있음을 의미한다.
+- `maxSurge`: 원하는 복제본 수를 초과하여 임시로 생성할 수 있는 추가 Pod의 최대 수(또는 비율)를 지정한다. 예를 들어, `maxSurge: 1`은 업데이트 중 임시로 하나의 추가 Pod를 생성할 수 있음을 의미한다.
+- 장점: 새로운 Pod를 점진적으로 업데이트하고 배포하여 서비스 다운타임이 없다.
+- 사용 사례: 업데이트 중 연속적인 가용성이 필요한 프로덕션 환경에 적합하다.
 
 ```yaml
 spec:
@@ -134,10 +134,10 @@ spec:
 
 #### Recreate
 
-- Recreate 전략에서는 Kubernetes가 기존 Pod을 모두 삭제한 후 새로운 Pod을 생성
+- Recreate 전략에서는 Kubernetes가 기존 Pod를 모두 삭제한 후 새로운 Pod를 생성
 - 이 전략은 새로운 버전이 배포될 때 오래된 애플리케이션이 실행되지 않도록 보장
 - 장점: 단순하고 기존 인스턴스를 모두 종료한 후 새로운 버전을 깨끗하게 배포
-- 단점: 새로운 Pod이 생성될 때까지 모든 Pod이 종료되므로 다운타임이 발생
+- 단점: 새로운 Pod가 생성될 때까지 모든 Pod가 종료되므로 다운타임이 발생
 - 사용 사례: 짧은 다운타임이 허용되거나 이전 버전을 완전히 중지해야 하는 애플리케이션에 적합
 
 ```yaml
@@ -163,7 +163,7 @@ Prometheus로 `etcd_mvcc_db_total_size_in_bytes` 모니터링한다.
 
 
 ### Q22-1. Kubernetes Control Plane HA 구성과 etcd 쿼럼 전략은?
-- etcd는 Raft 합의 알고리즘으로 쿼럼(과반수)이 필요하다. 3노드(장애 허용 1), 5노드(장애 허용 2)가 일반적이며, 짝수는 홀수보다 장애 허용이 낮아 비권장이다. 
+- etcd는 Raft 합의 알고리즘으로 쿼럼(과반수)이 필요하다. 3노드(장애 허용 1), 5노드(장애 허용 2)가 일반적이며, 짝수는 장애 허용 수는 그대로인데 쿼럼만 커져 비권장이다. 
 - kube-apiserver는 여러 개 실행하고 LoadBalancer로 분산한다. 
 - kube-scheduler와 kube-controller-manager는 리더 선출(leader election)로 Active-Standby 구성한다. 
 - 멀티 AZ 배치 시 etcd는 홀수 AZ에 배치하고, 네트워크 지연이 낮은 AZ를 선택한다.
@@ -202,7 +202,7 @@ Karpenter는 Pod 요구사항(CPU, 메모리, GPU)을 보고 최적의 인스턴
 
 
 ### Q29. Admission Webhook(Mutating/Validating)의 실무 활용과 구현 방법은?
-- Admission Webhook은 리소스 생성/수정 시 검증/변환을 수행한다. 
+- Admission Webhook은 리소스 생성·수정 요청을 검증하거나 변환한다. 
 - Mutating Webhook은 리소스를 수정(sidecar 주입, label 추가)하고, Validating Webhook은 검증(naming 규칙, 보안 정책)한다. 
 
 #### 실무 활용: 
@@ -243,7 +243,7 @@ Karpenter는 Pod 요구사항(CPU, 메모리, GPU)을 보고 최적의 인스턴
 | preStop `sleep 35` + `grace 60` | 종료(파드 나감) | ALB deregister 완료까지 파드를 살려 둠 → in-flight 보존 |
 | `deregistration_delay=30` (ingress) | 종료 | draining 기본 300s → 30s 단축 (`target-type: ip` 필수) |
 | Readiness Gate (네임스페이스 라벨) | 기동(파드 들어옴) | 새 파드를 ALB 타겟 healthy 전까지 NotReady 유지 → 조기 전환 차단 |
-| RollingUpdate 전략 | 교체 리듬 | 소규모 `maxSurge:1`(노드 +1) / 대규모 `maxSurge:0 + maxUnavailable:20~25%`(노드 0 증가). maxSurge는 절대값(퍼센트 금지) |
+| RollingUpdate 전략 | 교체 리듬 | 소규모 `maxSurge:1`(노드 +1) / 대규모 `maxSurge:0 + maxUnavailable:20~25%`(노드 0 증가). maxSurge는 퍼센트보다 절대값 권장 |
 | PDB `minAvailable:1` (replica≥2) | 가용성 | consolidation/evict 중에도 Ready 파드 0 방지 |
 
 **⑤ 반드시 지켜야 할 시간 조건**
@@ -373,7 +373,7 @@ t=60   grace 만료 → SIGKILL
 | `HTTPCode_Target_5XX_Count` | 0 | **백엔드 파드는** 5xx를 낸 적 없음 |
 | `RequestCount` | ~200/min, 평탄 | 과부하 아님 — 정상 트래픽 |
 
-ELB 5xx > 0 인데 Target 5xx = 0 이면, 그 순간 ALB가 **라우팅할 healthy 타깃이 없었다**는 뜻 — 절대 앱 버그가 아니다. 게다가 **비결정적**이었다(한 배포는 22×503, 다음은 0×) → 정적 오설정이 아니라 **레이스**의 지문.
+ELB 5xx > 0 인데 Target 5xx = 0 이면, 그 순간 ALB가 **라우팅할 healthy 타깃이 없었다**는 뜻 — 앱이 낸 5xx가 아니다. 게다가 **비결정적**이었다(한 배포는 22×503, 다음은 0×) → 정적 오설정이 아니라 **레이스**의 지문.
 
 **② blue-green이 0-healthy로 레이스하는 이유**
 
@@ -428,7 +428,7 @@ strategy:
 | 목적 | gap-free 교체 (503 레이스 제거) | 점진·분석 게이팅 배포 |
 | 타깃그룹 | 1 (active) | 2 (stable + canary) |
 
-`setWeight`는 `trafficRouting`이 **있어야만** 동작한다 — 트래픽 라우터가 없으면 줄 weight 자체가 없다. weight는 progressive delivery(5% 흘리고 관찰 후 전진)용이라 "0-healthy 레이스 제거"와는 목적이 다르다. 넣었다면 없던 문제에 기계장치만 더하는 셈.
+`setWeight`는 `trafficRouting`이 **있어야만** 동작한다 — 트래픽 라우터가 없으면 줄 weight 자체가 없다. weight는 progressive delivery(5% 흘리고 관찰 후 전진)용이라 "0-healthy 레이스 제거"와는 목적이 다르다. 넣었다면 없던 문제에 구성 요소만 늘리는 셈.
 
 **⑥ 검증** — canary strategy를 타고 rolling restart를 강제하고 지표를 관찰:
 

@@ -6,7 +6,7 @@
 
 #### API Group
 
-Kubernetes API 그룹(API Group)은 Kubernetes API 리소스들을 관리하기 위해 그룹화한 것이다. API 그룹을 통해 관련된 리소스를 분류하고, 버전 관리를 효율적으로 수행할 수 있다.
+Kubernetes API 그룹(API Group)은 Kubernetes API 리소스들을 관리하기 위해 그룹화한 것이다. API 그룹으로 관련 리소스를 분류하고, 버전을 효율적으로 관리할 수 있다.
 
 Kubernetes API는 크게 Core Group과 Named Group으로 나뉜다.
 ![Kubernetes API Group](./img/Kubernetes_API_Group.png)
@@ -21,7 +21,7 @@ Core Group은 기본적인 Kubernetes 리소스를 포함하는 그룹으로, AP
 
 
 
-예를들어 Core Group의 `pods` 리소스에 대한 권한을 설정할 때 다음과 같이 작성한다.
+예를 들어 Core Group의 `pods` 리소스에 대한 권한을 설정할 때 다음과 같이 작성한다.
 
 ```yaml
 apiGroups: [""]
@@ -32,7 +32,7 @@ resources: ["pods"]
 
 Named Group은 Core Group 외의 특정한 이름을 가진 API 그룹이다.
 
-이 그룹에는 애플리케이션 관련 리소스, 보안 관련 리소스, 구성 관련 리소스, 그 외 다양한 확장 리소스 등이 포함될 수 있다. 대표적인 Named Group으로는 `extensions, apps, networking.k8s.io, rbac.authorization.k8s.io` 등이 있다.
+이 그룹에는 애플리케이션 관련 리소스, 보안 관련 리소스, 구성 관련 리소스, 그 외 다양한 확장 리소스 등이 포함될 수 있다. 대표적인 Named Group으로는 `apps, networking.k8s.io, rbac.authorization.k8s.io` 등이 있다(`extensions`는 리소스가 모두 다른 그룹으로 옮겨지고 제거된 레거시 그룹이다).
 
 
 
@@ -47,7 +47,7 @@ resources: ["deployments"]
 
 #### RBAC(Role Based Access Control)
 
-Kubernetes의 RBAC (Role-Based Access Control)은 Kubernetes 클러스터 내에서 리소스에 대한 접근 권한을 사용자나 그룹에게 부여하는 보안 메커니즘(Authorization)이다. RBAC을 통해 특정 사용자에게 필요한 최소한의 권한만 부여함으로써 클러스터의 리소스와 정보를 안전하게 보호할 수 있다.
+Kubernetes의 RBAC (Role-Based Access Control)은 Kubernetes 클러스터 내에서 리소스에 대한 접근 권한을 사용자나 그룹에게 부여하는 인가(Authorization) 메커니즘이다. RBAC을 통해 특정 사용자에게 필요한 최소한의 권한만 부여함으로써 클러스터의 리소스와 정보를 안전하게 보호할 수 있다.
 
 Kubernetes에서는 `Role, ClusterRole, RoleBinding, ClusterRoleBinding` 이렇게 네 가지 요소를 사용하여 RBAC을 구현한다.
 
@@ -83,14 +83,14 @@ extensions 및 apps API 그룹에 속하는 deployments 리소스에 대한 권�
 - patch: 리소스 일부 수정
 - delete: 리소스 삭제
 
-core API 그룹 (apiGroups 필드에 빈 문자열 ""이 사용)에 속하는 리소스에 대한
+core API 그룹(apiGroups 필드에 빈 문자열 "" 사용)에 속하는 리소스에 대한 권한
 
 - pods, services, secrets, serviceaccounts: 위와 동일한 동작 권한
-- pods/exec: 파드 내에서 실행 중인 컨테이너의 명령을 실행할 수 있는 권한
+- pods/exec: Pod 내에서 실행 중인 컨테이너의 명령을 실행할 수 있는 권한
 
 ##### 2. RoleBinding
 
-RoleBinding은 Role에 정의된 권한을 사용자, 그룹, 또는 다른 서비스 계정에 연결하는 객체이다.
+RoleBinding은 Role에 정의된 권한을 사용자, 그룹, 또는 서비스 계정에 연결하는 객체이다.
 
 즉, RoleBinding을 통해 특정 사용자가 Role에 명시된 권한을 가지게 된다. RoleBinding은 특정 네임스페이스에만 국한되어 작동한다.
 
@@ -122,24 +122,24 @@ roleRef:
 
 > 한 줄 답: **Secret은 비밀번호·토큰·인증서를 애플리케이션 코드와 분리해 저장하고 파일/환경변수로 마운트하는 리소스지만, 기본은 base64 인코딩(암호화 아님)이라 etcd 저장 시 암호화·RBAC 접근 제한·External Secrets 연동이 필요하다.**
 
-Kubernetes 시크릿은 비밀번호, API 키, 토큰 또는 인증서와 같은 민감한 정보를 Kubernetes 클러스터 내에 안전하게 저장하는 데 사용된다. 민감한 데이터를 애플리케이션 코드 및 구성 파일과 분리하는 데 도움이 된다. 시크릿은 클러스터의 파드 및 컨테이너에서 사용할 파일 또는 환경 변수로 마운트할 수 있다.
+Kubernetes Secret은 비밀번호, API 키, 토큰 또는 인증서와 같은 민감한 정보를 Kubernetes 클러스터 내에 안전하게 저장하는 데 사용된다. 민감한 데이터를 애플리케이션 코드 및 구성 파일과 분리하는 데 도움이 된다. Secret은 클러스터의 Pod 및 컨테이너에서 사용할 파일 또는 환경 변수로 마운트할 수 있다.
 
-Kubernetes Secrets으로 저장할 수 있는 리소스는 아래와 같다.
+Kubernetes Secret의 유형(type)은 아래와 같다.
 
-- **Opaque Secrets**: 임의의 사용자 정의 데이터를 저장하는 일반적인 목적의 시크릿
+- **Opaque Secrets**: 임의의 사용자 정의 데이터를 저장하는 범용 Secret
 - **Service account token Secrets**: 서비스 계정 인증을 위한 토큰을 저장
 - **Docker config Secrets**: 프라이빗 레지스트리 인증 정보를 저장
 - **Basic authentication Secret**: 기본 인증 자격 증명을 저장
 - **SSH authentication secrets**: SSH 인증 키를 저장
 - **TLS secrets**: TLS 인증서와 키를 저장
 - **Bootstrap token Secrets**: 부트스트랩 토큰을 저장
-- **External Secrets**: 외부 시크릿 관리 시스템과 통합하기 위한 시크릿
+- **External Secrets**: 내장 type이 아니라, External Secrets Operator 등이 외부 시크릿 관리 시스템에서 동기화해 만드는 Secret
 
-시크릿 사용 시 주의사항:
-- 시크릿은 base64로 인코딩되어 저장되지만, 이는 암호화가 아님
-- ETCD에 저장될 때 암호화를 활성화하는 것을 권장
-- RBAC를 통해 시크릿 접근 권한을 제한해야 함
-- 필요한 경우에만 시크릿을 Pod에 마운트
+Secret 사용 시 주의사항:
+- Secret은 base64로 인코딩되어 저장되지만, 이는 암호화가 아님
+- etcd에 저장될 때 암호화 활성화를 권장
+- RBAC로 Secret 접근 권한을 제한해야 함
+- 필요한 경우에만 Secret을 Pod에 마운트
 
 #### Reference
 
@@ -155,33 +155,33 @@ Kubernetes는 컨테이너 기반의 애플리케이션 및 서비스를 관리�
 
 #### 클러스터 보안
 
-- **API 서버 보안**: API 서버는 Kubernetes 클러스터의 핵심이며, 적절한 인증, 승인 및 인가를 통해 보호되어야 한다.
+- **API 서버 보안**: API 서버는 Kubernetes 클러스터의 핵심이므로 인증, 인가, 어드미션 제어로 보호해야 한다.
 - **노드 보안**: 노드는 클러스터의 일부이며, 이들에 대한 접근은 엄격하게 통제되어야 한다.
-- **네트워크 정책**: 파드 간의 통신을 제어하기 위한 네트워크 정책을 구현해야 한다.
+- **네트워크 정책**: Pod 간의 통신을 제어하기 위한 네트워크 정책을 구현해야 한다.
 
 #### 컨테이너 보안
 
-- **이미지 보안**: 안전하지 않은 컨테이너 이미지는 취약점을 포함할 수 있으므로, 이미지 스캐닝 및 서명을 통해 보안을 유지해야 한다.
-- **컨테이너 격리**: 각 컨테이너는 격리되어야 하며, 리소스 제한을 통해 다른 컨테이너 및 서비스에 영향을 미치지 않도록 해야 한다.
-- **보안 컨텍스트**: 컨테이너의 권한과 능력을 제어하기 위해 보안 컨텍스트를 사용할 수 있다.
+- **이미지 보안**: 안전하지 않은 컨테이너 이미지는 취약점을 포함할 수 있으므로, 이미지 스캐닝과 서명으로 보안을 유지해야 한다.
+- **컨테이너 격리**: 각 컨테이너는 격리되어야 하며, 리소스 제한으로 다른 컨테이너 및 서비스에 영향을 미치지 않도록 해야 한다.
+- **보안 컨텍스트**: 보안 컨텍스트로 컨테이너의 권한과 capability를 제어할 수 있다.
 
 #### 접근 제어
 
-접근제어는 K8S(API 접근) 인증/인가로 구분된다.
+접근 제어는 Kubernetes API 접근에 대한 인증과 인가로 나뉜다.
 
 ##### 인증(Authentication)
 
 - **X.509 Client Certs**: kubeconfig 에 CA crt(발급 기관 인증서) , Client crt(클라이언트 인증서) , Client key(클라이언트 개인키) 를 통해 인증
 - **kubectl**: 여러 클러스터(kubeconfig)를 관리 가능 - contexts 에 클러스터와 유저 및 인증서/키 참고
-- **Service Account**: 기본 서비스 어카운트(default) - 시크릿(CA crt 와 token)
+- **ServiceAccount**: 네임스페이스마다 `default` ServiceAccount가 있고, Pod에는 projected 볼륨으로 CA crt와 token이 마운트된다(1.24부터 Secret 자동 생성 없음)
 
 ##### 인가(Authorization)
 
 - **인가 방식** : RBAC(Role, RoleBinding), ABAC, Webhook, Node Authorization
-- **RBAC** : 역할 기반의 권한 관리, 사용자와 역할을 별개로 선언 후 두가지를 조합(binding)해서 사용자에게 권한을 부여하여 kubectl or API로 관리 가능
-  - Namespace/Cluster - Role/ClusterRole, RoleBinding/ClusterRoleBinding, Service Account
-  - Role(롤) - (RoleBinding 롤 바인딩) - Service Account(서비스 어카운트) : 롤 바인딩은 롤과 서비스 어카운트를 연결
-  - Role(네임스페이스내 자원의 권한) vs ClusterRole(클러스터 수준의 자원의 권한)
+- **RBAC** : 역할 기반의 권한 관리, 사용자와 역할을 별개로 선언 후 두 가지를 조합(binding)해서 사용자에게 권한을 부여하며 kubectl 또는 API로 관리 가능
+  - Namespace/Cluster - Role/ClusterRole, RoleBinding/ClusterRoleBinding, ServiceAccount
+  - Role(롤) - (RoleBinding 롤 바인딩) - ServiceAccount(서비스 계정) : 롤 바인딩은 롤과 서비스 계정을 연결
+  - Role(네임스페이스 내 자원의 권한) vs ClusterRole(클러스터 수준의 자원의 권한)
 
 #### 감사 및 로깅
 
@@ -214,7 +214,7 @@ spec:
           port: 3306
 ```
 
-- 해당 정책은 프런트엔드 파드(role: frontend)만 TCP 포트 3306에서 액세스할 수 있도록 데이터베이스 파드(role: db)로 들어오는 트래픽을 제한한다.
+- 해당 정책은 프런트엔드 Pod(role: frontend)만 TCP 포트 3306으로 접근할 수 있도록 데이터베이스 Pod(role: db)로 들어오는 트래픽을 제한한다.
 
 #### 예시 2: 역할 기반 액세스 제어(RBAC)
 
@@ -268,27 +268,27 @@ metadata:
 
 ### 13. Kubernetes Service Account란?
 
-> 한 줄 답: **User Account는 사람용, Service Account는 Pod 내 프로세스가 API 서버에 인증하는 자격 증명이다. 토큰이 Pod에 자동 마운트되며 RBAC으로 권한을 부여한다.**
+> 한 줄 답: **사용자 계정(User Account)은 사람용, 서비스 계정(ServiceAccount)은 Pod 내 프로세스가 API 서버에 인증하는 자격 증명이다. 토큰이 Pod에 자동 마운트되며 RBAC으로 권한을 부여한다.**
 
-먼저 간단하게 User Account와 Service Account에 대해 설명해보자면, 사용자 어카운트는 사람을 위한 것이다. 서비스 어카운트는 파드에서 실행되는 프로세스를 위한 것이다.
+먼저 사용자 계정과 서비스 계정을 간단히 구분하면, 사용자 계정은 사람을 위한 것이고 서비스 계정은 Pod에서 실행되는 프로세스를 위한 것이다.
 
-Kubernetes Service Account는 Kubernetes 클러스터 내에서 실행되는 팟(Pod)이 API 서버와 상호 작용할 수 있도록 권한을 부여하는 데 사용되는 자격증명이다. 서비스 어카운트는 특정 네임스페이스(namespace)에 속하며, 자동으로 생성되거나 사용자가 직접 생성할 수 있다.  그리고 네임스페이스 생성시 디폴트 서비스 어카운트가 생성된다.
+Kubernetes 서비스 계정(ServiceAccount)은 클러스터에서 실행되는 Pod가 API 서버와 상호 작용할 수 있게 하는 자격 증명이다. 서비스 계정은 특정 네임스페이스(namespace)에 속하며, 자동으로 생성되거나 사용자가 직접 생성할 수 있다. 네임스페이스를 생성하면 `default` 서비스 계정도 함께 생성된다.
 
 > **주의**
 >
-> - Kubernetes 1.24 버전 이전에는 서비스 계정이 최초 생성될 때 자동으로 서비스 계정 토큰이 생성되었습니다.
-> - Kubernetes 1.24 버전 이후, 보안 강화를 위해 서비스 계정이 생성되어도 서비스 계정 토큰이 생성되지 않습니다.
+> - Kubernetes 1.24 버전 이전에는 서비스 계정을 처음 생성할 때 서비스 계정 토큰 Secret이 자동으로 생성되었다.
+> - Kubernetes 1.24 버전부터는 보안 강화를 위해 서비스 계정을 생성해도 토큰 Secret이 생성되지 않는다.
 
 #### Service Account 주요 요소
 
-- **ServiceAccount admission 컨트롤러**: ServiceAccount admission 컨트롤러는 default Service account를 지정하지 않은 Pod에 할당하는 역할을 한다. `api-server`에 포함된다.
+- **ServiceAccount admission 컨트롤러**: ServiceAccount admission 컨트롤러는 ServiceAccount를 지정하지 않은 Pod에 `default` ServiceAccount를 할당한다. `api-server`에 포함된다.
 - **ServiceAccount Token 컨트롤러**: Token 컨트롤러는 클러스터의 각 ServiceAccount에 대한 토큰 생성 및 관리를 담당한다. `controller-manager`에 포함된다.
 - **ServiceAccount 컨트롤러**: ServiceAccount 컨트롤러는 ServiceAccount 및 관련 Secret 생성 및 삭제를 관리한다. `controller-manager`에 포함된다.
 
 #### Service Account Secret 주요 요소
 
-- **Token**: 토큰은 서비스 계정을 대신하여 Kubernetes API 서버에 대한 요청을 인증하는 데 사용할 수 있는 JWT(JSON 웹 토큰)이다. 이 토큰은 Kubernetes API 서버의 개인 키로 서명되며 해당 공개 키(ca.crt에 있는)를 사용하여 확인할 수 있다. 토큰에는 해당 이름 및 속한 네임스페이스와 같은 서비스 계정에 대한 정보가 포함된다.
-- **ca.crt**: ca.crt 파일에는 Kubernetes 클러스터에 대한 인증 기관(CA) 인증서가 포함되어 있다. 요청을 할 때 클라이언트와 API 서버 간의 신뢰를 설정하는 데 사용된다.클라이언트는 이 CA 인증서를 사용하여 API 서버의 인증서가 유효하고 동일한 CA에서 서명했는지 확인할 수 있다. 이렇게 하면 클라이언트가 악의적인 행위자가 아닌 인증된 API 서버와 통신하고 있는지 확인할 수 있다.
+- **Token**: 서비스 계정 명의로 Kubernetes API 서버 요청을 인증하는 JWT(JSON 웹 토큰)이다. 서비스 계정 서명 키(개인 키)로 서명되고, API 서버는 짝이 되는 공개 키로 검증한다(ca.crt와는 무관하다). 토큰에는 서비스 계정 이름과 네임스페이스 같은 정보가 담긴다.
+- **ca.crt**: ca.crt 파일에는 Kubernetes 클러스터에 대한 인증 기관(CA) 인증서가 포함되어 있다. 요청을 할 때 클라이언트와 API 서버 간의 신뢰를 설정하는 데 사용된다. 클라이언트는 이 CA 인증서를 사용하여 API 서버의 인증서가 유효하고 동일한 CA에서 서명했는지 확인할 수 있다. 이렇게 하면 클라이언트가 악의적인 행위자가 아닌 인증된 API 서버와 통신하고 있는지 확인할 수 있다.
 - **Namespace**: 네임스페이스는 Kubernetes의 다중 테넌트 아키텍처의 핵심 구성 요소이다. 네임스페이스는 클러스터 내의 리소스를 논리적으로 분리하는 데 사용되므로 여러 팀이나 프로젝트가 서로 간섭하지 않고 동일한 클러스터를 공유할 수 있다.
 
 #### Reference
@@ -306,7 +306,7 @@ Pod Security Standards는 3가지 정책 레벨을 제공한다:
 Pod Security Admission(PSA)은 네임스페이스 레벨에서 적용되며 3가지 모드가 있다: 
 - **enforce**(위반 시 Pod 생성 거부), **audit**(위반 로그 기록, 생성 허용), **warn**(사용자에게 경고, 생성 허용). 
 
-실무에서는 개발 환경은 warn, 스테이징은 audit, 프로덕션은 enforce를 사용한다. 
+실무에서는 개발 환경은 warn, 스테이징은 audit, 프로덕션은 enforce를 쓰는 경우가 많다. 
 
 Baseline으로 시작해 점진적으로 Restricted로 전환하며, `pod-security.kubernetes.io/enforce: restricted` 레이블을 네임스페이스에 설정한다.
 
@@ -314,7 +314,7 @@ Baseline으로 시작해 점진적으로 Restricted로 전환하며, `pod-securi
 ### Q37. Network Policy의 Egress 규칙과 DNS 허용 패턴은?
 NetworkPolicy의 Egress는 Pod에서 나가는 트래픽을 제어한다. 
 
-기본 deny-all 정책 후 필요한 트래픽만 허용하는 화이트리스트 방식을 권장한다. 
+기본 deny-all 정책 후 필요한 트래픽만 허용하는 허용 목록(allowlist) 방식을 권장한다. 
 
 #### DNS 허용 필수 패턴:
 ```yaml
@@ -347,7 +347,7 @@ IRSA는 Pod가 AWS 리소스에 접근할 때 IAM Role을 사용하도록 하는
 
 장점: Node IAM Role보다 세밀한 권한 제어, Pod별 권한 분리, 보안 강화. 
 
-eksctl, Terraform으로 자동 구성 가능하며, S3, DynamoDB, RDS 접근에 필수적이다.
+eksctl, Terraform으로 자동 구성 가능하며, S3, DynamoDB, RDS 접근 권한을 Pod 단위로 분리할 때 주로 쓴다.
 
 
 ### Q39. Container 보안 스캔과 Admission Controller 통합 전략은?

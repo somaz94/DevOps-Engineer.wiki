@@ -1,6 +1,6 @@
 # Kubernetes 트러블슈팅 실전 (Q31-Q35)
 
-## 트러블슈팅 실전 (31~35번)
+## 트러블슈팅 실전 (Q31-Q35)
 
 <br/>
 
@@ -12,20 +12,20 @@
 - ① Limits를 제거하거나 충분히 높게 설정(Guaranteed QoS 필요 없으면) → 
 - ② CPU Requests만 설정하여 스케줄링 보장 → 
 - ③ `--cpu-cfs-quota=false` 로 Quota 비활성화(비권장). 
-- Java 애플리케이션은 `-XX:ActiveProcessorCount` 로 CPU 개수 인식 조정한다. Requests는 실제 평균 사용량, Limits는 spike 허용 범위로 설정한다.
+- Java 애플리케이션은 `-XX:ActiveProcessorCount`로 JVM이 인식하는 CPU 개수를 조정한다. Requests는 실제 평균 사용량, Limits는 spike 허용 범위로 설정한다.
 
 <br/>
 
 ### Q32. DNS 해석 지연과 ndots=5 문제 해결은?
 - Pod의 /etc/resolv.conf에 ndots:5 설정으로 인해 최대 6번의 DNS 쿼리가 발생한다. 
-- example.com 조회 시 example.com.ns.svc.cluster.local → example.com.svc.cluster.local → example.com.cluster.local → example.com 순서로 조회한다. 
+- example.com 조회 시 example.com.ns.svc.cluster.local → example.com.svc.cluster.local → example.com.cluster.local → example.com 순서로 조회한다(노드의 search 도메인이 있으면 그만큼 더 늘어난다). 
 
 #### 해결: 
 - ① FQDN 사용(예: api.example.com.) → 
 - ② dnsConfig로 ndots:2 설정 → 
 - ③ CoreDNS autopath plugin 활성화 → 
-- ④ NodeLocal DNSCache 사용(노드별 DNS 캐시, UDP → eBPF). 
-- `coredns_dns_request_duration_seconds` 메트릭으로 응답 시간 모니터링한다.
+- ④ NodeLocal DNSCache 사용(노드별 DNS 캐시, upstream 질의를 TCP로 전환해 conntrack 회피). 
+- `coredns_dns_request_duration_seconds` 메트릭으로 응답 시간을 모니터링한다.
 
 <br/>
 
@@ -41,9 +41,9 @@ ErrImagePull은 첫 번째 이미지 pull 실패, ImagePullBackOff는 재시도 
 #### 해결: 
 - ① imagePullSecrets로 Registry 인증(docker-registry Secret 생성) → 
 - ② ServiceAccount에 imagePullSecrets 추가하여 자동 적용 → 
-- ③ ImagePullPolicy를 IfNotPresent로 변경하여 로컬 이미지 우선 사용 → 
+- ③ imagePullPolicy를 IfNotPresent로 변경하여 로컬 이미지 우선 사용 → 
 - ④ Registry Mirror 또는 Harbor 구축. 
-- kubectl describe pod로 정확한 에러 확인한다.
+- kubectl describe pod로 정확한 에러를 확인한다.
 
 <br/>
 
@@ -71,7 +71,7 @@ ErrImagePull은 첫 번째 이미지 pull 실패, ImagePullBackOff는 재시도 
 <br/>
 
 ### Q35. Persistent Volume이 Terminating 상태에서 멈춘 경우 해결 방법은?
-PV/PVC가 Terminating 상태로 멈추는 원인은 Finalizer 때문이다. Finalizer는 리소스 삭제 전 정리 작업을 보장한다. 
+PV/PVC가 Terminating 상태에서 멈추는 것은 대개 Finalizer 때문이다. Finalizer는 리소스 삭제 전 정리 작업을 보장한다. 
 
 #### 해결: 
 - ① `kubectl patch pv <pv-name> -p '{"metadata":{"finalizers":null}}'` → 
@@ -83,10 +83,10 @@ AWS EBS의 경우 Volume이 실제로 detach되지 않아 멈출 수 있으므�
 
 Reclaim Policy가 Retain이면 PVC 삭제 후 PV가 Released 상태로 남으므로 수동 정리가 필요하다. 
 
-`volumeBindingMode: WaitForFirstConsumer` 는 Pod 없이 PVC만 생성 시 Pending 상태로 유지된다.
+`volumeBindingMode: WaitForFirstConsumer`에서는 Pod 없이 PVC만 만들면 PVC가 Pending 상태로 남는다(정상 동작).
 
 > **💡 용어 설명**: 
-> - 트러블슈팅 관련 용어들(CPU Throttling, CFS Quota, ndots, CoreDNS, ImagePullBackOff, Node NotReady, Finalizer 등)에 대한
+> - 트러블슈팅 관련 용어: CPU Throttling, CFS Quota, ndots, CoreDNS, ImagePullBackOff, Node NotReady, Finalizer 등
 > - 상세한 설명은 **[주요 용어 통합 정리 > 문제 해결](KR_쿠버네티스#문제-해결)** 섹션을 참고하세요.
 ---
 

@@ -6,21 +6,21 @@
 
 #### Kubernetes Service Type
 
-Kubernetes에서 서비스는 논리적 Pod 세트와 이에 액세스하는 정책을 정의한다. 서비스 유형은 서비스가 네트워크에 노출되는 방식을 지정한다.
+Kubernetes에서 서비스는 Pod 묶음과 그 Pod에 접근하는 방식을 정의한다. 서비스 유형은 서비스가 네트워크에 노출되는 방식을 지정한다.
 
 주요 서비스 유형은 다음과 같다.
 
 - **ClusterIP**: 클러스터 내에서만 접속 가능한 서비스를 제공하는 기본 서비스 유형이다.
-- **NodePort**: 정적 포트에서 각 노드의 IP에 대한 서비스를 노출한다. `<NodeIP>:<NodePort>`를 요청하여 클러스터 외부에서 NodePort 서비스에 연결할 수 있다.
+- **NodePort**: 각 노드 IP의 고정 포트로 서비스를 노출한다. 클러스터 외부에서는 `<NodeIP>:<NodePort>`로 요청해 NodePort 서비스에 연결할 수 있다.
 - **LoadBalancer**: 현재 클라우드에 외부 로드 밸런서를 생성하고(지원되는 경우) 고정 외부 IP를 서비스에 할당한다.
-- **ExternalName**: 해당 값과 함께 CNAME 레코드를 반환하여 `externalName` 필드(예: `foo.bar.example.com`)의 콘텐츠에 서비스를 매핑한다.
+- **ExternalName**: `externalName` 필드 값(예: `foo.bar.example.com`)을 CNAME 레코드로 반환해 서비스를 외부 DNS 이름에 매핑한다.
 
 #### ExternalTrafficPolicy
 
-`externalTrafficPolicy`는 수신 트래픽이 라우팅되는 방식을 제어하는 `LoadBalancer` 또는 `NodePort` 유형의 서비스 옵션이다. `Cluster` 또는 `Local`이라는 두 가지 값을 가질 수 있다.
+`externalTrafficPolicy`는 `LoadBalancer`·`NodePort` 유형 서비스에서 외부 유입 트래픽의 라우팅 방식을 정하는 옵션이다. `Cluster` 또는 `Local`이라는 두 가지 값을 가질 수 있다.
 
-- **Cluster**: 트래픽은 임의의 노드로 라우팅되며, 해당 노드에 서비스용 Pod가 없으면 트래픽은 있는 노드로 전달된다. 이로 인해 추가 홉이 발생하고 소스 IP 주소가 모호해질 수 있다.
-- **Local**: 트래픽은 서비스용 Pod가 있는 노드로만 라우팅된다. 트래픽이 파드 없이 노드에 도달하면 전달되지 않고 삭제된다. 이렇게 하면 원래 소스 IP 주소가 유지되지만 파드 전체에 트래픽이 고르지 않게 분산될 수 있다.
+- **Cluster**: 트래픽은 임의의 노드로 라우팅되며, 해당 노드에 서비스용 Pod가 없으면 트래픽은 있는 노드로 전달된다. 이 과정에서 추가 홉이 생기고, 클라이언트 소스 IP가 노드 IP로 바뀐다(SNAT).
+- **Local**: 트래픽은 서비스용 Pod가 있는 노드로만 라우팅된다. Pod가 없는 노드에 도달한 트래픽은 전달되지 않고 버려진다(drop). 원래 소스 IP는 유지되지만 Pod 간 트래픽이 고르지 않게 분산될 수 있다.
 
 ---
 
@@ -41,13 +41,13 @@ VXLAN은 L2 over L3 터널링으로 동작한다.
 - ④ 외부 IP 헤더(노드 IP) 추가 → 
 - ⑤ 외부 Ethernet 헤더. 
 
-MTU는 1500에서 50바이트 감소하여 1450이 되며, CPU 오버헤드(캡슐화/역캡슐화)와 대역폭 오버헤드(약 3%)가 발생한다. AWS VPC CNI는 이를 해결하기 위해 Pod가 VPC IP를 직접 사용한다.
+MTU는 1500에서 50바이트 줄어 1450이 되며, CPU 오버헤드(캡슐화/역캡슐화)와 대역폭 오버헤드(약 3%)가 생긴다. AWS VPC CNI는 Pod에 VPC IP를 직접 할당해 이 오버헤드를 피한다.
 
 <br/>
 
 ### Q13. iptables vs IPVS 모드의 성능 차이와 선택 기준은?
 - iptables는 순차 검색으로 O(n) 복잡도를 가지며, 1000개 이상 Service에서 성능 저하가 발생한다. Rule 업데이트 시 전체 재작성이 필요하다. 
-- IPVS는 해시 테이블로 O(1) 복잡도를 가지며, 대규모 클러스터에 적합하다. rr(라운드 로빈), lc(최소 연결), sh(소스 해싱) 등 다양한 로드밸런싱 알고리즘을 지원한다. 
+- IPVS는 해시 테이블로 O(1) 복잡도를 가지며, 대규모 클러스터에 적합하다. rr(라운드 로빈), lc(최소 연결), sh(소스 해싱) 등 다양한 로드 밸런싱 알고리즘을 지원한다. 
 - 100개 이하 Service는 iptables, 그 이상은 IPVS를 권장한다. IPVS는 ipvsadm으로 실시간 연결 상태를 확인할 수 있다.
 
 <br/>
@@ -61,7 +61,7 @@ Service 생성 시 kube-proxy가 iptables 규칙을 생성한다.
 <br/>
 
 ### Q15. CoreDNS의 캐싱 전략과 ndots 설정의 영향은?
-- CoreDNS는 `/etc/resolv.conf` 의 ndots(기본값 5) 설정에 따라 DNS 쿼리를 처리한다. 
+- Pod의 resolver는 `/etc/resolv.conf`의 ndots(기본값 5) 설정에 따라 search 도메인을 붙여 CoreDNS에 질의한다. 
 - FQDN이 아닌 경우 search 도메인을 순차적으로 붙여 조회하므로, my-service 조회 시 최대 6번의 쿼리가 발생할 수 있다. 
 - ndots를 낮추거나 FQDN(`my-service.namespace.svc.cluster.local`)을 사용하여 쿼리 수를 줄인다. 
 - CoreDNS는 cache plugin으로 TTL 기반 캐싱을 하며, 응답 시간을 ms 단위로 단축한다. autopath plugin은 search 순서를 최적화한다.
@@ -81,7 +81,7 @@ Service 생성 시 kube-proxy가 iptables 규칙을 생성한다.
 - ② 각 Pod에 TLS Secret 마운트 → 
 - ③ 애플리케이션에서 TLS 핸드셰이크 구현. 
 
-NetworkPolicy로 특정 Label Pod만 통신 허용하고, PSP(Pod Security Policy) 또는 PSA(Pod Security Admission)로 권한 제한한다. 
+NetworkPolicy로 특정 Label Pod만 통신 허용하고, PSA(Pod Security Admission)로 권한을 제한한다(PSP는 1.25에서 제거). 
 
 Linkerd/Istio 같은 Service Mesh는 이를 자동화하여 애플리케이션 코드 수정 없이 mTLS를 제공하며, 트래픽 암호화, 인증, 인가, Observability를 통합 관리한다.
 
@@ -121,7 +121,7 @@ Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Ser
 `externalTrafficPolicy: Local` 은 불균형 문제가 있으므로 Pod가 모든 노드에 고르게 분산되도록 Anti-Affinity 설정이 필요하다.
 
 > **💡 용어 설명**: 
-> - 네트워크 심화 질문들(Q11-Q20)에서 사용된 용어들(ARP Proxy, Overlay Network, VXLAN, IPIP, iptables, IPVS, CNI, Calico, BGP, CoreDNS, Ingress Controller, X-Forwarded-For, Proxy Protocol 등)에 대한
+> - 네트워크 심화 질문(Q11-Q20)에 나온 용어: ARP Proxy, Overlay Network, VXLAN, IPIP, iptables, IPVS, CNI, Calico, BGP, CoreDNS, Ingress Controller, X-Forwarded-For, Proxy Protocol 등
 > - 상세한 설명은 **[주요 용어 통합 정리 > 네트워킹](KR_쿠버네티스#네트워킹)** 섹션을 참고하세요.
 
 <br/>
@@ -135,7 +135,7 @@ Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Ser
 - ⑥ **Pod Container Port** 도착. 디버깅: kubectl logs, tcpdump, iptables-save, Endpoints 확인, NetworkPolicy 검증.
 
 > **💡 용어 설명**: 
-> - 위 답변에 사용된 네트워크 관련 용어들(ClusterIP, Endpoints, DNAT, IPVS, CNI, veth pair, ARP Proxy, Overlay Network, VXLAN, IPIP, 캡슐화, NetworkPolicy 등)에 대한 
+> - 위 답변에 나온 네트워크 용어: ClusterIP, Endpoints, DNAT, IPVS, CNI, veth pair, ARP Proxy, Overlay Network, VXLAN, IPIP, 캡슐화, NetworkPolicy 등
 > - 상세한 설명은 **[주요 용어 통합 정리 > 네트워킹](KR_쿠버네티스#네트워킹)** 섹션을 참고하세요.
 
 <br/>
@@ -199,7 +199,7 @@ Istio/Linkerd 같은 Service Mesh는 Envoy/Linkerd-proxy를 sidecar로 주입하
 #### 동작 원리:
 - **Outbound**: 애플리케이션이 외부로 보내는 트래픽을 Envoy의 15001 포트로 리다이렉트
 - **Inbound**: Pod로 들어오는 트래픽을 Envoy의 15006 포트로 리다이렉트
-- Envoy가 mTLS, 라우팅, 로드밸런싱, Retry, Circuit Breaker 적용 후 실제 목적지로 전달
+- Envoy가 mTLS, 라우팅, 로드 밸런싱, Retry, Circuit Breaker 적용 후 실제 목적지로 전달
 
 #### 예외 처리:
 - Envoy 자신의 트래픽은 무한 루프 방지를 위해 제외
@@ -390,7 +390,7 @@ my-service.default.svc.cluster.local.  # A + AAAA 반환
 ```
 
 **2. 애플리케이션 호환성:**
-- `0.0.0.0:8080` → `::/0:8080` 또는 `[::]:8080` (IPv6 바인딩)
+- `0.0.0.0:8080` → `[::]:8080` (IPv6 바인딩)
 - Go: `net.Listen("tcp", ":8080")` 자동 Dual-Stack
 - Python: `socket.AF_INET6` + `IPV6_V6ONLY=0`
 
@@ -408,9 +408,9 @@ spec:
 ```
 
 **4. Cloud Provider 제약:**
-- AWS: VPC IPv6 CIDR 필요, ELB는 Dual-Stack NLB만 지원
-- GCP: Dual-Stack GKE 베타, 추가 설정 필요
-- Azure: AKS Dual-Stack 프리뷰
+- AWS: VPC IPv6 CIDR 필요, ALB·NLB 모두 dualstack 지원
+- GCP: GKE Dual-Stack 지원, 클러스터·서브넷에 IPv6 설정 필요
+- Azure: AKS Dual-Stack 지원
 
 #### 마이그레이션 전략:
 - ① IPv4 Single-Stack 클러스터 구성
@@ -502,7 +502,7 @@ spec:
   type: ClusterIP
 ```
 
-#### 3. kube-proxy에 의한 패킷 라우팅
+#### 3. kube-proxy의 패킷 라우팅
 
 **kube-proxy**가 각 노드에서 iptables 또는 IPVS 규칙을 관리하며, Service IP로 오는 패킷을 실제 Pod IP로 변환한다.
 
@@ -526,7 +526,7 @@ kubectl get configmap kube-proxy -n kube-system -o yaml | grep mode
 sudo iptables -t nat -L -n | grep my-service
 ```
 
-#### 4. CNI를 통한 Pod 네트워크 전달
+#### 4. CNI의 Pod 네트워크 전달
 
 **CNI(Container Network Interface)** 가 구성한 네트워크를 통해 해당 Pod의 Container 포트로 패킷이 전달된다.
 
@@ -567,7 +567,7 @@ spec:
 
 #### 5. 노드 간 통신 (Overlay Network)
 
-Pod가 다른 노드에 있는 경우, **Overlay 네트워크**를 통해 노드 간 통신이 이루어진다.
+Pod가 다른 노드에 있는 경우, **Overlay 네트워크**로 노드 간에 통신한다.
 
 ##### Overlay Network 기술
 
@@ -661,7 +661,7 @@ kubectl exec -it my-pod -- ip addr show
 5. **CNI Network** → Pod가 있는 노드로 패킷 전달 (필요시 Overlay Network)
 6. **Pod Container Port** → 최종 목적지 도착
 
-이 흐름을 이해하면 Kubernetes 네트워킹 문제를 체계적으로 디버깅할 수 있으며, 각 단계에서 발생할 수 있는 문제를 빠르게 파악할 수 있다.
+이 흐름을 이해하면 Kubernetes 네트워킹 문제를 단계별로 디버깅할 수 있으며, 각 단계에서 발생할 수 있는 문제를 빠르게 파악할 수 있다.
 
 #### Reference
 
