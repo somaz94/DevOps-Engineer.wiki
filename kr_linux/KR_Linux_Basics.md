@@ -63,6 +63,34 @@
 | **코드 규모** | 커널 코드가 큼 | 커널 코드가 작아 검증이 쉬움 (seL4는 정형 검증 완료) |
 | **대표 예** | Linux, FreeBSD | MINIX 3, QNX, seL4 |
 
+### 3. User Space vs Kernel Space
+
+CPU는 실행 중인 코드의 권한 수준(Privilege Level)을 하드웨어로 구분한다.
+x86에서는 이를 링(Ring)이라 부르며, Ring 0이 가장 높은 권한이고 Ring 3이 가장 낮다.
+Linux는 Ring 0과 Ring 3 두 단계만 사용한다(ARM64에서는 EL1과 EL0이 같은 역할을 한다).
+
+- **커널 공간**: Ring 0에서 실행된다. 커널 본체, 커널 모듈, 장치 드라이버가 여기서 동작하며 모든 메모리와 특권 명령에 접근할 수 있다.
+- **사용자 공간**: Ring 3에서 실행된다. 셸, 웹 서버, 데이터베이스 같은 애플리케이션과 glibc 같은 라이브러리가 여기서 동작하며, 하드웨어나 다른 프로세스의 메모리에 직접 접근할 수 없다.
+
+사용자 프로그램은 **시스템 호출**로만 커널 기능을 쓸 수 있다.
+예를 들어 프로그램이 `read()`를 호출하면 glibc 래퍼가 시스템 호출 번호와 인자를 레지스터에 넣고 `syscall` 명령(x86_64)을 실행한다.
+CPU는 Ring 0으로 전환해 커널의 시스템 호출 핸들러로 진입하고, 커널은 인자를 검증한 뒤 VFS와 파일 시스템 드라이버를 거쳐 데이터를 읽어 사용자 버퍼로 복사한다.
+작업이 끝나면 `sysret`으로 Ring 3에 복귀한다.
+프로세스가 어떤 시스템 호출을 하는지는 `strace`로 관찰할 수 있다.
+
+이렇게 나누는 이유는 **안정성**과 **보안**이다.
+사용자 프로그램이 잘못된 포인터를 참조해도 해당 프로세스만 Segmentation fault로 종료되고 커널과 다른 프로세스는 계속 동작한다.
+또한 파일 권한 검사나 자원 할당을 커널이 강제하므로 일반 프로세스가 이를 우회할 수 없다.
+앞서 본 것처럼 Monolithic Kernel인 Linux에서는 드라이버도 커널 공간에서 실행되므로, 이 보호는 드라이버 버그에는 적용되지 않는다.
+
+| 항목 | User Space | Kernel Space |
+|------|-----------|--------------|
+| **CPU 권한 수준** | Ring 3 (x86), EL0 (ARM64) | Ring 0 (x86), EL1 (ARM64) |
+| **실행 주체** | 애플리케이션, 라이브러리 (glibc 등) | 커널 본체, 커널 모듈, 장치 드라이버 |
+| **하드웨어·메모리 접근** | 직접 불가, 시스템 호출로 커널에 요청 | 직접 접근 가능 |
+| **주소 공간** | 프로세스마다 독립 | 모든 프로세스가 공유하는 커널 영역 |
+| **장애 영향** | 해당 프로세스만 종료 (Segmentation fault) | 시스템 전체 중단 가능 (Kernel Panic) |
+
 ---
 
 ## Q2: Red Hat 계열과 Debian 계열 배포판 비교
@@ -80,12 +108,35 @@
 | **릴리스 주기** | RHEL: 3년, Fedora: 6개월 | Debian: 2년, Ubuntu LTS: 2년 |
 | **지원 기간** | RHEL: 10년 | Ubuntu LTS: 5년 |
 | **Init 시스템** | systemd | systemd |
+| **레거시 서비스 명령** | `service`, `chkconfig` (RHEL 6 이하) | `service`, `update-rc.d` (Debian 7, Ubuntu 14.10 이하) |
+| **현재 서비스 명령** | `systemctl` | `systemctl` |
+| **네트워크 설정 도구** | NetworkManager (`nmcli`) | Ubuntu: netplan, Debian: ifupdown |
 | **보안 모듈** | SELinux | AppArmor |
 | **방화벽** | firewalld | ufw |
 | **상업적 지원** | Red Hat 공식 지원 | Canonical (Ubuntu) |
 | **지원 아키텍처** | x86_64, aarch64, IBM Power (ppc64le), IBM Z (s390x) | 공식 지원 범위가 넓음: amd64, arm64, armhf, ppc64el, s390x 등 |
 | **보안 업데이트** | Red Hat이 구독자에게 제공 | Debian Security Team (Debian), Ubuntu Security Team (Ubuntu) |
 | **커뮤니티** | Fedora가 커뮤니티 주도로 신기술을 먼저 검증하고 RHEL로 이어짐 | Debian 자체가 전적으로 커뮤니티 주도 |
+
+### 서비스 관리와 디렉터리 구조 비교
+
+지금은 두 계열 모두 systemd를 쓰므로 서비스 제어 명령은 `systemctl`로 같다.
+systemd 이전에는 `/etc/init.d/`의 SysV init 스크립트를 `service`로 제어했고, RHEL 6과 Ubuntu 9.10~14.10은 Upstart를 썼다.
+`service` 명령은 지금도 `systemctl`을 호출하는 호환용 래퍼로 남아 있다.
+차이는 주로 패키지 이름과 설정 파일 위치에서 드러난다.
+
+| 항목 | Red Hat 계열 | Debian 계열 |
+|------|------------|-------------|
+| **서비스 기본 옵션 파일** | `/etc/sysconfig/<service>` | `/etc/default/<service>` |
+| **네트워크 인터페이스 설정** | `/etc/sysconfig/network-scripts/ifcfg-*` (레거시), `/etc/NetworkManager/system-connections/` | `/etc/network/interfaces` (Debian), `/etc/netplan/*.yaml` (Ubuntu) |
+| **Apache 패키지·서비스 이름** | `httpd` | `apache2` |
+| **Apache 설정 디렉터리** | `/etc/httpd/` | `/etc/apache2/` |
+| **시스템 로그** | `/var/log/messages` | `/var/log/syslog` |
+| **인증 로그** | `/var/log/secure` | `/var/log/auth.log` |
+
+RHEL 9부터 `ifcfg` 형식은 폐기 예정(deprecated)이며, NetworkManager의 keyfile 형식(`.nmconnection`)이 기본이다.
+Ubuntu의 netplan은 YAML 설정을 읽어 systemd-networkd나 NetworkManager용 설정으로 변환한다.
+Debian 12부터는 rsyslog가 기본 설치되지 않아 `/var/log/syslog` 대신 `journalctl`로 로그를 본다.
 
 ### 패키지 관리 명령어 비교
 

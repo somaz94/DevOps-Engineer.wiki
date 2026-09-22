@@ -71,7 +71,7 @@ DevOps 엔지니어를 위한 Linux 핵심 개념 정리. 상세 내용은 각 �
 
 ### Q1-Q2: 기본 개념 & 배포판 비교
 
-Linux의 Monolithic Kernel 구조와 Microkernel 비교, User Space/Kernel Space 분리 개념, RedHat 계열(RHEL·CentOS·Fedora)과 Debian 계열(Ubuntu·Debian)의 패키지 관리·서비스 관리·디렉터리 구조 차이를 정리한다.
+Linux의 Monolithic Kernel 구조와 Microkernel 비교, User Space/Kernel Space 분리 개념, Red Hat 계열(RHEL·CentOS·Fedora)과 Debian 계열(Ubuntu·Debian)의 패키지 관리·서비스 관리·디렉터리 구조 차이를 정리한다.
 
 → [상세 보기](KR_Linux_Basics)
 
