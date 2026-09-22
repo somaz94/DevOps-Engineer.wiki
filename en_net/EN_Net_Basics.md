@@ -533,66 +533,66 @@ SSL (and its successor, TLS — Transport Layer Security) is **a protocol for se
 **Step 1: Client → ALB**
 
 ```
-클라이언트 측 패킷 구조:
+Client-side packet structure:
 ┌─────────────────────────────────────────────────────┐
-│ Ethernet Header                                      │
-│  - Src MAC: 클라이언트 MAC (aa:bb:cc:dd:ee:ff)      │
-│  - Dst MAC: 게이트웨이 MAC (11:22:33:44:55:66)      │
+│ Ethernet Header                                     │
+│  - Src MAC: Client MAC (aa:bb:cc:dd:ee:ff)          │
+│  - Dst MAC: Gateway MAC (11:22:33:44:55:66)         │
 ├─────────────────────────────────────────────────────┤
-│ IP Header                                            │
-│  - Src IP: 클라이언트 IP (203.0.113.100)            │
+│ IP Header                                           │
+│  - Src IP: Client IP (203.0.113.100)                │
 │  - Dst IP: ALB Public IP (54.230.10.20)             │
-│  - Protocol: TCP (6)                                 │
-│  - TTL: 64                                           │
+│  - Protocol: TCP (6)                                │
+│  - TTL: 64                                          │
 ├─────────────────────────────────────────────────────┤
-│ TCP Header                                           │
+│ TCP Header                                          │
 │  - Src Port: 50001 (ephemeral)                      │
 │  - Dst Port: 443 (HTTPS)                            │
 │  - Seq: 1000, Ack: 0                                │
-│  - Flags: SYN                                        │
-│  - Window: 65535                                     │
+│  - Flags: SYN                                       │
+│  - Window: 65535                                    │
 ├─────────────────────────────────────────────────────┤
 │ TLS Client Hello (Application Layer)                │
-│  - SNI: example.com                                  │
-│  - Cipher Suites                                     │
+│  - SNI: example.com                                 │
+│  - Cipher Suites                                    │
 └─────────────────────────────────────────────────────┘
 
-경로: 클라이언트 → ISP → AWS Edge Location → IGW → ALB
+Path: Client → ISP → AWS Edge Location → IGW → ALB
 ```
 
 **Step 2: ALB → EC2 Instance**
 
 ```
-ALB에서 EC2로 전송되는 패킷:
+Packet sent from ALB to EC2:
 ┌─────────────────────────────────────────────────────┐
-│ Ethernet Header (VPC 내부)                           │
+│ Ethernet Header (inside VPC)                        │
 │  - Src MAC: ALB ENI MAC (aa:aa:aa:aa:aa:aa)         │
 │  - Dst MAC: EC2 ENI MAC (bb:bb:bb:bb:bb:bb)         │
 ├─────────────────────────────────────────────────────┤
-│ IP Header                                            │
+│ IP Header                                           │
 │  - Src IP: ALB Private IP (10.0.1.100)              │
 │  - Dst IP: EC2 Private IP (10.0.2.50)               │
-│  - Protocol: TCP (6)                                 │
-│  - TTL: 63 (감소)                                    │
+│  - Protocol: TCP (6)                                │
+│  - TTL: 63 (decremented)                            │
 ├─────────────────────────────────────────────────────┤
-│ TCP Header                                           │
+│ TCP Header                                          │
 │  - Src Port: 45678 (ALB ephemeral)                  │
-│  - Dst Port: 8080 (애플리케이션)                     │
+│  - Dst Port: 8080 (application)                     │
 │  - Seq: 2000, Ack: 1500                             │
-│  - Flags: PSH, ACK                                   │
+│  - Flags: PSH, ACK                                  │
 ├─────────────────────────────────────────────────────┤
-│ HTTP Request (평문 또는 ALB에서 TLS 종료)            │
+│ HTTP Request (plaintext, or TLS terminated at ALB)  │
 │  GET /api/users HTTP/1.1                            │
-│  Host: example.com                                   │
+│  Host: example.com                                  │
 │  X-Forwarded-For: 203.0.113.100                     │
-│  X-Forwarded-Proto: https                            │
+│  X-Forwarded-Proto: https                           │
 └─────────────────────────────────────────────────────┘
 
-주요 변경사항:
-✓ TLS 종료: ALB에서 HTTPS → HTTP 변환 (선택사항)
-✓ Source IP: 클라이언트 IP → ALB IP
-✓ 헤더 추가: X-Forwarded-For로 원본 클라이언트 IP 전달
-✓ 커넥션 풀: ALB와 EC2 간 Keep-Alive 연결 재사용
+Key changes:
+✓ TLS termination: ALB converts HTTPS → HTTP (optional)
+✓ Source IP: Client IP → ALB IP
+✓ Header added: X-Forwarded-For carries the original client IP
+✓ Connection pooling: Keep-Alive connections reused between ALB and EC2
 ```
 
 **Step 3: EC2 Response → Client**
@@ -600,32 +600,32 @@ ALB에서 EC2로 전송되는 패킷:
 ```
 EC2 → ALB:
 ┌─────────────────────────────────────────────────────┐
-│ IP Header                                            │
+│ IP Header                                           │
 │  - Src IP: 10.0.2.50 (EC2)                          │
 │  - Dst IP: 10.0.1.100 (ALB)                         │
 ├─────────────────────────────────────────────────────┤
-│ TCP Header                                           │
-│  - Src Port: 8080                                    │
-│  - Dst Port: 45678                                   │
+│ TCP Header                                          │
+│  - Src Port: 8080                                   │
+│  - Dst Port: 45678                                  │
 ├─────────────────────────────────────────────────────┤
-│ HTTP Response                                        │
-│  HTTP/1.1 200 OK                                     │
-│  Content-Type: application/json                      │
-│  {"users": [...]}                                    │
+│ HTTP Response                                       │
+│  HTTP/1.1 200 OK                                    │
+│  Content-Type: application/json                     │
+│  {"users": [...]}                                   │
 └─────────────────────────────────────────────────────┘
 
-ALB → 클라이언트:
+ALB → Client:
 ┌─────────────────────────────────────────────────────┐
-│ IP Header                                            │
+│ IP Header                                           │
 │  - Src IP: 54.230.10.20 (ALB Public)                │
-│  - Dst IP: 203.0.113.100 (클라이언트)               │
+│  - Dst IP: 203.0.113.100 (Client)                   │
 ├─────────────────────────────────────────────────────┤
-│ TCP Header                                           │
-│  - Src Port: 443                                     │
-│  - Dst Port: 50001                                   │
+│ TCP Header                                          │
+│  - Src Port: 443                                    │
+│  - Dst Port: 50001                                  │
 ├─────────────────────────────────────────────────────┤
 │ TLS Encrypted HTTP Response                         │
-│  (ALB에서 다시 TLS 암호화)                           │
+│  (re-encrypted with TLS at ALB)                     │
 └─────────────────────────────────────────────────────┘
 ```
 
@@ -657,44 +657,44 @@ ALB → 클라이언트:
 **Step 1: Client → NLB/ALB (Ingress)**
 
 ```
-일반 인스턴스와 동일:
+Same as a regular instance:
 ┌─────────────────────────────────────────────────────┐
-│ Ethernet Header                                      │
-│ IP Header                                            │
+│ Ethernet Header                                     │
+│ IP Header                                           │
 │  - Src IP: 203.0.113.100                            │
 │  - Dst IP: NLB Public IP (52.200.10.30)             │
-│ TCP Header                                           │
-│  - Dst Port: 443                                     │
-│ TLS/HTTP Request                                     │
+│ TCP Header                                          │
+│  - Dst Port: 443                                    │
+│ TLS/HTTP Request                                    │
 └─────────────────────────────────────────────────────┘
 ```
 
 **Step 2: NLB → Kubernetes NodePort**
 
 ```
-NLB가 워커 노드의 NodePort로 전송:
+NLB forwards to the worker node's NodePort:
 ┌─────────────────────────────────────────────────────┐
-│ IP Header                                            │
+│ IP Header                                           │
 │  - Src IP: NLB Private IP (10.0.1.50)               │
 │  - Dst IP: Worker Node IP (10.0.3.100)              │
 ├─────────────────────────────────────────────────────┤
-│ TCP Header                                           │
-│  - Src Port: 54321                                   │
+│ TCP Header                                          │
+│  - Src Port: 54321                                  │
 │  - Dst Port: 30080 (NodePort)                       │
 ├─────────────────────────────────────────────────────┤
-│ HTTP Request (Ingress Controller가 TLS 종료)        │
+│ HTTP Request (TLS terminated by Ingress Controller) │
 └─────────────────────────────────────────────────────┘
 
-NodePort 매핑:
+NodePort mapping:
 - Service Type: NodePort
-- 모든 워커 노드의 30080 포트가 열림
-- kube-proxy가 iptables 규칙 생성
+- Port 30080 opens on every worker node
+- kube-proxy creates the iptables rules
 ```
 
 **Step 3: kube-proxy iptables NAT Processing**
 
 ```bash
-# kube-proxy가 생성한 iptables 규칙 예시
+# Example iptables rules created by kube-proxy
 iptables -t nat -A KUBE-SERVICES -p tcp --dport 30080 \
   -j KUBE-SVC-ABCD1234
 
@@ -707,49 +707,49 @@ iptables -t nat -A KUBE-SEP-POD1 -p tcp \
 
 **Packet Transformation Process:**
 ```
-NodePort 진입 후 DNAT 적용:
+DNAT applied after entering the NodePort:
 ┌─────────────────────────────────────────────────────┐
-│ IP Header (DNAT 후)                                  │
-│  - Src IP: 10.0.1.50 (NLB) [SNAT 가능]              │
-│  - Dst IP: 10.0.3.50 (Pod IP) ← 변경됨!           │
+│ IP Header (after DNAT)                              │
+│  - Src IP: 10.0.1.50 (NLB) [may be SNATed]          │
+│  - Dst IP: 10.0.3.50 (Pod IP) ← changed!            │
 ├─────────────────────────────────────────────────────┤
-│ TCP Header                                           │
-│  - Src Port: 54321                                   │
-│  - Dst Port: 8080 ← 변경됨! (NodePort → Container)  │
+│ TCP Header                                          │
+│  - Src Port: 54321                                  │
+│  - Dst Port: 8080 ← changed! (NodePort → Container) │
 ├─────────────────────────────────────────────────────┤
-│ HTTP Request                                         │
+│ HTTP Request                                        │
 └─────────────────────────────────────────────────────┘
 
-주요 변경:
-✓ Destination IP: 노드 IP → Pod IP (VPC 서브넷 대역)
+Key changes:
+✓ Destination IP: Node IP → Pod IP (VPC subnet range)
 ✓ Destination Port: 30080 → 8080
-✓ kube-proxy가 로드밸런싱 (Pod 3개 중 랜덤 선택)
+✓ kube-proxy load-balances (random pick among 3 Pods)
 ```
 
 **Step 4: CNI Network Routing (AWS VPC CNI Example)**
 
 ```
-AWS VPC CNI 동작:
+AWS VPC CNI behavior:
 ┌─────────────────────────────────────────────────────┐
-│ 워커 노드 라우팅 테이블                              │
-│  10.0.3.50/32 → eni1a2b3c4d5e6 (Pod별 /32 라우트)    │
-│  다른 노드의 Pod → VPC 라우팅 (오버레이 없음)       │
+│ Worker node routing table                           │
+│  10.0.3.50/32 → eni1a2b3c4d5e6 (per-Pod /32 route)  │
+│  Pods on other nodes → VPC routing (no overlay)     │
 └─────────────────────────────────────────────────────┘
 
-# 노드에서 라우팅 확인
+# Check routes on the node
 ip route show
 # 10.0.3.50 dev eni1a2b3c4d5e6 scope link
 
-패킷이 veth pair를 통해 Pod Network Namespace로 전달:
+Packet delivered to the Pod Network Namespace via the veth pair:
 ┌──────────────────────────────────────┐
 │ Host Network Namespace               │
 │   eth0 (10.0.3.100)                  │
-│   eni1a2b3c4d5e6 ← 호스트 측 인터페이스│
+│   eni1a2b3c4d5e6 ← host side         │
 └──────────┬───────────────────────────┘
            │ veth pair
 ┌──────────▼───────────────────────────┐
 │ Pod Network Namespace                │
-│   eth0@if5 (10.0.3.50) ← Pod 측    │
+│   eth0@if5 (10.0.3.50) ← Pod side    │
 │   Container Process (PID 1)          │
 └──────────────────────────────────────┘
 ```
@@ -757,60 +757,60 @@ ip route show
 **Step 5: Reception Inside the Pod**
 
 ```
-Pod 내 컨테이너가 수신하는 패킷:
+Packet received by the container in the Pod:
 ┌─────────────────────────────────────────────────────┐
-│ Ethernet Header (veth)                               │
+│ Ethernet Header (veth)                              │
 │  - Src MAC: veth host side                          │
 │  - Dst MAC: veth pod side                           │
 ├─────────────────────────────────────────────────────┤
-│ IP Header                                            │
-│  - Src IP: 10.0.1.50 (또는 SNAT된 IP)               │
-│  - Dst IP: 10.0.3.50 (Pod IP)                     │
+│ IP Header                                           │
+│  - Src IP: 10.0.1.50 (or the SNATed IP)             │
+│  - Dst IP: 10.0.3.50 (Pod IP)                       │
 ├─────────────────────────────────────────────────────┤
-│ TCP Header                                           │
-│  - Src Port: 54321                                   │
-│  - Dst Port: 8080                                    │
+│ TCP Header                                          │
+│  - Src Port: 54321                                  │
+│  - Dst Port: 8080                                   │
 ├─────────────────────────────────────────────────────┤
-│ HTTP Request                                         │
+│ HTTP Request                                        │
 │  GET /api/users HTTP/1.1                            │
-│  Host: example.com                                   │
+│  Host: example.com                                  │
 │  X-Forwarded-For: 203.0.113.100                     │
 │  X-Real-IP: 203.0.113.100                           │
 └─────────────────────────────────────────────────────┘
 
-컨테이너 수신 과정:
-1. 커널이 netfilter 체인 통과 (PREROUTING → INPUT)
-2. Socket Buffer에 패킷 저장
-3. 애플리케이션이 read() 시스템 콜로 수신
+Container receive process:
+1. Kernel passes the netfilter chains (PREROUTING → INPUT)
+2. Packet stored in the socket buffer
+3. Application receives it via the read() system call
 ```
 
 **Step 6: Response Path (Reverse Direction)**
 
 ```
-Pod → kube-proxy → Node → NLB → 클라이언트
+Pod → kube-proxy → Node → NLB → Client
 
-Pod 송신:
+Pod sends:
 ┌─────────────────────────────────────────────────────┐
-│ IP Header                                            │
-│  - Src IP: 10.0.3.50 (Pod)                        │
+│ IP Header                                           │
+│  - Src IP: 10.0.3.50 (Pod)                          │
 │  - Dst IP: 10.0.1.50 (NLB)                          │
 ├─────────────────────────────────────────────────────┤
 │ HTTP Response 200 OK                                │
 └─────────────────────────────────────────────────────┘
 
-kube-proxy SNAT 역변환:
+kube-proxy reverse SNAT:
 ┌─────────────────────────────────────────────────────┐
-│ IP Header (SNAT 후)                                 │
-│  - Src IP: 10.0.3.100 (Node IP) ← 변경됨!           │
+│ IP Header (after SNAT)                              │
+│  - Src IP: 10.0.3.100 (Node IP) ← changed!          │
 │  - Dst IP: 10.0.1.50 (NLB)                          │
 ├─────────────────────────────────────────────────────┤
-│ TCP Header                                           │
-│  - Src Port: 30080 ← 복원됨!                        │
+│ TCP Header                                          │
+│  - Src Port: 30080 ← restored!                      │
 └─────────────────────────────────────────────────────┘
 
-NLB → 클라이언트:
-- NLB가 Source IP를 자신의 Public IP로 변경
-- 클라이언트에게 응답 전달
+NLB → Client:
+- NLB rewrites the Source IP to its own Public IP
+- Response delivered to the client
 ```
 
 ---
@@ -835,27 +835,27 @@ NLB → 클라이언트:
 ##### Capturing Packets Inside a Pod
 
 ```bash
-# 1. Pod 찾기
+# 1. Find the Pod
 kubectl get pods -o wide
 # NAME                     READY   STATUS    IP            NODE
 # webapp-7d8f9c-abcd       1/1     Running   10.0.3.50   node-1
 
-# 2. Pod의 Network Namespace 확인
+# 2. Check the Pod's Network Namespace
 kubectl exec webapp-7d8f9c-abcd -- readlink /proc/1/ns/net
 # net:[4026532456]
 
-# 3. 워커 노드에 SSH 접속 후 Pod Network Namespace에서 tcpdump
+# 3. SSH to the worker node, then run tcpdump in the Pod Network Namespace
 NODE_IP=$(kubectl get pod webapp-7d8f9c-abcd -o jsonpath='{.status.hostIP}')
 ssh ec2-user@$NODE_IP
 
-# Pod의 PID 찾기
+# Find the Pod's PID
 sudo crictl inspect --output go-template --template '{{.info.pid}}' $(sudo crictl ps --name webapp -q)
 # 12345
 
-# nsenter로 Pod Network Namespace 진입
+# Enter the Pod Network Namespace with nsenter
 sudo nsenter -t 12345 -n tcpdump -i eth0 -nn port 8080
 
-# 출력 예시:
+# Example output:
 # 10.0.1.50.54321 > 10.0.3.50.8080: Flags [P.], seq 1:100, ack 1, win 502
 # GET /api/users HTTP/1.1
 ```
@@ -863,7 +863,7 @@ sudo nsenter -t 12345 -n tcpdump -i eth0 -nn port 8080
 ##### Tracing kube-proxy iptables Rules
 
 ```bash
-# Service → Endpoint 매핑 확인
+# Check the Service → Endpoint mapping
 kubectl get svc webapp-service -o yaml
 # clusterIP: 10.96.10.20
 # ports:
@@ -871,7 +871,7 @@ kubectl get svc webapp-service -o yaml
 #   targetPort: 8080
 #   nodePort: 30080
 
-# iptables NAT 체인 확인
+# Check the iptables NAT chains
 sudo iptables -t nat -L KUBE-SERVICES -n | grep 10.96.10.20
 # KUBE-SVC-ABC123 tcp -- 0.0.0.0/0 10.96.10.20 tcp dpt:80
 
@@ -887,7 +887,7 @@ sudo iptables -t nat -L KUBE-SEP-POD1 -n
 ##### Packet Path per CNI Plugin
 
 ```bash
-# AWS VPC CNI: Secondary IP 방식
+# AWS VPC CNI: secondary IP mode
 ip addr show eth0
 # eth0: <BROADCAST,MULTICAST,UP>
 #     inet 10.0.3.100/24 (Primary)
@@ -896,11 +896,11 @@ ip addr show eth0
 ip route show
 # 10.0.3.50 dev eni1a2b3c4d5e6 scope link
 
-# Calico: IP-in-IP 터널링
+# Calico: IP-in-IP tunneling
 ip route show
 # 10.244.2.0/24 via 10.0.3.101 dev tunl0 proto bird onlink
 
-# Cilium: eBPF 기반 (iptables 우회)
+# Cilium: eBPF-based (bypasses iptables)
 cilium bpf lb list
 # 10.96.10.20:80 => 
 #   10.0.3.50:8080 (1/3)
@@ -925,14 +925,14 @@ cilium bpf lb list
 
 ##### Performance Optimization
 ```yaml
-# externalTrafficPolicy: Local (Source IP 보존 + 노드 간 홉 제거)
+# externalTrafficPolicy: Local (preserves Source IP + removes inter-node hop)
 apiVersion: v1
 kind: Service
 metadata:
   name: webapp-service
 spec:
   type: LoadBalancer
-  externalTrafficPolicy: Local  # ← 패킷이 로컬 노드 Pod로만 전달
+  externalTrafficPolicy: Local  # ← packets go only to Pods on the local node
   ports:
   - port: 80
     targetPort: 8080
@@ -940,37 +940,37 @@ spec:
 
 **Packet Path Difference:**
 ```
-Cluster (기본값):
-클라이언트 → NLB → Node1 → kube-proxy → Node2 Pod (노드 간 이동 가능)
+Cluster (default):
+Client → NLB → Node1 → kube-proxy → Node2 Pod (may cross nodes)
 
 Local:
-클라이언트 → NLB → Node1 → kube-proxy → Node1 Pod (동일 노드만)
+Client → NLB → Node1 → kube-proxy → Node1 Pod (same node only)
                    → Node2 → kube-proxy → Node2 Pod
 ```
 
 **Debugging Scenario:**
 ```bash
-# 문제: Pod로 트래픽이 안 들어옴
+# Problem: traffic does not reach the Pod
 
-# 1. Service Endpoint 확인
+# 1. Check the Service Endpoints
 kubectl get endpoints webapp-service
 # NAME              ENDPOINTS
 # webapp-service    10.0.3.50:8080,10.0.4.30:8080
 
-# 2. kube-proxy 로그 확인
+# 2. Check the kube-proxy logs
 kubectl logs -n kube-system kube-proxy-xxxx
 # I0106 sync iptables rules for service webapp-service
 
-# 3. Pod에서 tcpdump (헬퍼 컨테이너 사용)
+# 3. tcpdump from the Pod (using a helper container)
 kubectl debug webapp-7d8f9c-abcd -it --image=nicolaka/netshoot
-# 디버그 Pod에서:
+# In the debug Pod:
 tcpdump -i eth0 -nn port 8080
 
-# 4. 노드에서 iptables NAT 추적
+# 4. Trace iptables NAT on the node
 sudo iptables -t nat -nvL | grep 10.0.3.50
-# 패킷 카운터 확인 (pkts bytes)
+# Check the packet counters (pkts bytes)
 
-# 5. conntrack 테이블 확인
+# 5. Check the conntrack table
 sudo conntrack -L | grep 10.0.3.50
 # tcp 6 117 ESTABLISHED src=10.0.1.50 dst=10.0.3.50
 ```
