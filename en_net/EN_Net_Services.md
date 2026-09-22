@@ -58,7 +58,7 @@ Thus, **API Gateway** mediates communication between clients and backend service
 - **Load Balancing**: Improves the speed and stability of resources by balancing the load by distributing client requests to multiple servers.
 - **Global Server Load Balancing**: This involves improving user response time by routing client requests to the closest server based on the client's geographic location.
 - **SSL Encryption**: Centralizes SSL certificate management in one place instead of managing it on individual servers.
-- **Caching Content**: Reduces server load by providing static and dynamic content cached on the web server.
+- **Caching Content**: Reduces server load by caching the web server's static and dynamic content at the proxy and serving it from there.
 - **Compression**: Compresses the file before sending it to the client to reduce response bandwidth.
 - **Security and Anonymity**: Provides security by hiding the characteristics and origin of the backend server.
 

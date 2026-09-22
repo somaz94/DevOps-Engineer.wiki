@@ -12,14 +12,14 @@
 - ③ 클라이언트가 응답 해석 및 추가 요청 가능 (HTML, CSS, JavaScript 등)
 - ④ **평문 전송으로 중간자 공격에 취약**
 
-**HTTPS 동작 과정 (TLS Handshake):**
+**HTTPS 동작 과정 (TLS Handshake, TLS 1.2 RSA 키 교환 기준):**
 - ① 클라이언트가 HTTPS 서버에 접속, ClientHello 메시지 전송 (지원 암호화 스위트 목록)
 - ② 서버가 ServerHello + SSL/TLS 인증서 전송 (공개키 포함)
 - ③ 클라이언트가 인증서 검증 (CA의 공개키로 서명 확인)
 - ④ 클라이언트가 세션 키(대칭키) 생성 후 서버의 공개키로 암호화하여 전송
 - ⑤ 서버가 비공개키로 세션 키 복호화
-- ⑥ **이후 세션 키를 사용한 대칭키 암호화 통신**
-- ⑦ Finished 메시지 교환 후 암호화된 데이터 전송
+- ⑥ Finished 메시지 교환으로 Handshake 완료
+- ⑦ **이후 세션 키를 사용한 대칭키 암호화 통신**
 
 **주요 차이점:**
 - HTTP: 포트 80, 평문 전송, 빠름, 보안 취약
@@ -37,7 +37,7 @@
 **멱등한 메서드 (Idempotent Methods):**
 - 동일한 요청을 여러 번 수행해도 결과가 동일
 - **GET, HEAD, PUT, DELETE, OPTIONS, TRACE**
-- **POST, PATCH는 비멱등적**: 매번 새로운 리소스 생성 또는 다른 결과
+- **POST, PATCH는 멱등성이 보장되지 않음**: POST는 매번 새 리소스를 만들고, PATCH는 연산에 따라 결과가 달라질 수 있음
 
 **실무 예시:**
 ```
@@ -57,7 +57,7 @@ PATCH /users/123     → 비안전 + 비멱등 (증가 연산 등 누적 가능)
 ### Q3. HTTP/1.1, HTTP/2, HTTP/3의 주요 차이점과 성능 개선 방법은?
 
 **HTTP/1.1 (1997):**
-- **Connection per Request**: 요청마다 새로운 TCP 연결 (Keep-Alive로 완화)
+- **Connection per Request**: HTTP/1.0은 요청마다 새 TCP 연결을 맺었고, HTTP/1.1은 Keep-Alive(지속 연결)가 기본
 - **Head-of-Line Blocking**: 이전 요청 완료 전까지 대기
 - **텍스트 기반 프로토콜**: 파싱 오버헤드
 - **개선 방법**: Pipelining (제한적 지원), Domain Sharding (다중 도메인)
@@ -78,7 +78,7 @@ PATCH /users/123     → 비안전 + 비멱등 (증가 연산 등 누적 가능)
 
 **성능 비교:**
 ```
-HTTP/1.1: 6개 병렬 연결 → 리소스 로딩 직렬화
+HTTP/1.1: 6개 병렬 연결 → 연결당 요청 직렬화
 HTTP/2:   단일 연결 Multiplexing → 2~3배 빠름
 HTTP/3:   QUIC 기반 → 패킷 손실 환경에서 10~30% 추가 개선
 ```
@@ -131,7 +131,7 @@ Session Ticket: 클라이언트가 암호화된 티켓 저장 (stateless)
 
 **2. TLS 1.3 0-RTT (Zero Round Trip Time):**
 - 이전 연결의 PSK(Pre-Shared Key) 재사용
-- Handshake 없이 바로 데이터 전송
+- 첫 Handshake 메시지와 함께 바로 데이터 전송
 - **보안 트레이드오프**: Replay Attack 위험 (멱등한 요청만 사용)
 
 **3. OCSP Stapling:**
@@ -159,7 +159,7 @@ ssl_stapling_verify on;
 **2xx 성공 응답:**
 - **200 OK**: GET 성공, 응답 본문 포함
 - **201 Created**: POST로 리소스 생성 성공, Location 헤더에 새 URI
-- **204 No Content**: 요청 성공하지만 응답 본문 없음 (DELETE, PUT 성공 시)
+- **204 No Content**: 요청은 성공했지만 응답 본문 없음 (DELETE, PUT 성공 시)
 - **206 Partial Content**: Range 요청에 대한 부분 응답 (동영상 스트리밍)
 
 **3xx 리다이렉션:**
