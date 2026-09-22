@@ -1,7 +1,5 @@
 # Network: Packet Analysis & Troubleshooting (Q19-Q23)
 
-## Packet Analysis & Troubleshooting (No. 19-23)
-
 <br/>
 
 ### Q19. Explain the header structures of an Ethernet Frame, IP Packet, and TCP Segment, and how to analyze actual packets.
@@ -452,14 +450,19 @@ tc filter add dev eth0 protocol ip parent 1:0 prio 1 u32 \
 # Capture SYN/FIN/RST packets (BPF cannot identify retransmissions → use Wireshark `tcp.analysis.retransmission`)
 sudo tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-fin|tcp-rst) != 0' -w flags.pcap
 
-# Detect SYN Flood
+# Detect SYN Flood (count SYNs per source IP)
 sudo tcpdump -i eth0 -nn 'tcp[tcpflags] == tcp-syn' | \
   awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -nr | head
-  
+
 Output:
   5432 192.168.1.100  ← abnormally many SYNs
    234 192.168.1.101
    123 192.168.1.102
+
+# Warn only on sources above the threshold (100)
+sudo tcpdump -i eth0 -nn -q 'tcp[tcpflags] == tcp-syn' | \
+  awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | \
+  awk '$1 > 100 {print "Possible SYN flood from", $2, "with", $1, "SYNs"}'
 ```
 
 **Wireshark Expert Analysis:**
@@ -501,6 +504,8 @@ iptables -A INPUT -p tcp --syn -j DROP
 <br/>
 
 **Scenario 4: DNS Query Failure**
+
+**Symptom:** Name resolution retries every 5 seconds with no response, then times out
 
 **tcpdump DNS Analysis:**
 ```bash
@@ -560,17 +565,10 @@ nameserver 8.8.8.8
 <br/>
 
 **Useful tcpdump Filters:**
+
+The HTTP GET request, SYN, and RST filters are covered in Q23 under **4. TCP Flag Filtering** and **6. Payload Search**. This list collects only the remaining filters.
+
 ```bash
-# HTTP requests only
-tcpdump -i eth0 -A 'tcp port 80 and (tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x47455420)'
-                                    # "GET " string (0x47455420)
-
-# SYN packets only
-tcpdump -i eth0 'tcp[tcpflags] & tcp-syn != 0'
-
-# RST packets only
-tcpdump -i eth0 'tcp[tcpflags] & tcp-rst != 0'
-
 # Specific MAC address
 tcpdump -i eth0 ether host aa:bb:cc:dd:ee:ff
 
@@ -1076,14 +1074,12 @@ tcpdump -i eth0 '(tcp[((tcp[12:1] & 0xf0) >> 2)] = 0x16) and
 ```
 
 **Security Analysis:**
+
+The SYN Flood detection pipeline (per-source-IP counts and the threshold warning) is covered in Q21 **Scenario 3**.
+
 ```bash
 # Detect Port Scans (many bare SYNs)
 tcpdump -i eth0 'tcp[tcpflags] == tcp-syn and src net 192.168.1.0/24'
-
-# SYN Flood
-tcpdump -i eth0 -nn -q 'tcp[tcpflags] == tcp-syn' | \
-  awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | \
-  awk '$1 > 100 {print "Possible SYN flood from", $2, "with", $1, "SYNs"}'
 
 # DNS Amplification
 tcpdump -i eth0 'udp port 53 and ip[2:2] > 512'
