@@ -6,7 +6,7 @@
 
 **MTTR(평균 복구 시간)** 은 장애가 발생한 시점부터 정상 서비스로 복구되기까지의 평균 시간이다. Mean Time To Recovery 또는 Mean Time To Repair 의 약자이며, 서비스 가용성(Availability)을 직접적으로 결정하는 핵심 지표 중 하나이다. 일정 기간 동안 발생한 N개 장애의 (복구 완료 시각 − 장애 시작 시각) 평균으로 측정한다. 예를 들어, 한 달에 4건의 장애가 각각 30분, 60분, 15분, 45분의 복구 시간을 가졌다면 MTTR 은 37.5분이다.
 
-MTTR 을 줄이는 것이 보통 MTBF 를 늘리는 것보다 현실적인 가용성 향상 레버이다. 모든 장애를 사전에 막을 수는 없지만, 발생한 장애를 빨리 복구할 수는 있다.
+MTTR 을 줄이는 것이 보통 MTBF 를 늘리는 것보다 현실적인 가용성을 높이는 수단이다. 모든 장애를 사전에 막을 수는 없지만, 발생한 장애를 빨리 복구할 수는 있다.
 
 #### MTTR 개선 방향
 
@@ -22,7 +22,7 @@ MTTR 을 줄이는 것이 보통 MTBF 를 늘리는 것보다 현실적인 가�
 - **모니터링 알림 규칙 정교화**: false positive(가짜 알림)와 false negative(놓친 알림) 모두 감소
 - **합성 모니터링(Synthetic Monitoring)**: 실제 사용자 시나리오를 미리 점검
 - **사용자 영향 지표(Customer-Impact Metric) 우선 알림**: 단순 리소스 알림보다 우선
-- **Observability 강화**: Logs / Metrics / Traces 의 cross-reference
+- **Observability 강화**: Logs / Metrics / Traces 의 교차 참조
 
 #### MTBF (Mean Time Between Failures, 평균 무고장 시간)
 
@@ -81,7 +81,7 @@ MTTR 을 줄이는 것이 보통 MTBF 를 늘리는 것보다 현실적인 가�
 개인의 실수가 아닌 시스템의 결함을 찾는 문화로, Google SRE Book 의 핵심 원칙이다.
 
 - **전제**: "사람은 실수한다 — 시스템이 실수를 흡수해야 한다"
-- **효과**: 솔직한 보고 유도, 재발 방지 액션이 systemic 개선으로 이어짐, 신뢰 문화 정착
+- **효과**: 솔직한 보고 유도, 재발 방지 액션이 시스템 차원의 개선으로 이어짐, 신뢰 문화 정착
 - **안티 패턴**: "누가 잘못했나" 추궁 → 보고 누락 → 동일 장애 반복
 
 ---
@@ -107,7 +107,7 @@ SLI 에 대한 목표값으로, "이만큼은 달성하겠다" 는 내부 약속
 
 #### SLA (Service Level Agreement, 서비스 수준 계약)
 
-고객·외부와 맺는 SLO 의 계약화이다. 위반 시 패널티(서비스 크레딧 등)가 동반된다. 보통 SLA 의 목표는 내부 SLO 보다 낮게 설정한다(안전 마진).
+고객·외부와 SLO를 계약으로 맺은 것이다. 위반 시 패널티(서비스 크레딧 등)가 따른다. 보통 SLA 의 목표는 내부 SLO 보다 낮게 설정한다(안전 마진).
 
 - **예시**: 내부 SLO 99.9% → 외부 SLA 99.5%
 - AWS·GCP 같은 클라우드 제공자의 SLA 는 보통 99.9% ~ 99.99%
@@ -184,10 +184,10 @@ SLI 에 대한 목표값으로, "이만큼은 달성하겠다" 는 내부 약속
 
 **Observability(관측성)** 는 시스템 외부에서 관찰 가능한 출력을 통해 시스템의 내부 상태를 추론할 수 있는 능력이다. 단순한 Monitoring 과는 차이가 있다.
 
-- **Monitoring**: 정의된 문제(known unknowns)를 감시 — 미리 알람을 설정한 지표만 관찰
+- **Monitoring**: 정의된 문제(known unknowns)를 감시 — 미리 알림을 설정한 지표만 관찰
 - **Observability**: 정의되지 않은 문제(unknown unknowns)까지 진단 — 사후에 임의의 질문을 던질 수 있음
 
-분산 시스템(특히 마이크로서비스 아키텍처)에서 단순 모니터링만으로는 한계가 있어 Observability 가 필수가 되었다. Logs / Metrics / Traces 의 세 데이터 종류를 cross-reference 하여 5분 안에 root cause 를 추정할 수 있을 때 좋은 Observability 라고 한다.
+분산 시스템(특히 마이크로서비스 아키텍처)에서 단순 모니터링만으로는 한계가 있어 Observability 가 필수가 되었다. Logs / Metrics / Traces 의 세 데이터 종류를 교차 참조하여 5분 안에 근본 원인을 추정할 수 있을 때 좋은 Observability 라고 한다.
 
 #### Three Pillars of Observability (관측성의 세 기둥)
 

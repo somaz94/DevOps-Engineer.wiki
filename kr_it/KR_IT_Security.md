@@ -6,13 +6,13 @@
 
 **Zero Trust(제로트러스트)** 는 "절대 신뢰하지 말고, 항상 검증하라(never trust, always verify)" 를 핵심 철학으로 삼는 보안 모델이다. 네트워크 내부에 있다는 사실만으로 그 어떤 사용자·디바이스·워크로드도 자동으로 신뢰하지 않으며, 모든 접근 요청을 매번 명시적으로 검증한다. 미국 NIST 가 발표한 **NIST SP 800-207 (Zero Trust Architecture)** 가 사실상의 표준 정의 문서이다.
 
-전통적인 보안은 방화벽으로 둘러싼 경계(perimeter) 안쪽을 "신뢰 구역" 으로 간주하는 **castle-and-moat(성과 해자)** 모델이었다. 그러나 클라우드·원격 근무·마이크로서비스의 확산으로 "내부/외부" 경계가 모호해지면서, 한 번 경계를 뚫린 공격자가 내부를 자유롭게 횡적 이동(lateral movement)하는 문제가 커졌다. 제로트러스트는 이 경계 자체를 신뢰하지 않는 방식으로 이 문제에 대응한다.
+전통적인 보안은 방화벽으로 둘러싼 경계(perimeter) 안쪽을 "신뢰 구역" 으로 간주하는 **castle-and-moat(성과 해자)** 모델이었다. 그러나 클라우드·원격 근무·마이크로서비스의 확산으로 "내부/외부" 경계가 모호해지면서, 경계를 한 번 뚫은 공격자가 내부를 자유롭게 횡적 이동(lateral movement)하는 문제가 커졌다. 제로트러스트는 이 경계 자체를 신뢰하지 않는 방식으로 이 문제에 대응한다.
 
 #### 핵심 원칙 (NIST SP 800-207)
 
 - **명시적 검증 (Verify Explicitly)**: 사용자 신원, 디바이스 상태, 위치, 요청 컨텍스트 등 가능한 모든 신호를 근거로 매 요청을 인증·인가한다.
 - **최소 권한 접근 (Least-Privilege Access)**: 필요한 만큼만, 필요한 시간 동안만(JIT/JEA) 접근을 허용한다.
-- **침해 가정 (Assume Breach)**: 이미 침해당했다고 가정하고 폭발 반경(blast radius)을 최소화한다 — 마이크로세그멘테이션, 암호화, 지속 모니터링.
+- **침해 가정 (Assume Breach)**: 이미 침해당했다고 가정하고 영향 범위(blast radius)를 최소화한다 — 마이크로세그멘테이션, 암호화, 지속 모니터링.
 
 #### 경계 보안 vs 제로트러스트
 
@@ -34,7 +34,7 @@
 
 #### 마이크로세그멘테이션 (Microsegmentation)
 
-네트워크를 워크로드·애플리케이션 단위의 작은 구역으로 잘게 나누고, 구역 간 통신을 기본 차단(default-deny)한 뒤 명시적으로 허용된 트래픽만 통과시키는 기법이다. 한 워크로드가 침해되어도 인접 워크로드로의 횡적 이동을 막아 폭발 반경을 줄인다.
+네트워크를 워크로드·애플리케이션 단위의 작은 구역으로 잘게 나누고, 구역 간 통신을 기본 차단(default-deny)한 뒤 명시적으로 허용된 트래픽만 통과시키는 기법이다. 한 워크로드가 침해되어도 인접 워크로드로의 횡적 이동을 막아 영향 범위를 줄인다.
 
 #### ZTNA (Zero Trust Network Access)
 
@@ -116,7 +116,7 @@ roleRef:
 
 ### 19. mTLS & PKI란?
 
-> 한 줄 답: **mTLS는 클라이언트·서버가 서로 인증서로 상호 인증하는 양방향 TLS이고, PKI는 인증서 발급·검증·폐기를 관리하는 신뢰 체계(CA)다.**
+> 한 줄 답: **mTLS는 클라이언트·서버가 인증서로 서로를 인증하는 양방향 TLS이고, PKI는 인증서 발급·검증·폐기를 관리하는 신뢰 체계(CA)다.**
 
 #### TLS vs mTLS
 
@@ -148,13 +148,13 @@ roleRef:
 - **인증서 저장소/배포**: 발급된 인증서 보관·배포
 - **CRL / OCSP**: 폐기된 인증서 목록(Certificate Revocation List) 및 실시간 폐기 상태 확인(OCSP)
 
-#### 인증서 회전 & 만료 (Rotation / Expiry)
+#### 인증서 교체 & 만료 (Rotation / Expiry)
 
-인증서에는 유효기간이 있어 만료 전에 갱신(rotation)해야 한다. 만료된 인증서를 방치하면 통신 전체가 끊기는 대형 장애로 이어진다. 짧은 수명(short-lived) 인증서 + 자동 회전이 모범 사례이며, cert-manager 같은 도구가 Kubernetes에서 발급·갱신을 자동화한다.
+인증서에는 유효기간이 있어 만료 전에 교체(rotation)해야 한다. 만료된 인증서를 방치하면 통신 전체가 끊기는 대형 장애로 이어진다. 짧은 수명(short-lived) 인증서 + 자동 교체가 모범 사례이며, cert-manager 같은 도구가 Kubernetes에서 발급·갱신을 자동화한다.
 
 #### 서비스 메시에서의 mTLS
 
-Istio·Linkerd 같은 서비스 메시는 각 파드에 사이드카 프록시를 주입해 서비스 간 트래픽을 **자동으로 mTLS** 로 암호화·인증한다. 애플리케이션 코드 수정 없이 메시가 인증서 발급·회전·검증을 대신 처리하므로, 클러스터 내부(east-west) 트래픽 전체에 상호 인증을 손쉽게 적용할 수 있다.
+Istio·Linkerd 같은 서비스 메시는 각 Pod에 사이드카 프록시를 주입해 서비스 간 트래픽을 **자동으로 mTLS** 로 암호화·인증한다. 애플리케이션 코드 수정 없이 메시가 인증서 발급·교체·검증을 대신 처리하므로, 클러스터 내부(east-west) 트래픽 전체에 상호 인증을 손쉽게 적용할 수 있다.
 
 #### 제로트러스트와 east-west 트래픽
 
@@ -188,8 +188,8 @@ Istio·Linkerd 같은 서비스 메시는 각 파드에 사이드카 프록시�
 
 #### 토큰 종류
 
-- **Access Token**: 리소스 접근에 사용하는 단명 토큰. 보통 짧은 수명을 갖는다.
-- **Refresh Token**: Access Token 이 만료되면 재발급받기 위한 장명 토큰. 안전하게 보관해야 한다.
+- **Access Token**: 리소스 접근에 사용하는 수명이 짧은 토큰이다.
+- **Refresh Token**: Access Token 이 만료되면 재발급받기 위한 수명이 긴 토큰. 안전하게 보관해야 한다.
 - **ID Token**: OIDC 가 추가하는 토큰으로 사용자 신원 정보(claims)를 담으며, 형식은 **JWT(JSON Web Token)** 다.
 
 #### Scope (스코프)
@@ -198,13 +198,13 @@ Istio·Linkerd 같은 서비스 메시는 각 파드에 사이드카 프록시�
 
 #### SSO·JWT 와의 관계
 
-OIDC 의 ID Token 은 다른 항목에서 다룬 **JWT** 형식 그 자체이며 — `header.payload.signature` 구조에 사용자 claims(`sub`, `email`, `exp` 등)를 담는다. 또한 OIDC 는 다른 항목에서 다룬 **SSO** 를 구현하는 현대 표준으로, 하나의 신원 제공자(IdP) 로그인으로 여러 애플리케이션에 인증을 전파한다.
+OIDC 의 ID Token 은 다른 항목에서 다룬 **JWT** 형식 그 자체로, `header.payload.signature` 구조에 사용자 claims(`sub`, `email`, `exp` 등)를 담는다. 또한 OIDC 는 다른 항목에서 다룬 **SSO** 를 구현하는 현대 표준으로, 하나의 신원 제공자(IdP) 로그인으로 여러 애플리케이션에 인증을 전파한다.
 
 ---
 
 ### 21. Secret Management(시크릿 관리)란?
 
-> 한 줄 답: **비밀번호·API 키·인증서 같은 시크릿을 코드에서 분리해 안전하게 저장·회전·접근 제어하는 것으로, Vault·AWS Secrets Manager 등을 쓴다.**
+> 한 줄 답: **비밀번호·API 키·인증서 같은 시크릿을 코드에서 분리해 안전하게 저장·교체·접근 제어하는 것으로, Vault·AWS Secrets Manager 등을 쓴다.**
 
 #### 하드코딩 시크릿 안티 패턴
 
@@ -216,7 +216,7 @@ API 키·DB 비밀번호·토큰 같은 시크릿을 소스 코드·설정 파�
 
 - **Static Secrets(정적 시크릿)**: 미리 저장해 둔 값(예: API 키)을 인가된 주체에게 제공
 - **Dynamic Secrets(동적 시크릿)**: 요청 시점에 **즉석으로 생성**하는 단명 시크릿. 예를 들어 DB 접근 요청 시 그 자리에서 임시 DB 계정을 만들고, 일정 시간 뒤 자동 폐기한다.
-- **Lease & Rotation(임대/회전)**: 모든 시크릿에 임대 기간(lease)을 부여하고, 만료 시 자동 회전·폐기한다. 시크릿이 노출돼도 수명이 짧아 피해가 제한된다.
+- **Lease & Rotation(임대/교체)**: 모든 시크릿에 임대 기간(lease)을 부여하고, 만료 시 자동 교체·폐기한다. 시크릿이 노출돼도 수명이 짧아 피해가 제한된다.
 
 #### Kubernetes Sealed Secrets
 
@@ -224,17 +224,17 @@ Kubernetes 기본 `Secret` 은 etcd 에 base64(평문 수준)로 저장되므로
 
 #### External Secrets Operator (ESO)
 
-Kubernetes 외부의 시크릿 저장소(Vault, AWS Secrets Manager, GCP Secret Manager 등)를 **유일한 신뢰 소스(source of truth)** 로 두고, 그 값을 Kubernetes `Secret` 으로 자동 동기화하는 오퍼레이터다. 시크릿 원본은 클러스터 밖에 두고, Kubernetes는 참조만 한다.
+Kubernetes 외부의 시크릿 저장소(Vault, AWS Secrets Manager, GCP Secret Manager 등)를 **단일 진실 공급원(SSOT)** 로 두고, 그 값을 Kubernetes `Secret` 으로 자동 동기화하는 오퍼레이터다. 시크릿 원본은 클러스터 밖에 두고, Kubernetes는 참조만 한다.
 
 #### 저장 시 암호화 & KMS (Encryption at Rest)
 
-저장된 데이터를 암호화하여 디스크·백업이 탈취돼도 평문이 노출되지 않게 한다. **KMS(Key Management Service)** 는 암호화 키 자체를 안전하게 생성·보관·회전하는 서비스(AWS KMS, GCP Cloud KMS 등)로, 데이터는 데이터 키로 암호화하고 그 데이터 키는 다시 KMS 의 마스터 키로 암호화하는 **봉투 암호화(envelope encryption)** 가 일반적이다.
+저장된 데이터를 암호화하여 디스크·백업이 탈취돼도 평문이 노출되지 않게 한다. **KMS(Key Management Service)** 는 암호화 키 자체를 안전하게 생성·보관·교체하는 서비스(AWS KMS, GCP Cloud KMS 등)로, 데이터는 데이터 키로 암호화하고 그 데이터 키는 다시 KMS 의 마스터 키로 암호화하는 **봉투 암호화(envelope encryption)** 가 일반적이다.
 
-#### 회전 정책 (Rotation Policy)
+#### 교체 정책 (Rotation Policy)
 
-시크릿을 주기적으로(또는 노출 의심 시 즉시) 교체하는 정책이다. 자동 회전을 기본으로 하고, 짧은 수명 + 동적 시크릿을 결합하면 "탈취된 시크릿의 유효 시간" 을 최소화할 수 있다.
+시크릿을 주기적으로(또는 노출 의심 시 즉시) 교체하는 정책이다. 자동 교체를 기본으로 하고, 짧은 수명 + 동적 시크릿을 결합하면 "탈취된 시크릿의 유효 시간" 을 최소화할 수 있다.
 
-> 핵심 원칙: **시크릿은 절대 git 에 커밋하지 않는다.** 실수로 커밋했다면 즉시 해당 시크릿을 폐기·회전하고, 히스토리에서 제거하더라도 이미 노출된 것으로 간주한다.
+> 핵심 원칙: **시크릿은 절대 git 에 커밋하지 않는다.** 실수로 커밋했다면 즉시 해당 시크릿을 폐기·교체하고, 히스토리에서 제거하더라도 이미 노출된 것으로 간주한다.
 
 ---
 
@@ -244,7 +244,7 @@ Kubernetes 외부의 시크릿 저장소(Vault, AWS Secrets Manager, GCP Secret 
 
 #### DevSecOps & Shift-Left
 
-**DevSecOps** 는 보안(Security)을 DevOps 파이프라인의 별도 마지막 관문이 아니라 개발 전 과정에 통합하는 문화·실천이다. 핵심은 **shift-left(좌측 이동)** — 보안 검증을 배포 직전이 아닌 개발 초기(코딩·빌드 단계)로 앞당겨, 결함을 더 싸고 빠르게 잡는 것이다. 보안을 "모두의 책임" 으로 두고 자동화로 파이프라인에 녹인다.
+**DevSecOps** 는 보안(Security)을 DevOps 파이프라인의 별도 마지막 관문이 아니라 개발 전 과정에 통합하는 문화·실천이다. 핵심은 **shift-left** — 보안 검증을 배포 직전이 아닌 개발 초기(코딩·빌드 단계)로 앞당겨, 결함을 더 싸고 빠르게 잡는 것이다. 보안을 "모두의 책임" 으로 두고 자동화로 파이프라인에 녹인다.
 
 #### SBOM (Software Bill of Materials, 소프트웨어 자재 명세서)
 
@@ -252,12 +252,12 @@ Kubernetes 외부의 시크릿 저장소(Vault, AWS Secrets Manager, GCP Secret 
 
 #### SLSA (Supply-chain Levels for Software Artifacts)
 
-공급망 무결성을 단계로 정의한 프레임워크다. 빌드가 변조되지 않았음을 점점 강하게 보증하는 레벨(대략 L1 → L4)로 구성된다.
+공급망 무결성을 단계로 정의한 프레임워크다. 빌드가 변조되지 않았음을 점점 강하게 보증하는 레벨(SLSA v1.0 Build 트랙 기준 L0 → L3)로 구성된다.
 
 - **L1**: 빌드 과정 문서화, provenance(출처 증명) 생성
 - **L2**: 호스팅된 빌드 서비스 + 서명된 provenance
 - **L3**: 위변조 방지(hardened) 빌드 플랫폼, 출처 위조 차단
-- **L4**(상위): 2인 검토·재현 가능 빌드 등 가장 강한 보증
+- (참고) 2인 검토·재현 가능 빌드를 요구하던 L4는 v0.1에만 있었고 v1.0에서 제거되었다
 
 #### Sigstore / cosign — 서명 & Provenance
 
@@ -274,7 +274,7 @@ Kubernetes 외부의 시크릿 저장소(Vault, AWS Secrets Manager, GCP Secret 
 
 #### CVE & CVSS
 
-- **CVE(Common Vulnerabilities and Exposures)**: 공개된 취약점에 부여하는 **고유 식별자**다. 형식은 `CVE-YYYY-NNNNN` (예: `CVE-2021-44228`). 전 세계가 같은 ID 로 같은 취약점을 가리킬 수 있게 한다.
+- **CVE(Common Vulnerabilities and Exposures)**: 공개된 취약점에 부여하는 **고유 식별자**다. 형식은 `CVE-YYYY-NNNN…` (일련번호 4자리 이상) (예: `CVE-2021-44228`). 전 세계가 같은 ID 로 같은 취약점을 가리킬 수 있게 한다.
 - **CVSS(Common Vulnerability Scoring System)**: 취약점의 심각도를 **0.0 ~ 10.0** 점수로 정량화한다. 점수대별 등급:
 
 | CVSS 점수 | 심각도 (Severity) |

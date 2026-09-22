@@ -252,12 +252,12 @@ A "list of ingredients" enumerating all the components, dependencies, and versio
 
 #### SLSA (Supply-chain Levels for Software Artifacts)
 
-A framework that defines supply-chain integrity in levels, structured to progressively guarantee more strongly that a build has not been tampered with (roughly L1 → L4).
+A framework that defines supply-chain integrity in levels, structured to progressively guarantee more strongly that a build has not been tampered with (L0 → L3 in the SLSA v1.0 Build track).
 
 - **L1**: Documented build process, provenance generated
 - **L2**: Hosted build service + signed provenance
 - **L3**: Hardened, tamper-resistant build platform, forged provenance blocked
-- **L4** (highest): The strongest guarantees, such as two-person review and reproducible builds
+- (Note) L4, which required two-person review and reproducible builds, existed only in v0.1 and was removed in v1.0
 
 #### Sigstore / cosign — Signing & Provenance
 
@@ -274,7 +274,7 @@ A framework that defines supply-chain integrity in levels, structured to progres
 
 #### CVE & CVSS
 
-- **CVE (Common Vulnerabilities and Exposures)**: A **unique identifier** assigned to a publicly disclosed vulnerability. The format is `CVE-YYYY-NNNNN` (e.g., `CVE-2021-44228`). It lets the whole world refer to the same vulnerability with the same ID.
+- **CVE (Common Vulnerabilities and Exposures)**: A **unique identifier** assigned to a publicly disclosed vulnerability. The format is `CVE-YYYY-NNNN…` (4 or more digits) (e.g., `CVE-2021-44228`). It lets the whole world refer to the same vulnerability with the same ID.
 - **CVSS (Common Vulnerability Scoring System)**: Quantifies a vulnerability's severity on a **0.0 – 10.0** scale. Severity bands by score:
 
 | CVSS Score | Severity |

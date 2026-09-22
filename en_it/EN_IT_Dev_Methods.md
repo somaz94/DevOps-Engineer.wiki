@@ -59,14 +59,14 @@ Several frameworks exist within Agile methodology, each offering different appro
 
 > One-line answer: **The leading framework for implementing Agile — processing the backlog in sprints and iteratively improving through daily scrums, reviews, and retrospectives.**
 
-**Scrum** is an **Agile Framework** widely used for managing complex software development projects. It divides the development process into short cycles (usually between 2 to 4 weeks, known as sprints), facilitating continuous improvement and flexible response to requirements. Scrum helps teams focus on clear objectives and quickly adapt to change.
+**Scrum** is an **Agile Framework** widely used for managing complex software development projects. It divides the development process into short cycles (one month or less, usually 2–4 weeks, known as sprints), facilitating continuous improvement and flexible response to requirements. Scrum helps teams focus on clear objectives and quickly adapt to change.
 
 #### Key Components of Scrum
 
-- **Scrum Team**: Comprises the Product Owner, Scrum Master, and Development Team.
+- **Scrum Team**: Comprises the Product Owner, Scrum Master, and Developers.
   - **Product Owner**: Manages the product backlog and maximizes the value of the product.
   - **Scrum Master**: Supports the Scrum Team in following the Scrum process smoothly.
-  - **Development Team**: Performs the actual work on the product. They are autonomous and cross-functional.
+  - **Developers**: Performs the actual work on the product. They are autonomous and cross-functional.
 - **Sprint**: The core time-box of Scrum, during which the team focuses on delivering new product increments.
 - **Daily Scrum**: A short daily meeting where team members discuss their work for the day and share obstacles.
 - **Sprint Planning Meeting**: Conducted at the start of a sprint, where the team decides on the items to work on during the next sprint.

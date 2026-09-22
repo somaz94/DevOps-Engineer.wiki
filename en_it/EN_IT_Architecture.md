@@ -6,7 +6,7 @@
 
 A **Monolith** is an architecture where all functionality (UI, business logic, data access) is integrated into a single deployment unit, while **Microservices** is an architecture that decomposes a system into a collection of small, independently deployable services. A monolith runs as a single codebase and single process, whereas microservices run each service as its own process, communicating over the network (typically HTTP/gRPC or messaging).
 
-The key point is that microservices are not always the right choice. Microservices trade organizational and operational complexity for the cost of a distributed system, and that cost is only worth paying when you have the team size and operational maturity to absorb it.
+The key point is that microservices are not always the right choice. Microservices reduce cross-team coordination cost in exchange for taking on the operational cost of a distributed system, and that cost is only worth paying when you have the team size and operational maturity to absorb it.
 
 #### Monolith vs Microservices Comparison
 

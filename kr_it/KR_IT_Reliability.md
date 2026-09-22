@@ -4,11 +4,11 @@
 
 > 한 줄 답: **Circuit Breaker는 장애 서비스 호출을 차단해 연쇄 장애를 막고, Rate Limiting은 요청량을 제한해 과부하·남용을 방지한다 — 둘 다 시스템 복원력을 지키는 방어 패턴이다.**
 
-**Circuit Breaker(서킷 브레이커)** 와 **Rate Limiting(요청 제한)** 은 장애가 전파되거나 과부하가 시스템을 무너뜨리는 것을 막는 대표적인 신뢰성 패턴이다. 서킷 브레이커는 "고장 난 의존성으로의 호출을 차단" 하는 데 초점을 두고, 레이트 리미팅은 "과도한 요청량 자체를 제어" 하는 데 초점을 둔다. 두 패턴 모두 분산 시스템에서 한 컴포넌트의 문제가 연쇄 장애(Cascading Failure)로 번지는 것을 막는다.
+**Circuit Breaker(서킷 브레이커)** 와 **Rate Limiting(요청 제한)** 은 장애가 전파되거나 과부하가 시스템을 무너뜨리는 것을 막는 대표적인 신뢰성 패턴이다. 서킷 브레이커는 "고장 난 의존성 호출을 차단" 하는 데 초점을 두고, 요청 제한은 "과도한 요청량 자체를 제어" 하는 데 초점을 둔다. 두 패턴 모두 분산 시스템에서 한 컴포넌트의 문제가 연쇄 장애(Cascading Failure)로 번지는 것을 막는다.
 
 #### Circuit Breaker 세 가지 상태
 
-서킷 브레이커는 전기 차단기에서 이름을 따왔다. 의존 서비스 호출을 감싸서, 연속 실패가 일정 임계치를 넘으면 회로를 "열어" 더 이상 호출을 보내지 않고 즉시 실패시킨다. 이렇게 하면 죽어가는 서비스에 부하를 더 주지 않고, 호출자도 타임아웃을 기다리지 않아 빠르게 fail-fast 할 수 있다.
+서킷 브레이커는 전기 차단기에서 이름을 따왔다. 의존 서비스 호출을 감싸서, 연속 실패가 일정 임계치를 넘으면 회로를 "열어" 더 이상 호출을 보내지 않고 즉시 실패시킨다. 이렇게 하면 죽어가는 서비스에 부하를 더 주지 않고, 호출자도 타임아웃을 기다리지 않아 즉시 실패(fail-fast)할 수 있다.
 
 | 상태 | 의미 | 동작 |
 |---|---|---|
@@ -33,7 +33,7 @@
 
 #### 라이브러리
 
-- **resilience4j**: 현재 사실상의 표준(Java). Circuit Breaker, Rate Limiter, Bulkhead, Retry, Time Limiter를 함수형 데코레이터로 제공한다
+- **resilience4j**: Java 진영의 사실상 표준. Circuit Breaker, Rate Limiter, Bulkhead, Retry, Time Limiter를 함수형 데코레이터로 제공한다
 - **Hystrix (레거시)**: Netflix가 만든 원조 서킷 브레이커 라이브러리. 2018년 유지보수 모드로 전환되어 신규 채택은 권장되지 않는다(resilience4j로 대체)
 - **Envoy / Istio**: 서비스 메시 레벨에서 outlier detection 기반 서킷 브레이킹을 코드 변경 없이 제공한다
 
@@ -115,7 +115,7 @@ Stripe, PayPal 등 결제 API가 이 패턴을 표준으로 채택하고 있다.
 
 > 한 줄 답: **Graceful Shutdown은 종료 신호 시 진행 중 요청을 마치고 정리한 뒤 종료하는 것이고, Retry/Backoff는 실패 시 점증 대기(지수 백오프+지터)로 재시도해 일시 장애를 흡수한다.**
 
-**Graceful Shutdown(우아한 종료)** 과 **Retry/Backoff(재시도/백오프)** 는 "정상적인 종료" 와 "실패의 복구" 양쪽에서 요청 유실을 막는 패턴이다. 종료 시에는 처리 중인 요청을 마저 끝내고, 실패 시에는 시스템을 압도하지 않으면서 재시도한다.
+**Graceful Shutdown(우아한 종료)** 과 **Retry/Backoff(재시도/백오프)** 는 "정상적인 종료" 와 "실패의 복구" 양쪽에서 요청 유실을 막는 패턴이다. 종료 시에는 처리 중인 요청을 마저 끝내고, 실패 시에는 시스템에 과부하를 주지 않으면서 재시도한다.
 
 #### Graceful Shutdown
 
@@ -132,7 +132,7 @@ Stripe, PayPal 등 결제 API가 이 패턴을 표준으로 채택하고 있다.
 
 ##### Kubernetes에서의 Graceful Shutdown
 
-Kubernetes는 Pod 종료 시 다음 순서를 따른다. 핵심은 `terminationGracePeriodSeconds`(기본 30초) 안에서 readiness probe를 NotReady로 뒤집고, preStop 훅으로 트래픽이 빠질 시간을 버는 것이다.
+Kubernetes는 Pod 종료 시 다음 순서를 따른다. 핵심은 `terminationGracePeriodSeconds`(기본 30초) 안에서 Endpoints에서 빠지는 동안 preStop 훅으로 트래픽이 빠질 시간을 버는 것이다.
 
 ```yaml
 spec:
@@ -152,7 +152,7 @@ spec:
 
 종료 시퀀스:
 
-1. Pod가 Terminating 상태가 되고, Endpoints에서 제거가 시작됨 (readiness가 NotReady로 전환)
+1. Pod가 Terminating 상태가 되고, Endpoints에서 제거가 시작됨 (readiness 결과와 무관하게 컨트롤러가 제거)
 2. **동시에** `preStop` 훅 실행 → 로드밸런서가 더 이상 새 트래픽을 보내지 않도록 대기
 3. 컨테이너에 **SIGTERM** 전달 → 앱이 in-flight 요청을 마저 처리하고 종료
 4. `terminationGracePeriodSeconds` 초과 시 **SIGKILL** 강제 종료
@@ -169,7 +169,7 @@ spec:
 
 ##### Jitter (지터)
 
-백오프에 무작위성을 더해 재시도 시점을 흩뜨린다. 동기화된 재시도 떼를 분산시키는 결정적 기법이다.
+백오프에 무작위성을 더해 재시도 시점을 흩뜨린다. 동기화된 재시도 떼를 분산시키는 핵심 기법이다.
 
 - **Full Jitter**: `sleep = random(0, base * 2^attempt)` — 0부터 상한까지 완전 무작위. AWS 권장
 - **Equal Jitter**: `sleep = base * 2^attempt / 2 + random(0, base * 2^attempt / 2)` — 절반은 고정, 절반은 무작위
@@ -204,14 +204,14 @@ raise GiveUp
 
 > 한 줄 답: **운영 환경에 의도적으로 장애를 주입해 시스템의 복원력을 실험·검증하는 방법으로, 실제 장애가 나기 전에 약점을 발견한다(예: Netflix Chaos Monkey).**
 
-**Chaos Engineering(카오스 엔지니어링)** 은 운영 환경에서 의도적으로 장애를 주입하여 시스템이 예상치 못한 상황을 견딜 수 있는 신뢰를 쌓는 실험적 분야이다. "장애는 어차피 일어난다 — 그렇다면 우리가 통제된 방식으로 먼저 일으켜서 약점을 찾자" 는 발상이다. 분산 시스템은 너무 복잡해 사고로 동작을 예측할 수 없으므로, 실험으로 검증한다.
+**Chaos Engineering(카오스 엔지니어링)** 은 운영 환경에서 의도적으로 장애를 주입하여 시스템이 예상치 못한 상황을 견딜 수 있는 신뢰를 쌓는 실험적 분야이다. "장애는 어차피 일어난다 — 그렇다면 우리가 통제된 방식으로 먼저 일으켜서 약점을 찾자" 는 발상이다. 분산 시스템은 너무 복잡해 머릿속 추론만으로는 동작을 예측할 수 없으므로, 실험으로 검증한다.
 
 #### 원칙 (Principles of Chaos)
 
 - **정상 상태 가설(Steady-State Hypothesis)**: 시스템의 정상 동작을 측정 가능한 출력(처리량, 에러율, 지연 등)으로 정의하고, "실험 중에도 이 정상 상태가 유지될 것" 을 가설로 세운다
 - **실제 세계의 이벤트를 모사(Vary Real-World Events)**: 서버 다운, 네트워크 지연/분단, 디스크 고갈, 의존성 응답 지연 등 실제로 일어날 법한 사건을 주입한다
 - **운영 환경에서 실험(Run in Production)**: 진짜 신뢰는 프로덕션 트래픽에서만 검증된다 — 단, 신중하게
-- **블래스트 반경 최소화(Minimize Blast Radius)**: 영향 범위를 작게 시작(예: 1% 트래픽)하고, 즉시 중단(abort) 가능한 안전장치를 둔다
+- **영향 범위 최소화(Minimize Blast Radius)**: 작게 시작(예: 1% 트래픽)하고, 즉시 중단(abort) 가능한 안전장치를 둔다
 
 #### Netflix Chaos Monkey / Simian Army
 

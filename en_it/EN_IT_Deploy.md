@@ -89,7 +89,7 @@ spec:
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxSurge: 25%        # temporarily scale up to 12.5 Pods
+      maxSurge: 25%        # 25% rounds up → temporarily up to 13 Pods
       maxUnavailable: 0    # never reduce the number of available Pods (zero downtime)
   template:
     spec:

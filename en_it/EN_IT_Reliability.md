@@ -132,7 +132,7 @@ On receiving a shutdown signal, the process (1) stops accepting new requests, (2
 
 ##### Graceful Shutdown in Kubernetes
 
-Kubernetes follows this order when terminating a Pod. The key is to flip the readiness probe to NotReady within `terminationGracePeriodSeconds` (default 30s) and use a preStop hook to buy time for traffic to drain.
+Kubernetes follows this order when terminating a Pod. The key is, within `terminationGracePeriodSeconds` (default 30s), to use a preStop hook to buy time for traffic to drain while the Pod is removed from Endpoints.
 
 ```yaml
 spec:
@@ -152,7 +152,7 @@ spec:
 
 Termination sequence:
 
-1. The Pod enters Terminating, and removal from Endpoints begins (readiness flips to NotReady)
+1. The Pod enters Terminating, and removal from Endpoints begins (the controller removes it regardless of readiness)
 2. **Simultaneously** the `preStop` hook runs → wait so the load balancer stops sending new traffic
 3. **SIGTERM** is delivered to the container → the app finishes in-flight requests and exits
 4. If `terminationGracePeriodSeconds` is exceeded, **SIGKILL** force-terminates it

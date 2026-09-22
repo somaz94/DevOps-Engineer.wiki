@@ -16,8 +16,8 @@ SSO implementation can be accomplished in several ways, typically using standard
 
 #### OAuth (Open Authorization)
 
-- **Purpose**: OAuth is an open standard for access delegation, commonly used as a way for Internet users to give websites or applications access to information on other websites without having to provide a password. It focuses on authenticating third-party applications to access user data without exposing user credentials.
-- **How it works**: OAuth works by receiving permission from the resource owner (user) and issuing a token to a third-party application from an authorization server. This token grants access to a specific set of resources for a defined period of time. The latest version, OAuth 2.0, is used for API authentication and supports multiple flows (or grants) for different client types and scenarios.
+- **Purpose**: OAuth is an open standard for access delegation, commonly used as a way for Internet users to give websites or applications access to information on other websites without having to provide a password. It focuses on delegating authorization to third-party applications to access user data without exposing user credentials.
+- **How it works**: OAuth works by receiving permission from the resource owner (user) and issuing a token to a third-party application from an authorization server. This token grants access to a specific set of resources for a defined period of time. The latest version, OAuth 2.0, is used for API authorization and supports multiple flows (or grants) for different client types and scenarios.
   ![OAuth Authentication Process](./img/OAuth_Authentication_Process.png)
 
 #### SAML (Security Assertion Markup Language)
@@ -158,7 +158,7 @@ Several tools facilitate IaC, each with its own syntax and ecosystem:
 
 #### CD (Continuous Deployment)
 
-**Continuous deployment** refers to automatically distributing developed software to an environment where customers can use it. This involves delivering software to customers after going through a continuous integration process, without any additional manual steps. Continuous deployment allows new versions of software to be delivered to customers quickly.
+CD refers to both Continuous Delivery (automated up to production, with a manual approval to release) and Continuous Deployment (fully automated to production). **Continuous deployment** refers to automatically distributing developed software to an environment where customers can use it. This involves delivering software to customers after going through a continuous integration process, without any additional manual steps. Continuous deployment allows new versions of software to be delivered to customers quickly.
 
 #### Advantages of CI/CD
 
