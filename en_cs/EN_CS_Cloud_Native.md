@@ -1,6 +1,6 @@
-# Q10 & Q11: Cloud-Native Patterns and Sync vs Async Processing
+# Q10 & Q11: Cloud-Native Patterns and Synchronous/Asynchronous Processing
 
-**Question**: Explain cloud-native 3-tier communication patterns on AWS and GCP. Also describe the differences between synchronous and asynchronous processing.
+**Question**: Explain cloud-native 3-Tier communication patterns on AWS and GCP. Also explain the difference between synchronous and asynchronous processing.
 
 <br/>
 
@@ -9,13 +9,13 @@
 | Term | Description |
 |------|-------------|
 | **VPC** | Virtual Private Cloud — isolated virtual network in the cloud |
-| **PrivateLink** | AWS service for private connectivity without internet |
+| **PrivateLink** | Private connectivity to AWS services without traversing the internet |
 | **VPC Peering** | Direct connection between VPCs |
-| **Private Access** | GCP internal connectivity without internet |
-| **Synchronous** | Tasks completed sequentially; each waits for the previous |
-| **Asynchronous** | Tasks run independently in the background |
-| **Blocking** | Execution waits until task is complete |
-| **Non-blocking** | Execution continues without waiting |
+| **Private Access** | Connecting inside GCP without the internet |
+| **Synchronous** | Tasks processed sequentially — the next starts after the previous completes |
+| **Asynchronous** | Tasks processed independently in the background |
+| **Blocking** | Execution waits until the task completes |
+| **Non-blocking** | Execution continues immediately without waiting |
 
 <br/>
 
@@ -23,20 +23,20 @@
 
 ```
 User → Route 53 (DNS) → ALB / EKS Ingress → EKS Pod (App Server)
-                                                    ↓
-                                    VPC Networking (PrivateLink / VPC Peering)
-                                                    ↓
-                                    Amazon RDS/Aurora + ElastiCache (Redis)
+                                                      ↓
+                                          VPC Networking (PrivateLink / VPC Peering)
+                                                      ↓
+                                          Amazon RDS/Aurora + ElastiCache (Redis)
 ```
 
 | Layer | AWS Service | Role |
 |-------|-------------|------|
-| **Presentation** | Amazon Route 53 | DNS resolution to ELB/EKS Ingress |
-| **Application** | Amazon EKS + ELB | Route requests to Pods; handle business logic |
-| **Data** | Amazon RDS/Aurora, ElastiCache | DB and Redis on private network |
+| **Presentation** | Amazon Route 53 | Resolves the domain to the ELB/EKS Ingress IP |
+| **Application** | Amazon EKS + ELB | Routes requests to Pods, handles business logic |
+| **Data** | Amazon RDS/Aurora, ElastiCache | DB and Redis on a private network |
 
-- DB and Redis sit in private subnets and are reached inside the VPC — VPC Peering or PrivateLink only when they live in another VPC; not exposed to the internet
-- EKS Pods connect securely through VPC networking
+- DB and Redis sit in private subnets and are reached only inside the VPC — when they live in another VPC, connect via VPC Peering or PrivateLink; not exposed to the internet
+- EKS Pods connect to DB and Redis over the VPC's internal network
 
 <br/>
 
@@ -44,54 +44,54 @@ User → Route 53 (DNS) → ALB / EKS Ingress → EKS Pod (App Server)
 
 ```
 User → Cloud DNS → GKE Load Balancer / Ingress → GKE Pod (App Server)
-                                                        ↓
-                                              VPC Private Access
-                                                        ↓
-                                        Cloud SQL + Memorystore (Redis)
+                                                          ↓
+                                                VPC Private Access
+                                                          ↓
+                                            Cloud SQL + Memorystore (Redis)
 ```
 
 | Layer | GCP Service | Role |
 |-------|-------------|------|
-| **Presentation** | Cloud DNS | Resolves domain to GKE Ingress IP |
+| **Presentation** | Cloud DNS | Resolves the domain to the GKE Ingress IP |
 | **Application** | GKE + Cloud Load Balancer | Routes and processes requests |
-| **Data** | Cloud SQL, Memorystore | Private network DB and Redis |
+| **Data** | Cloud SQL, Memorystore | DB and Redis on a private network |
 
-- Services placed on private network via GCP Private Access
-- Accessible only from within the cloud or via VPN
+- Services are placed on a private network via GCP Private Access
+- Accessible only from inside the cloud or through a VPN
 
 <br/>
 
 ## Synchronous vs Asynchronous Processing
 
-### Synchronous
+### Synchronous Processing
 
-Tasks execute in order — each must complete before the next begins.
+Tasks execute in order — each task must complete before the next one starts.
 
 | Characteristic | Description |
 |----------------|-------------|
-| **Blocking** | Each task blocks subsequent tasks until complete |
-| **Linear Execution** | Tasks run in the exact order they appear |
+| **Blocking** | Each task blocks the next until it completes |
+| **Linear Execution** | Runs exactly in code order |
 | **Simplicity** | Easy to program and debug |
-| **Use Cases** | DB transactions, file I/O with dependent operations |
+| **Use Cases** | DB transactions, order-dependent file I/O |
 
-### Asynchronous
+### Asynchronous Processing
 
-Tasks run independently — program continues without waiting.
+Tasks execute independently — the program continues without waiting for completion.
 
 | Characteristic | Description |
 |----------------|-------------|
 | **Non-blocking** | Tasks start and complete independently |
-| **Concurrent Execution** | Multiple tasks in progress at once (parallelism is a separate concept) |
-| **Complexity** | Risk of race conditions and deadlocks |
+| **Concurrent Execution** | Multiple tasks in progress at once (parallel execution is a separate concept) |
+| **Complexity** | Risk of Race Conditions and Deadlocks |
 | **Use Cases** | API requests, file uploads, long-running I/O |
 
-### When to Use Each
+### When to Use Each?
 
 | Use Synchronous | Use Asynchronous |
 |-----------------|-----------------|
-| Tasks must complete in a specific order | Tasks are independent |
-| Each result is needed for the next task | Throughput and responsiveness matter |
-| Simple, sequential workflows | Background processing needed |
+| When task order matters | When tasks are independent |
+| When the previous result is needed by the next task | When throughput and responsiveness matter |
+| Simple sequential flows | When background processing is needed |
 
 <br/>
 

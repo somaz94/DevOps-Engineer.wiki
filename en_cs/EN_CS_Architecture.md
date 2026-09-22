@@ -1,6 +1,6 @@
-# Q9 & Q12: Clean Architecture and 3-Tier Architecture
+# Q8 & Q9: Clean Architecture and 3-Tier Architecture
 
-**Question**: Explain Clean Architecture and its layers. Also describe traditional 3-Tier Architecture and how modern web development has changed the boundaries between layers.
+**Question**: Explain the layer structure of Clean Architecture. Also describe traditional 3-Tier Architecture and how the boundaries between layers have changed in modern web development.
 
 <br/>
 
@@ -11,22 +11,22 @@
 | **Clean Architecture** | Design methodology separating business logic from external interfaces |
 | **Entities** | Core business rules layer (innermost) |
 | **Use Cases** | Application business logic layer |
-| **Interface Adapters** | Converts between use cases and external systems |
+| **Interface Adapters** | Translation layer between use cases and external systems |
 | **Frameworks & Drivers** | Outermost layer — databases, web frameworks, device drivers |
-| **3-Tier Architecture** | Presentation, Application, and Data layers |
+| **3-Tier Architecture** | Three-layer structure of Presentation, Application, and Data |
 | **WAS** | Web Application Server — handles business logic and dynamic content |
 
 <br/>
 
 ## Clean Architecture
 
-Introduced by Robert C. Martin ("Uncle Bob"). Keeps business logic independent of frameworks, databases, and UIs.
+Proposed by Robert C. Martin ("Uncle Bob"). Designed so that business logic works independently of frameworks, databases, and UIs.
 
 ```
         ┌─────────────────────────┐
         │   Frameworks & Drivers  │  ← DB, Web, UI, External APIs
         │  ┌───────────────────┐  │
-        │  │ Interface Adapters│  │  ← Controllers, Presenters, Gateways
+        │  │ Interface Adapters│  │  ← Controller, Presenter, Gateway
         │  │  ┌─────────────┐  │  │
         │  │  │  Use Cases  │  │  │  ← Application business logic
         │  │  │  ┌───────┐  │  │  │
@@ -37,28 +37,28 @@ Introduced by Robert C. Martin ("Uncle Bob"). Keeps business logic independent o
         └─────────────────────────┘
 ```
 
-### Main Principles
+### Core Principles
 
 | Principle | Description |
 |-----------|-------------|
-| **Independence** | Business logic is independent of UI, DB, and frameworks |
-| **Testability** | Business logic is testable without external elements |
-| **Readability** | Clear, reusable code structure |
+| **Independence** | Business logic does not depend on UI, DB, or frameworks |
+| **Testability** | Business logic can be tested alone, without external elements |
+| **Readability** | Code structure with clear responsibilities per layer |
 
-### Layers
+### Layer Structure
 
 | Layer | Role |
 |-------|------|
 | **Entities** | Core business objects and rules |
 | **Use Cases** | Implements business logic using Entities |
-| **Interface Adapters** | Bridges use cases with web, DB, and external systems |
-| **Frameworks & Drivers** | Concrete tools: databases, web frameworks, device drivers |
+| **Interface Adapters** | Mediates between use cases and web, DB, and external systems |
+| **Frameworks & Drivers** | Concrete tools such as databases, web frameworks, device drivers |
 
 <br/>
 
 ## 3-Tier Architecture
 
-### Traditional
+### Traditional Structure
 
 | Tier | Role |
 |------|------|
@@ -66,17 +66,17 @@ Introduced by Robert C. Martin ("Uncle Bob"). Keeps business logic independent o
 | **Application Layer** | Business logic — processes commands, makes decisions |
 | **Data Layer** | Database — stores and retrieves data |
 
-### Traditional vs Modern Comparison
+### Traditional vs Modern Web Development Comparison
 
 | Aspect | Traditional 3-Tier | Modern Web Development |
 |--------|-------------------|----------------------|
-| **Separation** | Clear layer boundaries | Blurred — often combined |
-| **Web Server** | Serves static content only | Serves static and dynamic |
+| **Layer Separation** | Clear layer boundaries | Blurred boundaries — layers tend to merge |
+| **Web Server** | Serves static content only | Serves both static and dynamic content |
 | **App Server (WAS)** | Handles all business logic | Embedded in frameworks |
-| **Scalability** | Add intermediary layers | Microservices, container nodes |
+| **Scalability** | Add intermediary layers | Microservices, container-based horizontal scaling |
 | **Example Technologies** | Apache + WebLogic + Oracle | Node.js, Spring Boot, Django |
 
-> Modern frameworks like Spring Boot (embedded Tomcat) and Node.js (built-in HTTP server) embed the application server, removing the need for a separate WAS. Django does not embed one and is deployed behind a lightweight WSGI server such as Gunicorn.
+> Modern frameworks (Spring Boot's embedded Tomcat, Node.js's built-in HTTP server) embed the application server, removing the need for a separate WAS. Django does not embed one and is deployed together with a lightweight WSGI server such as Gunicorn.
 
 <br/>
 

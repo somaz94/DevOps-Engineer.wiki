@@ -1,6 +1,6 @@
-# Q1: How Web Browsers Work
+# Q1: How Web Browsers Work (Rendering Pipeline)
 
-**Question**: Explain the entire process from a user entering a URL to the browser rendering the page, covering the Construction and Operation phases.
+**Question**: Explain the entire process from a user accessing a website to the browser drawing the screen, divided into the Construction and Operation phases.
 
 <br/>
 
@@ -8,13 +8,13 @@
 
 | Term | Description |
 |------|-------------|
-| **DOM** | Document Object Model — tree structure built by parsing HTML |
-| **CSSOM** | CSS Object Model — tree structure built by parsing CSS |
-| **Render Tree** | Combined DOM + CSSOM used for rendering |
-| **AST** | Abstract Syntax Tree — parsed representation of JavaScript code |
+| **DOM** | Tree structure built by parsing HTML |
+| **CSSOM** | Tree structure built by parsing CSS |
+| **Render Tree** | Rendering tree that combines DOM + CSSOM |
+| **AST** | Abstract Syntax Tree built by parsing JavaScript code |
 | **Construction** | Phase of parsing HTML/CSS/JS and building the Render Tree |
-| **Operation** | Phase of Layout, Painting, and Composition |
-| **CRP** | Critical Rendering Path — steps to convert HTML/CSS/JS into pixels |
+| **Operation** | Rendering phase that performs Layout, Painting, and Composition |
+| **CRP** | Critical Rendering Path — the sequence of steps a browser takes to convert HTML/CSS/JS into pixels |
 
 <br/>
 
@@ -32,12 +32,12 @@ HTTP Request / Response
 [Construction Phase]
     Parse HTML → DOM Tree
     Parse CSS  → CSSOM Tree
-    Execute JS → AST / may modify DOM & CSSOM
+    Execute JS → Build AST / may modify DOM & CSSOM
     DOM + CSSOM → Render Tree
     ↓
 [Operation Phase]
-    Layout    → Calculate position & size of each element
-    Paint     → Convert to pixels (rasterize)
+    Layout   → Calculate position & size of each element
+    Paint    → Convert to pixels (rasterization)
     Composite → Merge layers → Final screen output
 ```
 
@@ -47,29 +47,29 @@ HTTP Request / Response
 
 ### HTML Parsing → DOM Tree
 
-The browser converts HTML in order: Bytes → Characters → Tokens → Nodes → DOM.
+The browser converts HTML in the order Bytes → Characters → Tokens → Nodes → DOM.
 
-**Parser Blocking:**
-- `<link rel="stylesheet">` → DOM parsing continues, but rendering and subsequent script execution are blocked until the CSSOM is ready (Render Blocking)
-- `<script>` → fully stops DOM construction until script executes (Parser Blocking)
-- Fix: `<script defer>` (runs after DOM) / `<script async>` (downloads asynchronously)
+**Watch out for parser blocking:**
+- On `<link rel="stylesheet">` → DOM parsing continues, but rendering and subsequent script execution are blocked until the CSSOM is complete (Render Blocking)
+- On `<script>` → DOM construction stops completely until the script finishes executing (Parser Blocking)
+- Fix: `<script defer>` (runs after the DOM is complete) / `<script async>` (downloads asynchronously)
 
 ### CSS Parsing → CSSOM Tree
 
 - Applies cascading rules (inheritance, specificity)
-- Computes final values (e.g., `16px`)
-- Blocks rendering until complete (Render Blocking Resource)
+- Calculates Computed Values (actual pixel values such as 16px)
+- Blocks rendering until the CSSOM is complete (Render Blocking Resource)
 
 ### JavaScript Execution
 
-- Source → Tokenization → AST → Bytecode → Optimized compilation
-- Can modify DOM/CSSOM → triggers Render Tree rebuild
+- Source → Tokenization → AST → Bytecode (V8 Ignition) → Optimized compilation (TurboFan)
+- Can modify DOM/CSSOM → requires rebuilding the Render Tree
 
-### Render Tree
+### Render Tree Construction
 
 - Combines DOM + CSSOM
-- Includes only visible elements (excludes `<head>`, `display:none`)
-- Does not contain geometry info (calculated in Layout phase)
+- Includes only visual elements (excludes `<head>`, `display:none`)
+- Contains no position or size information (calculated in the Layout phase)
 
 <br/>
 
@@ -77,24 +77,24 @@ The browser converts HTML in order: Bytes → Characters → Tokens → Nodes �
 
 ### Layout (Reflow)
 
-Calculates the exact position and size of each Render Tree node.
+Calculates the exact on-screen position and size of each Render Tree node.
 
-- Computes Position, Dimensions, Overflow, Font Metrics, etc.
-- Repeated DOM Read → Write causes Layout Thrashing → use batch processing
+- Calculates Position, Dimensions, Overflow, Font Metrics, etc.
+- Repeated DOM Read → Write → Read causes Layout Thrashing → fix by grouping reads and writes and processing them in batches
 
 ### Paint
 
-Converts Layout output into actual pixels (rasterization).
+Converts the Layout result into actual pixels (rasterization).
 
-- Layers: Background, Content, Effects, Composite
-- `transform` and `opacity` are GPU-accelerated → separate layer, faster
+- Draws in the order Background, Content, Effects, Composite Layer
+- `transform` and `opacity` are handled on the GPU → split into a separate layer, so they are fast
 
 ### Composite
 
-GPU merges multiple Paint layers into the final frame.
+The GPU merges multiple Paint layers and outputs the final frame.
 
-- Compositor Thread runs independently of the main thread
-- Handles scroll and transform animations at 60fps
+- The Compositor Thread runs independently of the main thread
+- Handles scrolling and transform animations at 60fps
 
 <br/>
 
@@ -102,10 +102,10 @@ GPU merges multiple Paint layers into the final frame.
 
 | Bottleneck | Cause | Solution |
 |------------|-------|----------|
-| CSS Render Blocking | `<link>` tag | Conditional loading with `media`, inline critical CSS |
-| JS Parser Blocking | `<script>` tag | Use `defer` / `async` |
-| Layout Thrashing | Repeated Read-Write | Batch reads, then batch writes |
-| Excessive Reflow | Frequent DOM changes | Use DocumentFragment |
+| CSS Render Blocking | `<link>` tag | Conditional loading with the `media` attribute, inline Critical CSS |
+| JS Parser Blocking | `<script>` tag | Use the `defer` / `async` attributes |
+| Layout Thrashing | Repeated Read-Write | Perform all reads first, then process writes in a batch |
+| Unnecessary Reflow | Frequent DOM manipulation | Use DocumentFragment |
 
 <br/>
 

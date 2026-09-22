@@ -1,6 +1,6 @@
 # Q2: Microservice Architecture (MSA)
 
-**Question**: Explain MSA and compare it with monolithic architecture. Focus on loose coupling, inter-service communication, and data management strategies.
+**Question**: Explain what MSA is and describe its pros and cons compared with monolithic architecture. Focus in particular on loose coupling, inter-service communication, and data management strategies.
 
 <br/>
 
@@ -8,27 +8,27 @@
 
 | Term | Description |
 |------|-------------|
-| **MSA** | Architecture style organizing apps as independently deployable small services |
-| **Loosely Coupled** | Services with minimal dependencies on each other |
-| **API Gateway** | Single entry point routing client requests to each service |
-| **Service Discovery** | Mechanism to dynamically locate service instances |
-| **Circuit Breaker** | Pattern to block requests to a failing service and prevent cascade failures |
-| **Saga Pattern** | Handles distributed transactions via event-driven compensation |
-| **Polyglot Persistence** | Using different DB technologies per service based on needs |
+| **MSA** | Architecture that composes an application as a set of small, independently deployable services |
+| **Loosely Coupled** | Loosely coupled structure that minimizes dependencies between services |
+| **API Gateway** | Single entry point that routes client requests to each service |
+| **Service Discovery** | Mechanism for dynamically locating service instances |
+| **Circuit Breaker** | Pattern that blocks requests to a failed service to stop failures from propagating |
+| **Saga Pattern** | Pattern that handles distributed transactions in an event-driven way |
+| **Polyglot Persistence** | Strategy of choosing the best DB technology per service |
 
 <br/>
 
 ## Monolithic vs Microservices
 
 ```
-Monolithic:                          Microservices:
-┌──────────────────────────┐         ┌──────────┐ ┌──────────┐ ┌──────────┐
-│    Single Application    │         │  User    │ │  Order   │ │ Payment  │
-│  - User Service          │   →     │  Service │ │  Service │ │  Service │
-│  - Order Service         │         │ (Node.js)│ │  (Java)  │ │ (Python) │
-│  - Payment Service       │         │  UserDB  │ │  OrderDB │ │  PayDB   │
-│  - Single Database       │         └──────────┘ └──────────┘ └──────────┘
-└──────────────────────────┘                    ↑ API Gateway ↑
+Monolithic:                        Microservices:
+┌────────────────────────┐         ┌──────────┐ ┌──────────┐ ┌──────────┐
+│   Single Application   │         │  User    │ │  Order   │ │  Payment │
+│  - User Service        │         │  Service │ │  Service │ │  Service │
+│  - Order Service       │   →     │  (Node)  │ │  (Java)  │ │ (Python) │
+│  - Payment Service     │         │  UserDB  │ │  OrderDB │ │  PayDB   │
+│  - Single Database     │         └──────────┘ └──────────┘ └──────────┘
+└────────────────────────┘                   ↑ API Gateway ↑
 ```
 
 <br/>
@@ -37,27 +37,27 @@ Monolithic:                          Microservices:
 
 | Aspect | Monolithic | Microservices |
 |--------|-----------|---------------|
-| **Deployment** | Full redeploy required | Independent per service |
+| **Deployment** | Full redeploy | Independent deployment per service |
 | **Scaling** | Vertical (Scale-Up) | Horizontal (Scale-Out) |
-| **Tech Stack** | Single | Best-fit per service |
-| **Failure Impact** | Entire system down | Only affected service |
-| **Early Development** | Fast (simple) | Slow (infra setup needed) |
-| **Ops Complexity** | Low | High (monitoring, tracing, logging) |
-| **Data Consistency** | Strong (ACID) | Eventual (BASE) |
+| **Tech Stack** | Single | Best fit can be chosen per service |
+| **Failure Impact** | Entire system down | Only the specific service affected |
+| **Early Development** | Fast (simple) | Slow (infrastructure setup needed) |
+| **Ops Complexity** | Low | High (monitoring, logging, tracing) |
+| **Data Consistency** | Strong consistency (ACID) | Eventual consistency (BASE) |
 
 <br/>
 
 ## Inter-Service Communication
 
-### Synchronous
+### Synchronous Communication
 
-- **REST API**: Simple and intuitive. Risk of timeout and cascade failures.
-- **gRPC**: Fast with Protocol Buffers, Type-Safe. Harder to debug.
+- **REST API**: Simple and intuitive. Risk of timeouts and Cascade Failure
+- **gRPC**: Fast and Type-Safe, based on Protocol Buffers. Hard to debug
 
-### Asynchronous
+### Asynchronous Communication
 
-- **Message Queue** (Kafka, RabbitMQ): Full decoupling and fault isolation.
-- Trade-off: Message ordering/deduplication complexity, Eventual Consistency.
+- **Message Queue** (Kafka, RabbitMQ): Lowers coupling between services and isolates failures
+- Downsides: complex message ordering/duplicate handling, Eventual Consistency
 
 <br/>
 
@@ -67,16 +67,16 @@ Monolithic:                          Microservices:
 
 Each service owns its own DB (Polyglot Persistence).
 
-- Pros: Independent schema changes, fault isolation, optimal DB choice
-- Cons: No JOIN → API composition needed, distributed transaction challenges
+- Pros: independent schema changes, fault isolation, optimal DB choice possible
+- Cons: no JOIN → API composition needed, distributed transaction problems
 
-### Saga Pattern
+### Saga Pattern (Distributed Transactions)
 
-Each service runs a local transaction and triggers the next via event.
-On failure, compensating transactions roll back in reverse.
+Each service performs a local transaction and triggers the next service via an event.
+On failure, it rolls back with Compensating Transactions.
 
 ```
-Create Order → Reserve Inventory → Process Payment
+Create Order → Decrease Inventory → Process Payment
 On failure: Payment Failed → Restore Inventory → Cancel Order
 ```
 
@@ -86,20 +86,20 @@ On failure: Payment Failed → Restore Inventory → Cancel Order
 
 | Pattern | Role |
 |---------|------|
-| **API Gateway** | Routing, auth, rate limiting, logging in one place |
-| **Service Discovery** | Dynamic instance location (Eureka, Consul) |
-| **Circuit Breaker** | Block failing service, return fallback (Resilience4j) |
-| **Distributed Tracing** | Track request flow across services (Jaeger, Zipkin) |
+| **API Gateway** | Unifies routing, authentication/authorization, Rate Limiting, logging |
+| **Service Discovery** | Dynamically locates service instances (Eureka, Consul) |
+| **Circuit Breaker** | Blocks the failing service → Fallback response (Resilience4j) |
+| **Distributed Tracing** | Traces request flow (Jaeger, Zipkin) |
 
 <br/>
 
-## When to Use MSA
+## Criteria for Adopting MSA
 
 | Suitable | Not Suitable |
 |----------|-------------|
-| Specific features with traffic spikes | Early-stage startup (need fast prototyping) |
-| Team of 10+ people | Small team of 5 or fewer |
-| Independent deploy cycles needed (daily+) | No DevOps infrastructure |
+| Specific features with surging traffic exist | Early-stage startup (fast prototyping needed) |
+| Team of 10 or more | Team of 5 or fewer |
+| Independent deployment cycles needed (once a day or more) | No DevOps infrastructure |
 
 <br/>
 

@@ -1,6 +1,6 @@
-# Q6: Stack and Queue
+# Q5: Stack and Queue
 
-**Question**: Explain how stacks and queues work from a LIFO/FIFO perspective. Cover time complexity and practical use cases.
+**Question**: Explain how stacks and queues work from the LIFO/FIFO perspective, and describe their time complexity and practical use cases.
 
 <br/>
 
@@ -8,12 +8,12 @@
 
 | Term | Description |
 |------|-------------|
-| **Stack** | LIFO (Last In First Out) data structure |
-| **Queue** | FIFO (First In First Out) data structure |
-| **Push / Pop** | Stack insert / delete operations |
-| **Enqueue / Dequeue** | Queue insert / delete operations |
-| **Call Stack** | Stack tracking function call frames |
-| **Priority Queue** | Queue ordered by priority (implemented with a Heap) |
+| **Stack** | LIFO (Last In First Out) — last-in, first-out data structure |
+| **Queue** | FIFO (First In First Out) — first-in, first-out data structure |
+| **Push/Pop** | Stack insert/delete operations |
+| **Enqueue/Dequeue** | Queue insert/delete operations |
+| **Call Stack** | Stack structure that stores function call information |
+| **Priority Queue** | Priority-based queue (implemented with a Heap) |
 
 <br/>
 
@@ -21,65 +21,65 @@
 
 ```
 ┌─────────┐
-│   TOP   │  ← Push / Pop
+│  TOP    │  ← Push / Pop
 ├─────────┤
-│    5    │  (last inserted, first removed)
+│    5    │  (last inserted, removed first)
 ├─────────┤
 │    3    │
 ├─────────┤
-│    2    │  (first inserted, last removed)
+│    2    │  (first inserted, removed last)
 └─────────┘
-  BOTTOM
+ BOTTOM
 ```
 
-### Operations & Time Complexity
+### Operations and Time Complexity
 
-| Operation | Description | Time |
-|-----------|-------------|------|
-| `push(item)` | Add to top | O(1) |
-| `pop()` | Remove and return top | O(1) |
-| `peek()` | View top without removing | O(1) |
-| `isEmpty()` | Check if empty | O(1) |
+| Operation | Description | Time Complexity |
+|-----------|-------------|-----------------|
+| `push(item)` | Add to the top of the stack | O(1) |
+| `pop()` | Remove and return the top element | O(1) |
+| `peek()` | View the top element (without removing) | O(1) |
+| `isEmpty()` | Check whether empty | O(1) |
 
 ### Use Cases
 
 | Use Case | Description |
 |----------|-------------|
-| **Call Stack** | Manages function frames during recursion |
-| **DFS** | Stores nodes to visit; explores deepest path first |
-| **Bracket Validation** | Push open brackets, pop and match on close |
-| **Undo / Redo** | History managed as a stack |
+| **Function Call Stack** | Manages each function frame as a stack during recursive calls |
+| **DFS (Depth-First Search)** | Stores nodes to visit on a stack to explore the deepest path first |
+| **Bracket Validation** | Push opening brackets, pop on a closing bracket to check the match |
+| **Undo/Redo** | Manages operation history as a stack |
 
 <br/>
 
 ## Queue — FIFO
 
 ```
-Front                                Rear
-  ↓                                    ↓
+Front                              Rear
+  ↓                                  ↓
 ┌─────┐ → ┌─────┐ → ┌─────┐ → ┌─────┐
 │  2  │   │  7  │   │  3  │   │  5  │
 └─────┘   └─────┘   └─────┘   └─────┘
-Dequeue                           Enqueue
+Dequeue                          Enqueue
 ```
 
-### Operations & Time Complexity
+### Operations and Time Complexity
 
-| Operation | Description | Time |
-|-----------|-------------|------|
-| `enqueue(item)` | Add to rear | O(1) |
-| `dequeue()` | Remove and return front | O(1) |
-| `peek()` | View front without removing | O(1) |
-| `isEmpty()` | Check if empty | O(1) |
+| Operation | Description | Time Complexity |
+|-----------|-------------|-----------------|
+| `enqueue(item)` | Add to the rear of the queue | O(1) |
+| `dequeue()` | Remove and return the front element | O(1) |
+| `peek()` | View the front element (without removing) | O(1) |
+| `isEmpty()` | Check whether empty | O(1) |
 
 ### Use Cases
 
 | Use Case | Description |
 |----------|-------------|
-| **BFS** | Stores nodes to visit; explores level by level |
+| **BFS (Breadth-First Search)** | Stores nodes to visit in a queue to explore in level order |
 | **Task Scheduling** | OS process scheduler, printer spooler |
 | **Message Queue** | Kafka, RabbitMQ — Producer/Consumer pattern |
-| **Event Loop** | JavaScript async task processing |
+| **Event Processing** | Task Queue of the JavaScript event loop |
 
 <br/>
 
@@ -91,21 +91,21 @@ Dequeue                           Enqueue
 | **Insert Position** | Top | Rear |
 | **Remove Position** | Top | Front |
 | **Search Algorithm** | DFS | BFS |
-| **Key Use Cases** | Call stack, Undo, Bracket check | Scheduling, Message queue, Events |
+| **Main Uses** | Function calls, Undo, bracket validation | Scheduling, message queues, event processing |
 
 <br/>
 
 ## Priority Queue
 
-Items are processed by priority, not insertion order. Implemented with a Heap.
+Unlike a regular queue, items with higher priority are processed first. Implemented with a Heap data structure.
 
-| Operation | Time |
-|-----------|------|
+| Operation | Time Complexity |
+|-----------|-----------------|
 | `enqueue` | O(log n) |
 | `dequeue` | O(log n) |
 | `peek` | O(1) |
 
-**Use Cases:** Dijkstra's algorithm, task scheduling, event-driven systems
+**Uses:** Dijkstra shortest path, task scheduling, event-driven systems
 
 <br/>
 
