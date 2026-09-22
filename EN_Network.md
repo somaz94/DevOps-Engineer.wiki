@@ -16,6 +16,7 @@ A summary of networking concepts for DevOps engineers. Click each link for full 
 - **HTTP Status Codes**: 2xx(success), 3xx(redirect), 4xx(client error), 5xx(server error)
 - **IPsec VPN**: Encrypts entire IP packets at OSI Layer 3
 - **SSL/TLS VPN**: Encrypts application data at OSI Layer 5-6 (web-based)
+- **Head-of-Line Blocking**: When the request at the front of the line stalls, every request queued behind it waits too
 
 ### OSI 7 Layers & TCP/IP 4 Layers
 
@@ -34,6 +35,7 @@ A summary of networking concepts for DevOps engineers. Click each link for full 
 - **AS (Autonomous System)**: A group of routers under one administrative policy
 - **AS-PATH**: BGP path attribute showing the sequence of ASes
 - **Hub & Spoke**: Network topology with a central hub and multiple spokes
+- **Transit Gateway**: AWS service that connects multiple VPCs and VPNs through a central hub
 - **NAT/PAT**: IP/port address translation for private network internet access
 
 ### DNS (Domain Name System)
@@ -74,25 +76,25 @@ A summary of networking concepts for DevOps engineers. Click each link for full 
 
 ## Q&A List
 
-### Q1: HTTP vs HTTPS
+### Q1-Q5: HTTP & HTTPS
 
-Covers the difference between HTTP and HTTPS communication, TLS encryption, and the certificate-based trust model that underpins secure web traffic.
+Covers how HTTP and HTTPS differ in operation and the TLS Handshake process, idempotency and safety of HTTP methods, how HTTP/1.1, HTTP/2, and HTTP/3 improve performance, TLS Handshake optimization strategies, and practical use of HTTP status codes along with caching strategies.
 
 → [Details](EN_Net_HTTP)
 
 ---
 
-### Q2-Q4, Q10-Q11: OSI Layers & Routing
+### Q6-Q12: OSI 7 Layers & Routing
 
-Explains the OSI 7-layer and TCP/IP 4-layer models, the AS system, BGP routing protocol, STP/RSTP loop prevention, and Hub & Spoke network architecture with real-world examples.
+Compares the OSI/TCP-IP encapsulation process, TCP 3-Way/4-Way Handshake, the BGP path selection algorithm and AS-PATH, OSPF Areas and LSA types, NAT/PAT operation and NAT Traversal, ARP Spoofing defense, and Hub & Spoke vs Transit Gateway architectures.
 
 → [Details](EN_Net_OSI_Routing)
 
 ---
 
-### Q7, Q12: DNS & Security
+### Q13-Q18: DNS & Security
 
-Covers how DNS resolution works, key record types, and a comparison of IPsec VPN vs SSL/TLS VPN with practical selection criteria for each use case.
+Covers the DNS Recursive vs Iterative Query process, DNS cache poisoning and how DNSSEC works, DNS load balancing and GeoDNS, Reverse Proxy performance optimization and caching strategies, Service Mesh Traffic Management and Circuit Breakers, and practical selection criteria for IPsec VPN vs SSL/TLS VPN.
 
 → [Details](EN_Net_DNS_Security)
 
@@ -100,7 +102,7 @@ Covers how DNS resolution works, key record types, and a comparison of IPsec VPN
 
 ### Q19-Q23: Packet Analysis & Troubleshooting
 
-Covers Ethernet/IP/TCP header analysis, MTU/MSS mismatch and PMTUD operation, real-world tcpdump/Wireshark troubleshooting, TCP congestion control and window scaling, and writing BPF filters.
+Summarizes Ethernet Frame, IP Packet, and TCP Segment header structures with real packet analysis, MTU/MSS mismatch and how PMTUD works, hands-on tcpdump and Wireshark troubleshooting scenarios, TCP Congestion Control algorithms and Window Scaling, and writing BPF filters with performance optimization.
 
 → [Details](EN_Net_Packet_Analysis)
 
@@ -108,7 +110,7 @@ Covers Ethernet/IP/TCP header analysis, MTU/MSS mismatch and PMTUD operation, re
 
 ### Q24-Q25: Services & Proxies
 
-Compares Service Mesh (Istio, Linkerd) vs API Gateway — when to use each — and explains Reverse Proxy architecture, load balancing algorithms, and SSL termination patterns.
+Compares the selection criteria for Service Mesh (Istio, Linkerd) and API Gateway, and explains Reverse Proxy architecture, load balancing algorithms, and SSL Termination patterns.
 
 → [Details](EN_Net_Services)
 
