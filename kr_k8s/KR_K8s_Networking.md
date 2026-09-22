@@ -17,7 +17,7 @@ Kubernetes에서 서비스는 논리적 Pod 세트와 이에 액세스하는 정
 
 #### ExternalTrafficPolicy
 
-`externalTrafficPolicy`는 수신 트래픽이 라우팅되는 방식을 제어하는 `​​LoadBalancer` 또는 `NodePort` 유형의 서비스 옵션이다. `Cluster` 또는 `Local`이라는 두 가지 값을 가질 수 있다.
+`externalTrafficPolicy`는 수신 트래픽이 라우팅되는 방식을 제어하는 `LoadBalancer` 또는 `NodePort` 유형의 서비스 옵션이다. `Cluster` 또는 `Local`이라는 두 가지 값을 가질 수 있다.
 
 - **Cluster**: 트래픽은 임의의 노드로 라우팅되며, 해당 노드에 서비스용 Pod가 없으면 트래픽은 있는 노드로 전달된다. 이로 인해 추가 홉이 발생하고 소스 IP 주소가 모호해질 수 있다.
 - **Local**: 트래픽은 서비스용 Pod가 있는 노드로만 라우팅된다. 트래픽이 파드 없이 노드에 도달하면 전달되지 않고 삭제된다. 이렇게 하면 원래 소스 IP 주소가 유지되지만 파드 전체에 트래픽이 고르지 않게 분산될 수 있다.
@@ -122,7 +122,7 @@ Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Ser
 
 > **💡 용어 설명**: 
 > - 네트워크 심화 질문들(Q11-Q20)에서 사용된 용어들(ARP Proxy, Overlay Network, VXLAN, IPIP, iptables, IPVS, CNI, Calico, BGP, CoreDNS, Ingress Controller, X-Forwarded-For, Proxy Protocol 등)에 대한
-> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 네트워킹](#네트워킹)** 섹션을 참고하세요.
+> - 상세한 설명은 **[주요 용어 통합 정리 > 네트워킹](KR_쿠버네티스#네트워킹)** 섹션을 참고하세요.
 
 <br/>
 
@@ -136,7 +136,7 @@ Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Ser
 
 > **💡 용어 설명**: 
 > - 위 답변에 사용된 네트워크 관련 용어들(ClusterIP, Endpoints, DNAT, IPVS, CNI, veth pair, ARP Proxy, Overlay Network, VXLAN, IPIP, 캡슐화, NetworkPolicy 등)에 대한 
-> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 네트워킹](#네트워킹)** 섹션을 참고하세요.
+> - 상세한 설명은 **[주요 용어 통합 정리 > 네트워킹](KR_쿠버네티스#네트워킹)** 섹션을 참고하세요.
 
 <br/>
 
@@ -336,7 +336,6 @@ Dual-Stack은 IPv4와 IPv6를 동시에 지원하는 네트워크 구성이다 (
 ```yaml
 # kube-apiserver 플래그
 --service-cluster-ip-range=10.96.0.0/12,fd00:1234::/112
---feature-gates=IPv6DualStack=true
 
 # kube-controller-manager 플래그
 --cluster-cidr=10.244.0.0/16,fd00:5678::/104

@@ -375,19 +375,19 @@ kubectl scale deployment coredns -n kube-system --replicas=5
 
 ```promql
 # API Server latency
-apiserver_request_duration_seconds{quantile="0.99"}
+histogram_quantile(0.99, sum by (le) (rate(apiserver_request_duration_seconds_bucket[5m])))
 
 # etcd disk performance
-etcd_disk_backend_commit_duration_seconds{quantile="0.99"}
+histogram_quantile(0.99, sum by (le) (rate(etcd_disk_backend_commit_duration_seconds_bucket[5m])))
 
 # Scheduler latency
-scheduler_binding_duration_seconds{quantile="0.99"}
+histogram_quantile(0.99, sum by (le) (rate(scheduler_binding_duration_seconds_bucket[5m])))
 
 # kube-proxy sync latency
-kubeproxy_sync_proxy_rules_duration_seconds{quantile="0.99"}
+histogram_quantile(0.99, sum by (le) (rate(kubeproxy_sync_proxy_rules_duration_seconds_bucket[5m])))
 ```
 
-> **Key Terms**: PriorityClass, Preemption, Topology Spread Constraints, Taint, Toleration, Scheduler Profile — refer to the **[Scheduling & Resource Management](#scheduling--resource-management)** glossary section for detailed explanations.
+> **Key Terms**: PriorityClass, Preemption, Topology Spread Constraints, Taint, Toleration, Scheduler Profile — refer to the **[Scheduling & Resource Management](EN_Kubernetes#scheduling--resource-management)** glossary section for detailed explanations.
 
 <br/>
 

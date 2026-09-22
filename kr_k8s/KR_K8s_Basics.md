@@ -133,7 +133,7 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 
 ##### Addon
 
-- `Addon`은 Kubernetes 리소스(데몬셋, 디폴로이먼트 등)을 이용하여 클러스터 기능을 구현한다.
+- `Addon`은 Kubernetes 리소스(데몬셋, 디플로이먼트 등)를 이용하여 클러스터 기능을 구현한다.
 - 클러스터 단위의 기능을 제공하기 때문에 애드온에 대한 네임스페이스 리소스는 kube-system 네임스페이스에 속한다.
 
 #### Reference

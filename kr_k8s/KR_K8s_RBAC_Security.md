@@ -71,7 +71,6 @@ rules:
   - apiGroups: [""]
     resources: ["pods", "services", "secrets", "pods/exec", "serviceaccounts"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-출처: https://somaz.tistory.com/199 [Somaz의 IT 공부 일지:티스토리]
 ```
 
 extensions 및 apps API 그룹에 속하는 deployments 리소스에 대한 권한
@@ -163,7 +162,7 @@ Kubernetes는 컨테이너 기반의 애플리케이션 및 서비스를 관리�
 #### 컨테이너 보안
 
 - **이미지 보안**: 안전하지 않은 컨테이너 이미지는 취약점을 포함할 수 있으므로, 이미지 스캐닝 및 서명을 통해 보안을 유지해야 한다.
-- **컨테이너 격리**: 각 컨테이너는 격리되어야 하며, 리소스 제한을 통해 다른 컨테이너 및 서비스에 영향을 미치지 않도록 해야 힌다.
+- **컨테이너 격리**: 각 컨테이너는 격리되어야 하며, 리소스 제한을 통해 다른 컨테이너 및 서비스에 영향을 미치지 않도록 해야 한다.
 - **보안 컨텍스트**: 컨테이너의 권한과 능력을 제어하기 위해 보안 컨텍스트를 사용할 수 있다.
 
 #### 접근 제어
@@ -247,30 +246,18 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
 ```
 
-#### 예시 3: 파드 보안 정책
+#### 예시 3: Pod Security Admission
 
-이 예에서는 컨테이너가 루트로 실행되지 않도록 강제하는 파드 보안 정책을 보여준다.
+PodSecurityPolicy(PSP)는 1.25에서 제거되었다. 이 예에서는 네임스페이스 레이블로 Pod Security Admission의 `restricted` 표준을 강제해, 루트 실행·권한 상승·불필요한 capability를 가진 Pod의 생성을 막는다.
 
 ```yaml
-apiVersion: policy/v1beta1
-kind: PodSecurityPolicy
+apiVersion: v1
+kind: Namespace
 metadata:
-  name: non-root-psp
-spec:
-  privileged: false
-  allowPrivilegeEscalation: false
-  requiredDropCapabilities:
-    - ALL
-  runAsUser:
-    rule: MustRunAsNonRoot
-  seLinux:
-    rule: RunAsAny
-  supplementalGroups:
-    rule: RunAsAny
-  fsGroup:
-    rule: RunAsAny
-  volumes:
-    - "*"
+  name: my-app
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
 ```
 
 #### Reference
@@ -279,7 +266,7 @@ spec:
 
 ---
 
-### 13. Kuberntes Service Account란?
+### 13. Kubernetes Service Account란?
 
 > 한 줄 답: **User Account는 사람용, Service Account는 Pod 내 프로세스가 API 서버에 인증하는 자격 증명이다. 토큰이 Pod에 자동 마운트되며 RBAC으로 권한을 부여한다.**
 
@@ -306,7 +293,7 @@ Kubernetes Service Account는 Kubernetes 클러스터 내에서 실행되는 팟
 
 #### Reference
 
-- [Kuberntes Service Account란?](https://somaz.tistory.com/221)
+- [Kubernetes Service Account란?](https://somaz.tistory.com/221)
 
 ---
 
@@ -335,9 +322,11 @@ egress:
   - to:
     - namespaceSelector:
         matchLabels:
-          name: kube-system
+          kubernetes.io/metadata.name: kube-system
     ports:
     - protocol: UDP
+      port: 53
+    - protocol: TCP
       port: 53
 ```
 

@@ -525,11 +525,11 @@ spec:
   - fault:
       delay:
         percentage:
-          value: 0.1  # 10% 요청에
+          value: 10  # 10% 요청에
         fixedDelay: 5s  # 5초 지연 주입
       abort:
         percentage:
-          value: 0.1  # 10% 요청에
+          value: 10  # 10% 요청에
         httpStatus: 500  # 500 오류 주입
     route:
     - destination:
@@ -752,7 +752,7 @@ Secondary: IPsec VPN over Internet (백업, 암호화 O)
 
 > **💡 용어 설명**: 
 > - DNS 및 보안 관련 질문들(Q13-Q18)에서 사용된 용어들(DNS Recursive/Iterative Query, DNSSEC, GeoDNS, Reverse Proxy Caching, Circuit Breaker, IPsec/SSL VPN 등)에 대한
-> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > DNS](#dns-domain-name-system)**, **[프록시 & 로드밸런싱](#프록시--로드밸런싱)**, **[보안 & 암호화](#보안--암호화)** 섹션을 참고하세요.
+> - 상세한 설명은 **[주요 용어 통합 정리 > DNS](KR_네트워크#dns-domain-name-system)**, **[프록시 & 로드밸런싱](KR_네트워크#프록시--로드밸런싱)**, **[패킷 분석 & 보안](KR_네트워크#패킷-분석--보안)** 섹션을 참고하세요.
 
 <br/>
 

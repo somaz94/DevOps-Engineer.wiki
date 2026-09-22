@@ -92,8 +92,8 @@ processors:
       latency: {threshold_ms: 500}
 
 exporters:
-  jaeger:
-    endpoint: jaeger-collector:14250
+  otlp/jaeger:
+    endpoint: jaeger-collector:4317
     tls:
       insecure: true
   prometheus:
@@ -104,7 +104,7 @@ service:
     traces:
       receivers: [otlp]
       processors: [batch, tail_sampling]
-      exporters: [jaeger]
+      exporters: [otlp/jaeger]
     metrics:
       receivers: [otlp]
       processors: [batch, attributes]
@@ -414,7 +414,7 @@ Manage dashboards, data sources, and alerts together with infrastructure.
 3. Auto-deploy via CI/CD pipeline
 4. Separate folders per team
 
-> **Key Terms**: Liveness Probe, Readiness Probe, Startup Probe, Prometheus, Metrics Server, Custom Metrics API, OpenTelemetry, Distributed Tracing — refer to the **[Monitoring & Observability](#monitoring--observability)** glossary section for detailed explanations.
+> **Key Terms**: Liveness Probe, Readiness Probe, Startup Probe, Prometheus, Metrics Server, Custom Metrics API, OpenTelemetry, Distributed Tracing — refer to the **[Monitoring & Observability](EN_Kubernetes#monitoring--observability)** glossary section for detailed explanations.
 
 <br/>
 

@@ -63,10 +63,10 @@ ErrImagePull은 첫 번째 이미지 pull 실패, ImagePullBackOff는 재시도 
 
 #### 복구: 
 - ① systemctl restart kubelet → 
-- ② 디스크 정리(docker system prune, /var/log/* 삭제) → 
+- ② 디스크 정리(`crictl rmi --prune`, `journalctl --vacuum-size`, 오래된 로그만 선별 삭제) → 
 - ③ CNI Pod 재시작 → 
 - ④ 복구 안 되면 노드 교체. 
-- Pod는 `--pod-eviction-timeout`(기본 5분) 후 다른 노드로 재스케줄된다.
+- Pod는 `node.kubernetes.io/not-ready`·`unreachable` taint의 기본 toleration(`tolerationSeconds: 300`, 5분)이 지나면 축출되어 다른 노드로 재스케줄된다.
 
 <br/>
 
@@ -87,7 +87,7 @@ Reclaim Policy가 Retain이면 PVC 삭제 후 PV가 Released 상태로 남으므
 
 > **💡 용어 설명**: 
 > - 트러블슈팅 관련 용어들(CPU Throttling, CFS Quota, ndots, CoreDNS, ImagePullBackOff, Node NotReady, Finalizer 등)에 대한
-> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 문제 해결](#문제-해결)** 섹션을 참고하세요.
+> - 상세한 설명은 **[주요 용어 통합 정리 > 문제 해결](KR_쿠버네티스#문제-해결)** 섹션을 참고하세요.
 ---
 
 ## Pod 장애 상태 종합 정리

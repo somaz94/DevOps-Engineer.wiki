@@ -375,21 +375,21 @@ kubectl scale deployment coredns -n kube-system --replicas=5
 
 ```promql
 # API Server 지연시간
-apiserver_request_duration_seconds{quantile="0.99"}
+histogram_quantile(0.99, sum by (le) (rate(apiserver_request_duration_seconds_bucket[5m])))
 
 # etcd 디스크 성능
-etcd_disk_backend_commit_duration_seconds{quantile="0.99"}
+histogram_quantile(0.99, sum by (le) (rate(etcd_disk_backend_commit_duration_seconds_bucket[5m])))
 
 # Scheduler 지연시간
-scheduler_binding_duration_seconds{quantile="0.99"}
+histogram_quantile(0.99, sum by (le) (rate(scheduler_binding_duration_seconds_bucket[5m])))
 
 # kube-proxy 동기화 지연시간
-kubeproxy_sync_proxy_rules_duration_seconds{quantile="0.99"}
+histogram_quantile(0.99, sum by (le) (rate(kubeproxy_sync_proxy_rules_duration_seconds_bucket[5m])))
 ```
 
 > **💡 용어 설명**: 
 > - 고급 스케줄링 관련 용어들(PriorityClass, Preemption, Topology Spread Constraints, Taint, Toleration, Scheduler Profile 등)에 대한
-> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 스케줄링 및 리소스 관리](#스케줄링-및-리소스-관리)** 섹션을 참고하세요.
+> - 상세한 설명은 **[주요 용어 통합 정리 > 스케줄링 & 리소스 관리](KR_쿠버네티스#스케줄링--리소스-관리)** 섹션을 참고하세요.
 
 <br/>
 

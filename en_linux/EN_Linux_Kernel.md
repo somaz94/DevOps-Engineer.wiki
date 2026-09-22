@@ -670,8 +670,11 @@ kernel.pid_max = 4194304
 # Network
 net.core.somaxconn = 65535
 net.ipv4.tcp_max_syn_backlog = 8192
+```
 
-# Apply
+```bash
+# Apply (register br_netfilter so it also loads at boot)
+echo br_netfilter | sudo tee /etc/modules-load.d/k8s.conf
 sudo modprobe br_netfilter
 sudo sysctl --system
 ```
@@ -721,7 +724,9 @@ net.ipv4.tcp_tw_reuse = 1
 net.ipv4.ip_local_port_range = 10000 65535
 vm.swappiness = 10
 fs.file-max = 2097152
+```
 
+```bash
 # Apply
 sudo sysctl -p /etc/sysctl.d/99-web-server.conf
 ```
@@ -767,7 +772,7 @@ sysctl net.ipv4.tcp_tw_reuse
 cat /proc/sys/net/ipv4/tcp_tw_reuse
 cat /proc/sys/vm/swappiness
 
-# Verify automatic application at boot
+# Re-apply every config file now
 sudo sysctl --system
 
 # Configuration file locations

@@ -177,7 +177,7 @@ There are several tools available to build and manage CI/CD pipelines. Some of t
 - **GitHub Actions**: Enables workflow automation within GitHub repositories. GitHub Actions makes it easy to automate all software workflows, from CI/CD to issue triage.
 - **ArgoCD**: A declarative GitOps continuous delivery tool for Kubernetes. ArgoCD allows you to maintain and manage your Kubernetes resources using your source code repository as your source of truth.
 - **Bamboo**: A continuous integration and deployment tool that combines automated build, test, and release into one workflow. It integrates well with other Atlassian products.
-- **TeamCity**: A build management and continuous integration server provided by JetBrains. It supports a variety of programming languages ​​and technologies and has a comprehensive feature set.
+- **TeamCity**: A build management and continuous integration server provided by JetBrains. It supports a variety of programming languages and technologies and has a comprehensive feature set.
 
 ---
 

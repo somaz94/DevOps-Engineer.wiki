@@ -497,7 +497,7 @@ Transit Gateway:
 
 > **💡 용어 설명**: 
 > - OSI 7계층 및 라우팅 관련 질문들(Q6-Q12)에서 사용된 용어들(TCP Handshake, BGP AS-PATH, OSPF LSA, NAT/PAT, ARP Spoofing, Transit Gateway 등)에 대한
-> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > OSI 7계층 & TCP/IP 4계층](#osi-7계층--tcpip-4계층)** 및 **[라우팅 & 네트워크 아키텍처](#라우팅--네트워크-아키텍처)** 섹션을 참고하세요.
+> - 상세한 설명은 **[주요 용어 통합 정리 > OSI 7계층 & TCP/IP 4계층](KR_네트워크#osi-7계층--tcpip-4계층)** 및 **[라우팅 & 네트워크 아키텍처](KR_네트워크#라우팅--네트워크-아키텍처)** 섹션을 참고하세요.
 
 <br/>
 

@@ -92,8 +92,8 @@ processors:
       latency: {threshold_ms: 500}
 
 exporters:
-  jaeger:
-    endpoint: jaeger-collector:14250
+  otlp/jaeger:
+    endpoint: jaeger-collector:4317
     tls:
       insecure: true
   prometheus:
@@ -104,7 +104,7 @@ service:
     traces:
       receivers: [otlp]
       processors: [batch, tail_sampling]
-      exporters: [jaeger]
+      exporters: [otlp/jaeger]
     metrics:
       receivers: [otlp]
       processors: [batch, attributes]
@@ -416,7 +416,7 @@ resource "grafana_alert_rule" "high_cpu" {
 
 > **💡 용어 설명**:
 > - 모니터링 관련 용어들(Liveness Probe, Readiness Probe, Startup Probe, Prometheus, Metrics Server, Custom Metrics API, OpenTelemetry, Distributed Tracing 등)에 대한
-> - 상세한 설명은 문서 상단의 **[주요 용어 통합 정리 > 모니터링 및 로깅](#모니터링-및-로깅)** 섹션을 참고하세요.
+> - 상세한 설명은 **[주요 용어 통합 정리 > 모니터링 & 관측성](KR_쿠버네티스#모니터링--관측성)** 섹션을 참고하세요.
 
 <br/>
 

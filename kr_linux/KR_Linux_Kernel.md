@@ -670,8 +670,11 @@ kernel.pid_max = 4194304
 # 네트워크
 net.core.somaxconn = 65535
 net.ipv4.tcp_max_syn_backlog = 8192
+```
 
-# 적용
+```bash
+# 적용 (br_netfilter는 부팅 시에도 로드되도록 등록)
+echo br_netfilter | sudo tee /etc/modules-load.d/k8s.conf
 sudo modprobe br_netfilter
 sudo sysctl --system
 ```
@@ -721,7 +724,9 @@ net.ipv4.tcp_tw_reuse = 1
 net.ipv4.ip_local_port_range = 10000 65535
 vm.swappiness = 10
 fs.file-max = 2097152
+```
 
+```bash
 # 적용
 sudo sysctl -p /etc/sysctl.d/99-web-server.conf
 ```
@@ -767,7 +772,7 @@ sysctl net.ipv4.tcp_tw_reuse
 cat /proc/sys/net/ipv4/tcp_tw_reuse
 cat /proc/sys/vm/swappiness
 
-# 부팅 시 자동 적용 확인
+# 설정 파일 전체를 지금 다시 적용
 sudo sysctl --system
 
 # 설정 파일 위치

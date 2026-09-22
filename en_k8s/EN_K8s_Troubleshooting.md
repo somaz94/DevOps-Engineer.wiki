@@ -259,7 +259,7 @@ systemctl restart kubelet
 # Clean up container images
 crictl rmi --prune
 
-# Remove unused Docker images
+# Remove unused Docker images (Docker-runtime nodes only; containerd nodes use crictl above)
 docker system prune -af
 
 # Clean up log files
@@ -285,7 +285,7 @@ systemctl restart kubelet
 3. Restart CNI Pods
 4. If unrecoverable — replace the node
 
-**Pod rescheduling**: After `--pod-eviction-timeout` (default 5 minutes), Pods are rescheduled to other nodes.
+**Pod rescheduling**: Once the default toleration for the `node.kubernetes.io/not-ready` / `unreachable` taints expires (`tolerationSeconds: 300`, 5 minutes), Pods are evicted and rescheduled to other nodes.
 
 <br/>
 
@@ -357,7 +357,7 @@ volumeBindingMode: WaitForFirstConsumer  # PVC stays Pending until Pod is schedu
 
 When using this mode, a PVC without a Pod will remain in Pending state — this is expected behavior.
 
-> **Key Terms**: CPU Throttling, CFS Quota, ndots, CoreDNS, ImagePullBackOff, Node NotReady, Finalizer — refer to the **[Troubleshooting](#troubleshooting)** glossary section for detailed explanations.
+> **Key Terms**: CPU Throttling, CFS Quota, ndots, CoreDNS, ImagePullBackOff, Node NotReady, Finalizer — refer to the **[Troubleshooting](EN_Kubernetes#troubleshooting)** glossary section for detailed explanations.
 
 <br/>
 

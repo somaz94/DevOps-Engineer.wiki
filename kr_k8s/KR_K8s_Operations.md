@@ -4,7 +4,7 @@
 
 > 한 줄 답: **Pod 종료 시 kube-apiserver가 SIGTERM을 보내고 `terminationGracePeriodSeconds`(기본 30초) 동안 preStop 훅 실행·연결 정리를 기다린 뒤, 시간이 초과되면 SIGKILL로 강제 종료한다. 이 사이 엔드포인트에서 제거돼 무중단 종료가 된다.**
 
-Kubernetes에서 Graceful Shutdown(안전한 종료)을 설정하는 옵션과 SIGTERM, SIGKILL 신호는 컨테이너가 종료될 한 자원 관리 및 데이터 손실을 방지하는 데 중요한 역할을 한다. 각각의 개념을 설명하면 다음과 같다.
+Kubernetes에서 Graceful Shutdown(안전한 종료)을 설정하는 옵션과 SIGTERM, SIGKILL 신호는 컨테이너가 종료될 때 자원 관리 및 데이터 손실을 방지하는 데 중요한 역할을 한다. 각각의 개념을 설명하면 다음과 같다.
 
 - terminationGracePeriodSeconds
 - Prestop
@@ -54,7 +54,7 @@ lifecycle:
 #### Graceful Shutdown 흐름 요약
 
 1. Pod 종료 요청이 발생하면 Kubernetes는 먼저 해당 Pod에 SIGTERM 신호를 보낸다.
-2. preStop 훅이 있는 경우, 훅이 실행되며 애플리케이션은 SIGTERM 신호가 처낸될 준비를 헌다.
+2. preStop 훅이 있는 경우, 훅이 실행되며 애플리케이션은 SIGTERM 신호를 처리할 준비를 한다.
 3. 애플리케이션은 terminationGracePeriodSeconds 내에 SIGTERM 신호를 처리하고, 정리 작업을 수행한다.
 4. terminationGracePeriodSeconds 내에 컨테이너가 종료되지 않으면 Kubernetes는 SIGKILL을 보내 컨테이너를 강제로 종료한다.
 
@@ -76,7 +76,7 @@ graph LR
 
 > 한 줄 답: **`Always`는 매번 레지스트리에서 pull, `IfNotPresent`는 로컬 캐시 우선, `Never`는 로컬 이미지만 사용한다. 태그가 `:latest`거나 생략되면 기본값이 `Always`, 그 외 고정 태그면 `IfNotPresent`가 기본이다.**
 
-Kubernetes에서 `imagePullPolicy` 는 컨테이너 레지스트리에서 컨테이너 이미지를 가져오는 방법과 시기를 제어하는 ​​설정이다. 이는 Pod 사양의 각 컨테이너에 대해 구성되며 Kubernetes가 레지스트리에서 이미지를 가져와야 하는지 아니면 로컬로 캐시된 버전을 사용해야 하는지 결정한다. 세 가지 주요 `imagePullPolicy` 값이 있다.
+Kubernetes에서 `imagePullPolicy` 는 컨테이너 레지스트리에서 컨테이너 이미지를 가져오는 방법과 시기를 제어하는 설정이다. 이는 Pod 사양의 각 컨테이너에 대해 구성되며 Kubernetes가 레지스트리에서 이미지를 가져와야 하는지 아니면 로컬로 캐시된 버전을 사용해야 하는지 결정한다. 세 가지 주요 `imagePullPolicy` 값이 있다.
 
 - Always
 - IfNotPresent
@@ -89,7 +89,7 @@ Kubernetes에서 `imagePullPolicy` 는 컨테이너 레지스트리에서 컨테
 
 #### IfNotPresent
 
-- Kubernetes는 이미지가 노드에 아직 없는 경우에만 레지스트리에서 이미지를 가져온다. 이미지가 로컬 캐시에 있으면 이미지를 다시 가져오지 않는다온
+- Kubernetes는 이미지가 노드에 아직 없는 경우에만 레지스트리에서 이미지를 가져온다. 이미지가 로컬 캐시에 있으면 이미지를 다시 가져오지 않는다.
 - 특정 이미지 태그(latest 제외)가 사용되는 경우 기본 정책이다. 동일한 이미지가 노드에서 이미 사용 가능한 경우 이미지를 가져오는 데 필요한 시간과 대역폭을 줄이는 데 도움이 된다.
 
 #### Never
@@ -119,7 +119,7 @@ Kubernetes에서 **배포 전략(deployment strategies)** 은 새로운 애플�
 - 롤링 업데이트 동안 Kubernetes는 새로운 버전의 Pod을 생성하고, 동시에 오래된 Pod을 소규모 배치로 종료한다. 이 과정에서 일부 Pod이 계속 실행되므로 다운타임이 최소화
 - 이 전략은 **고가용성** 을 유지해야 하는 경우 이상적
 - `maxUnavailable`: 업데이트 중 사용할 수 없는 Pod의 최대 수(또는 비율)를 지정한다. 예를 들어, `maxUnavailable: 25%`는 업데이트 중 최대 25%의 Pod이 다운될 수 있음을 의미
-- `maxSurge`: 원하는 복제본 수를 초과하여 임시로 생성할 수 있는 추가 Pod의 최대 수(또는 비율)를 지정합한. 예를 들어, `maxSurge: 1`은 업데이트 중 임시로 하나의 추가 Pod을 생성할 수 있음을 의미
+- `maxSurge`: 원하는 복제본 수를 초과하여 임시로 생성할 수 있는 추가 Pod의 최대 수(또는 비율)를 지정한다. 예를 들어, `maxSurge: 1`은 업데이트 중 임시로 하나의 추가 Pod을 생성할 수 있음을 의미
 - 장점: 새로운 Pod을 점진적으로 업데이트하고 배포하여 서비스 다운타임이 없다.
 - 사용 사례: 업데이트 중 연속적인 가용성이 필요한 프로덕션 환경에 이상적
 

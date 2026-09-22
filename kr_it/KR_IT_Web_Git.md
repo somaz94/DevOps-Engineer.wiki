@@ -179,7 +179,7 @@ git diff
 
 ##### Git 브랜치 생성 및 병합 프로세스
 
-master 브랜치에서 feture 브랜치가 생성되는 워크플로를 보여준다. feature 브랜치에서 변경 사항이 적용되고 커밋된 다음 master 브랜치로 다시 병합되어 새로운 기능이나 변경 사항이 적용된다.
+master 브랜치에서 feature 브랜치가 생성되는 워크플로를 보여준다. feature 브랜치에서 변경 사항이 적용되고 커밋된 다음 master 브랜치로 다시 병합되어 새로운 기능이나 변경 사항이 적용된다.
 ![Git Branch Creation and Merging Process](./img/Git_branch_merge.png)
 
 ---

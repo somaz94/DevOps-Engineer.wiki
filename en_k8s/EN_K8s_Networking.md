@@ -140,7 +140,7 @@ When creating an ALB via Ingress, fine-grained control is possible through annot
 
 When using `externalTrafficPolicy: Local`, configure Anti-Affinity to distribute Pods evenly across all nodes to avoid traffic imbalance.
 
-> **Key Terms**: ARP Proxy, Overlay Network, VXLAN, IPIP, iptables, IPVS, CNI, Calico, BGP, CoreDNS, Ingress Controller, X-Forwarded-For, Proxy Protocol — refer to the **[Networking](#networking)** glossary section for detailed explanations.
+> **Key Terms**: ARP Proxy, Overlay Network, VXLAN, IPIP, iptables, IPVS, CNI, Calico, BGP, CoreDNS, Ingress Controller, X-Forwarded-For, Proxy Protocol — refer to the **[Networking](EN_Kubernetes#networking)** glossary section for detailed explanations.
 
 <br/>
 
@@ -155,7 +155,7 @@ When using `externalTrafficPolicy: Local`, configure Anti-Affinity to distribute
 
 **Debugging**: `kubectl logs`, `tcpdump`, `iptables-save`, check Endpoints, validate NetworkPolicy.
 
-> **Key Terms**: ClusterIP, Endpoints, DNAT, IPVS, CNI, veth pair, ARP Proxy, Overlay Network, VXLAN, IPIP, encapsulation, NetworkPolicy — refer to the **[Networking](#networking)** glossary section for detailed explanations.
+> **Key Terms**: ClusterIP, Endpoints, DNAT, IPVS, CNI, veth pair, ARP Proxy, Overlay Network, VXLAN, IPIP, encapsulation, NetworkPolicy — refer to the **[Networking](EN_Kubernetes#networking)** glossary section for detailed explanations.
 
 <br/>
 
@@ -378,7 +378,6 @@ Dual-Stack supports both IPv4 and IPv6 simultaneously (GA in K8s 1.23+).
 ```yaml
 # kube-apiserver flags
 --service-cluster-ip-range=10.96.0.0/12,fd00:1234::/112
---feature-gates=IPv6DualStack=true
 
 # kube-controller-manager flags
 --cluster-cidr=10.244.0.0/16,fd00:5678::/104

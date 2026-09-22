@@ -211,30 +211,18 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
 ```
 
-#### Example 3: Pod Security Policy
+#### Example 3: Pod Security Admission
 
-This example demonstrates a Pod Security Policy that enforces containers to not run as root:
+PodSecurityPolicy (PSP) was removed in 1.25. This example uses namespace labels to enforce the Pod Security Admission `restricted` standard, which rejects Pods that run as root, allow privilege escalation, or keep unneeded capabilities:
 
 ```yaml
-apiVersion: policy/v1beta1
-kind: PodSecurityPolicy
+apiVersion: v1
+kind: Namespace
 metadata:
-  name: non-root-psp
-spec:
-  privileged: false
-  allowPrivilegeEscalation: false
-  requiredDropCapabilities:
-    - ALL
-  runAsUser:
-    rule: MustRunAsNonRoot
-  seLinux:
-    rule: RunAsAny
-  supplementalGroups:
-    rule: RunAsAny
-  fsGroup:
-    rule: RunAsAny
-  volumes:
-    - "*"
+  name: my-app
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
 ```
 
 #### Reference
@@ -299,9 +287,11 @@ egress:
   - to:
     - namespaceSelector:
         matchLabels:
-          name: kube-system
+          kubernetes.io/metadata.name: kube-system
     ports:
     - protocol: UDP
+      port: 53
+    - protocol: TCP
       port: 53
 ```
 

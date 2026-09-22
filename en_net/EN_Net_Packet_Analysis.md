@@ -391,10 +391,8 @@ sysctl -w net.ipv4.tcp_rmem='4096 87380 6291456'
 # RTP 트래픽 캡처 (일반적으로 UDP 10000-20000 포트)
 sudo tcpdump -i eth0 -nn -s 65535 'udp portrange 10000-20000' -w voip.pcap
 
-# Packet Loss 계산
-sudo tcpdump -i eth0 -nn 'udp port 10000' | \
-  awk '{print $NF}' | \
-  awk -F. '{if (prev && $1-prev!=1) print "Lost:", prev+1, "to", $1-1; prev=$1}'
+# Packet loss (by RTP sequence number, requires tshark)
+tshark -r voip.pcap -d udp.port==10000,rtp -q -z rtp,streams
 ```
 
 **Wireshark Analysis:**
@@ -451,9 +449,8 @@ tc filter add dev eth0 protocol ip parent 1:0 prio 1 u32 \
 
 **tcpdump Pattern Analysis:**
 ```bash
-# 재전송 패킷 캡처
-sudo tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-fin) != 0 or \
-  (tcp[13] & 0x07 != 0)' -w retrans.pcap
+# Capture SYN/FIN/RST packets (BPF cannot identify retransmissions → use Wireshark `tcp.analysis.retransmission`)
+sudo tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-fin|tcp-rst) != 0' -w flags.pcap
 
 # SYN Flood 감지
 sudo tcpdump -i eth0 -nn 'tcp[tcpflags] == tcp-syn' | \
@@ -523,7 +520,7 @@ sudo tcpdump -i eth0 -nn 'port 53'
 **Wireshark Analysis:**
 ```
 1. Display Filter:
-   dns.flags.response == 0 && !dns.flags.response == 1
+   dns.flags.response == 0 && !dns.response_in
    → 응답 없는 쿼리만 필터링
 
 2. Statistics → DNS
@@ -1005,8 +1002,8 @@ tcpdump -i eth0 -s 96 'tcp'
 # 전체 패킷 (페이로드 분석 필요)
 tcpdump -i eth0 -s 65535 'port 80'
 
-# 최소 크기 (헤더만)
-tcpdump -i eth0 -s 0 'tcp'  # 0 = 전체
+# No snaplen limit (0 = full packet, same as the 262144 default)
+tcpdump -i eth0 -s 0 'tcp'
 ```
 
 **3. Buffer Size Adjustment:**
@@ -1056,9 +1053,9 @@ wireshark capture.pcap
 
 **7. Sampling:**
 ```bash
-# 1/10 패킷만 캡처 (통계 목적)
-tcpdump -i eth0 -w capture.pcap \
-  'tcp and (tcp[13] & 0x17 = 0x02) and (rand() % 10 = 0)'
+# Keep every 10th packet (BPF has no random sampling, so extract after capture with tshark, Wireshark 4.0+)
+tcpdump -i eth0 -w capture.pcap 'tcp'
+tshark -r capture.pcap -Y 'frame.number % 10 == 0' -w sampled.pcap
 ```
 
 **Advanced BPF Examples:**
@@ -1080,7 +1077,7 @@ tcpdump -i eth0 '(tcp[((tcp[12:1] & 0xf0) >> 2)] = 0x16) and
 **Security Analysis:**
 ```bash
 # Port Scan 감지 (SYN만 많은 경우)
-tcpdump -i eth0 'tcp[tcpflags] == tcp-syn and src host 192.168.1.0/24'
+tcpdump -i eth0 'tcp[tcpflags] == tcp-syn and src net 192.168.1.0/24'
 
 # SYN Flood
 tcpdump -i eth0 -nn -q 'tcp[tcpflags] == tcp-syn' | \
@@ -1109,7 +1106,7 @@ sys     0m1.234s
 
 > **💡 Term Explanation**: 
 > - For detailed explanations of the terms used in the packet analysis questions (Q19-Q23) — Ethernet Frame, IP Packet, TCP Segment, MTU/MSS, PMTUD, TCP Window Scaling, BPF, etc. —
-> - refer to the **[Consolidated Key Terms > Packet Analysis & Troubleshooting](#packet-analysis--troubleshooting)** section at the top of the document.
+> - refer to the **[Consolidated Key Terms > Packet Analysis & Security](EN_Network#packet-analysis--security)** section.
 
 <br/>
 
