@@ -45,7 +45,7 @@ HTTPS works as follows.
 - The client connects to an HTTPS-protected server. At this point, the client must use a browser that supports SSL/TLS.
 - The client requests the server's public key. To this end, the server sends an SSL/TLS certificate. The certificate includes the public key for securing communication between the client and server, information about the certificate authority, and so on.
 - The client verifies the server's certificate. To do this, the client uses the certificate authority's public key to confirm that the server's public key is correct.
-- The client uses the server's public key to generate a session key. This session key is a symmetric key used to encrypt communication between the client and server.
+- The client generates a session key. This session key is a symmetric key used to encrypt communication between the client and server.
 - The client encrypts the session key using the server's public key and sends it to the server.
 - The server decrypts the session key using its own private key.
 - The client and server now carry out encrypted HTTPS communication using the session key.
@@ -64,7 +64,7 @@ Both the OSI 7 layers and the TCP/IP 4 layers are components of a network protoc
 
 Comparing the OSI 7 layers and the TCP/IP 4 layers, the top three layers of the OSI model — the session layer, presentation layer, and application layer — handle functions related to applications, and standard protocols are defined for them.
 
-On the other hand, the TCP/IP model's application layer includes the TCP and UDP protocols, so it serves to connect the application layer and the transport layer.
+On the other hand, the TCP/IP model places TCP and UDP in the transport layer and merges the OSI session, presentation, and application layers into a single application layer.
 
 While the session layer and presentation layer handle functions such as data format conversion, data structuring, compression, and encryption, the TCP/IP model has no layer responsible for these functions. These functions can be handled directly at the application layer.
 
@@ -166,7 +166,7 @@ The BGP responsible for connections between Border Gateways in different ASes �
 
 In addition, a BGP router uses the decision-making algorithms and policies set in the AS peering agreements to analyze the data it collects through prefix announcements and selects the optimal peer to send each packet stream to at that moment.
 
-In most cases, the path with the fewest network hops is selected, but due to congestion and delay, a longer path may actually be faster.
+When policy attributes (such as Local Preference) are equal, the path through the fewest ASes (shortest AS-PATH) is selected, but BGP does not consider latency, so a longer path may actually be faster due to congestion and delay.
 
 As traffic travels through an AS and reaches another BGP router connected to another AS, this process repeats until the data reaches the AS where the destination site is located.
 It uses TCP port 179 and exchanges data via unicast.
@@ -306,7 +306,7 @@ DNS (Domain Name System) is a system used on the internet to convert host names 
 
 The Root DNS server is one of the most important DNS servers on the internet. This server is distributed worldwide and serves as the top-level DNS server for all domain names on the internet, forming the foundation of the entire internet DNS system.
 
-It also manages the root domain name. The root domain name is the top-level domain name among the domain names used on the internet. The root domain name is represented by a `.` (dot); for example, the root domain name of the domain name `www.aaa.com` is `.com`.
+It also manages the root domain name. The root domain name is the top-level domain name among the domain names used on the internet. The root domain name is represented by a `.` (dot). For example, in `www.aaa.com.` the trailing `.` is the root, and `.com` is the top-level domain (TLD) beneath it.
 
 The Root DNS server knows the IP addresses of the TLD DNS servers. Therefore, when a user performs a query for the domain name `www.aaa.com`, it first asks the Root DNS server where the TLD DNS server for that domain name is. The Root DNS server then returns the IP address of the TLD DNS server, and the user's DNS query is subsequently forwarded to that TLD DNS server.
 
@@ -325,7 +325,7 @@ A TLD DNS server manages the IP addresses and other DNS record information for e
 
 TLD DNS servers are also registered with ICANN (Internet Corporation for Assigned Names and Numbers) and cooperate with the domain name registrars that use the relevant TLD domain name to update information about those domain names.
 
-A TLD DNS server receives the DNS queries requested from the Root DNS server. The Root DNS server knows the IP address of the TLD DNS server and uses it to find the TLD DNS server for the domain name the user requested and forward the DNS query. The TLD DNS server then finds the Second-Level DNS server for that domain name and forwards the DNS query.
+A TLD DNS server receives queries sent to the address the Root DNS server handed out. The Root DNS server does not forward the query; it answers with the IP address of the relevant TLD DNS server, and the TLD DNS server in turn answers with the address of the domain's authoritative DNS server.
 
 Therefore, the TLD DNS server plays an important role in processing DNS queries for all domain names on the internet. TLD DNS servers are distributed worldwide and are managed by domain name registrars and ICANN.
 
@@ -491,7 +491,7 @@ It works as follows.
 
 - **Faster Convergence**: RSTP can achieve faster convergence through rapid state transitions. By introducing new port roles and states, it can actively confirm whether a switch can safely move a port to the forwarding state without waiting for timers to expire.
 - **Port Roles**: RSTP defines roles such as root port, designated port, alternate port (backup for the root port), and backup port (backup for the designated port).
-- **Port States**: RSTP uses only three port states (discarding, learning, and forwarding) compared to STP's five port states.
+- **Port States**: RSTP uses only three port states (discarding, learning, and forwarding) instead of STP's five.
 - **Edge Ports**: Ports connected directly to end stations are unlikely to create network loops, so these ports can be configured as edge ports to bypass the traditional listening/learning states and transition directly to the forwarding state.
 - **Link Type**: RSTP can also identify link types, and if a link is a point-to-point link, RSTP speeds up convergence on that link.
 
@@ -577,10 +577,10 @@ SSL (and its successor, TLS — Transport Layer Security) is **a protocol for se
 
 | Characteristic           | IPsec VPN                                                                                                     | SSL/TLS VPN                                                                                          |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| **Definition**           | A protocol suite that secures Internet Protocol communications by encrypting and authenticating all IP packets (supports TCP/UDP) | A protocol that encrypts and protects connections, encrypting only the data portion (supports TCP, not UDP) |
+| **Definition**           | A protocol suite that secures Internet Protocol communications by encrypting and authenticating all IP packets (supports TCP/UDP) | A protocol that encrypts and protects connections, encrypting only the data portion (TLS over TCP by default, DTLS over UDP for performance) |
 | **Encryption**           | Operates at the network layer and encrypts all traffic at the IP level, ideal for full network encryption    | Operates at the session layer and encrypts at the application level, securing specific applications or services |
-| **Protocol**             | IP                                                                                                            | TCP                                                                                                  |
-| **Layer**                | Operates at the network layer of the OSI model (Layer 3)                                                      | Operates at the session layer of the OSI model (Layer 6)                                             |
+| **Protocol**             | IP                                                                                                            | Mainly TCP (UDP with DTLS) |
+| **Layer**                | Operates at the network layer of the OSI model (Layer 3)                                                      | Operates above the transport layer (L4), commonly classified as the session layer (Layer 5)                                             |
 | **Ease of Use**          | More complex to set up and manage. Operates at the network level and requires more comprehensive configuration | Easy to use and implement through a browser for standard secure web browsing                         |
 | **Authentication**       | Can use certificates, pre-shared keys, or other authentication methods that may require more detailed configuration | Mainly uses certificates and keys managed by trusted certificate authorities                         |
 | **Deployment**           | Best suited for full network access, site-to-site VPN, or entire subnets that require secure access           | Ideal for remote access to individual applications or services over the internet                     |
@@ -786,7 +786,7 @@ iptables -t nat -A KUBE-SVC-ABCD1234 -m statistic \
   --mode random --probability 0.33 -j KUBE-SEP-POD1
 
 iptables -t nat -A KUBE-SEP-POD1 -p tcp \
-  -j DNAT --to-destination 10.244.1.50:8080
+  -j DNAT --to-destination 10.0.3.50:8080
 ```
 
 **Packet Transformation Process:**
@@ -795,7 +795,7 @@ NodePort 진입 후 DNAT 적용:
 ┌─────────────────────────────────────────────────────┐
 │ IP Header (DNAT 후)                                  │
 │  - Src IP: 10.0.1.50 (NLB) [SNAT 가능]              │
-│  - Dst IP: 10.244.1.50 (Pod IP) ← 변경됨!           │
+│  - Dst IP: 10.0.3.50 (Pod IP) ← 변경됨!           │
 ├─────────────────────────────────────────────────────┤
 │ TCP Header                                           │
 │  - Src Port: 54321                                   │
@@ -805,7 +805,7 @@ NodePort 진입 후 DNAT 적용:
 └─────────────────────────────────────────────────────┘
 
 주요 변경:
-✓ Destination IP: 노드 IP → Pod IP (10.244.x.x 대역)
+✓ Destination IP: 노드 IP → Pod IP (VPC 서브넷 대역)
 ✓ Destination Port: 30080 → 8080
 ✓ kube-proxy가 로드밸런싱 (Pod 3개 중 랜덤 선택)
 ```
@@ -816,24 +816,24 @@ NodePort 진입 후 DNAT 적용:
 AWS VPC CNI 동작:
 ┌─────────────────────────────────────────────────────┐
 │ 워커 노드 라우팅 테이블                              │
-│  10.244.1.0/24 → veth1234abcd (Pod veth pair)       │
-│  10.244.2.0/24 → 다른 노드 (노드 간 라우팅)         │
+│  10.0.3.50/32 → eni1a2b3c4d5e6 (Pod별 /32 라우트)    │
+│  다른 노드의 Pod → VPC 라우팅 (오버레이 없음)       │
 └─────────────────────────────────────────────────────┘
 
 # 노드에서 라우팅 확인
 ip route show
-# 10.244.1.50 dev veth1234abcd scope link
+# 10.0.3.50 dev eni1a2b3c4d5e6 scope link
 
 패킷이 veth pair를 통해 Pod Network Namespace로 전달:
 ┌──────────────────────────────────────┐
 │ Host Network Namespace               │
 │   eth0 (10.0.3.100)                  │
-│   veth1234abcd ← 호스트 측 인터페이스│
+│   eni1a2b3c4d5e6 ← 호스트 측 인터페이스│
 └──────────┬───────────────────────────┘
            │ veth pair
 ┌──────────▼───────────────────────────┐
 │ Pod Network Namespace                │
-│   eth0@if5 (10.244.1.50) ← Pod 측    │
+│   eth0@if5 (10.0.3.50) ← Pod 측    │
 │   Container Process (PID 1)          │
 └──────────────────────────────────────┘
 ```
@@ -849,7 +849,7 @@ Pod 내 컨테이너가 수신하는 패킷:
 ├─────────────────────────────────────────────────────┤
 │ IP Header                                            │
 │  - Src IP: 10.0.1.50 (또는 SNAT된 IP)               │
-│  - Dst IP: 10.244.1.50 (Pod IP)                     │
+│  - Dst IP: 10.0.3.50 (Pod IP)                     │
 ├─────────────────────────────────────────────────────┤
 │ TCP Header                                           │
 │  - Src Port: 54321                                   │
@@ -876,7 +876,7 @@ Pod → kube-proxy → Node → NLB → 클라이언트
 Pod 송신:
 ┌─────────────────────────────────────────────────────┐
 │ IP Header                                            │
-│  - Src IP: 10.244.1.50 (Pod)                        │
+│  - Src IP: 10.0.3.50 (Pod)                        │
 │  - Dst IP: 10.0.1.50 (NLB)                          │
 ├─────────────────────────────────────────────────────┤
 │ HTTP Response 200 OK                                │
@@ -904,7 +904,7 @@ NLB → 클라이언트:
 | Item | Regular EC2 Instance | Kubernetes |
 |------|------------------|------------|
 | **Number of network layers** | 3 layers (Client→LB→Instance) | 5 layers (Client→LB→Node→kube-proxy→Pod) |
-| **IP address translation** | ALB Private IP ↔ EC2 Private IP | Node IP → Pod IP (10.244.x.x) |
+| **IP address translation** | ALB Private IP ↔ EC2 Private IP | Node IP → Pod IP (VPC subnet range) |
 | **Port mapping** | ALB:443 → EC2:8080 | NodePort:30080 → Container:8080 |
 | **Load balancing** | ALB (L7) | kube-proxy (iptables/IPVS L4) |
 | **Network namespace** | Single (host) | Separated (isolated per Pod) |
@@ -922,10 +922,10 @@ NLB → 클라이언트:
 # 1. Pod 찾기
 kubectl get pods -o wide
 # NAME                     READY   STATUS    IP            NODE
-# webapp-7d8f9c-abcd       1/1     Running   10.244.1.50   node-1
+# webapp-7d8f9c-abcd       1/1     Running   10.0.3.50   node-1
 
 # 2. Pod의 Network Namespace 확인
-kubectl exec webapp-7d8f9c-abcd -- cat /proc/1/ns/net
+kubectl exec webapp-7d8f9c-abcd -- readlink /proc/1/ns/net
 # net:[4026532456]
 
 # 3. 워커 노드에 SSH 접속 후 Pod Network Namespace에서 tcpdump
@@ -933,14 +933,14 @@ NODE_IP=$(kubectl get pod webapp-7d8f9c-abcd -o jsonpath='{.status.hostIP}')
 ssh ec2-user@$NODE_IP
 
 # Pod의 PID 찾기
-docker inspect --format '{{.State.Pid}}' $(docker ps | grep webapp | awk '{print $1}')
+sudo crictl inspect --output go-template --template '{{.info.pid}}' $(sudo crictl ps --name webapp -q)
 # 12345
 
 # nsenter로 Pod Network Namespace 진입
 sudo nsenter -t 12345 -n tcpdump -i eth0 -nn port 8080
 
 # 출력 예시:
-# 10.0.1.50.54321 > 10.244.1.50.8080: Flags [P.], seq 1:100, ack 1, win 502
+# 10.0.1.50.54321 > 10.0.3.50.8080: Flags [P.], seq 1:100, ack 1, win 502
 # GET /api/users HTTP/1.1
 ```
 
@@ -965,7 +965,7 @@ sudo iptables -t nat -L KUBE-SVC-ABC123 -n
 # KUBE-SEP-POD3 all -- 0.0.0.0/0 0.0.0.0/0
 
 sudo iptables -t nat -L KUBE-SEP-POD1 -n
-# DNAT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp to:10.244.1.50:8080
+# DNAT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp to:10.0.3.50:8080
 ```
 
 #### Packet Path per CNI Plugin
@@ -975,10 +975,10 @@ sudo iptables -t nat -L KUBE-SEP-POD1 -n
 ip addr show eth0
 # eth0: <BROADCAST,MULTICAST,UP>
 #     inet 10.0.3.100/24 (Primary)
-#     inet 10.244.1.50/32 (Pod IP - Secondary)
+# The Pod IP (secondary IP) moves into the Pod namespace, so it does not appear on host eth0
 
 ip route show
-# 10.244.1.50 dev eth0 scope link
+# 10.0.3.50 dev eni1a2b3c4d5e6 scope link
 
 # Calico: IP-in-IP 터널링
 ip route show
@@ -987,9 +987,9 @@ ip route show
 # Cilium: eBPF 기반 (iptables 우회)
 cilium bpf lb list
 # 10.96.10.20:80 => 
-#   10.244.1.50:8080 (1/3)
-#   10.244.2.30:8080 (1/3)
-#   10.244.3.10:8080 (1/3)
+#   10.0.3.50:8080 (1/3)
+#   10.0.4.30:8080 (1/3)
+#   10.0.5.10:8080 (1/3)
 ```
 
 ---
@@ -1039,7 +1039,7 @@ Local:
 # 1. Service Endpoint 확인
 kubectl get endpoints webapp-service
 # NAME              ENDPOINTS
-# webapp-service    10.244.1.50:8080,10.244.2.30:8080
+# webapp-service    10.0.3.50:8080,10.0.4.30:8080
 
 # 2. kube-proxy 로그 확인
 kubectl logs -n kube-system kube-proxy-xxxx
@@ -1051,12 +1051,12 @@ kubectl debug webapp-7d8f9c-abcd -it --image=nicolaka/netshoot
 tcpdump -i eth0 -nn port 8080
 
 # 4. 노드에서 iptables NAT 추적
-sudo iptables -t nat -nvL | grep 10.244.1.50
+sudo iptables -t nat -nvL | grep 10.0.3.50
 # 패킷 카운터 확인 (pkts bytes)
 
 # 5. conntrack 테이블 확인
-sudo conntrack -L | grep 10.244.1.50
-# tcp 6 117 ESTABLISHED src=10.0.1.50 dst=10.244.1.50
+sudo conntrack -L | grep 10.0.3.50
+# tcp 6 117 ESTABLISHED src=10.0.1.50 dst=10.0.3.50
 ```
 
 ---
