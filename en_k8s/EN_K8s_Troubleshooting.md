@@ -315,10 +315,10 @@ kubectl get pods --all-namespaces -o json | \
 # 2. Delete the Pod first if it exists
 kubectl delete pod <pod-name>
 
-# 3. Remove PVC Finalizer
+# 3. Last resort, only if still stuck after the Pod is gone: remove PVC Finalizer
 kubectl patch pvc <pvc-name> -p '{"metadata":{"finalizers":null}}'
 
-# 4. Remove PV Finalizer
+# 4. Last resort: remove PV Finalizer
 kubectl patch pv <pv-name> -p '{"metadata":{"finalizers":null}}'
 ```
 

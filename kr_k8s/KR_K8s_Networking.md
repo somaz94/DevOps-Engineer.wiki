@@ -1,8 +1,6 @@
 # Kubernetes 네트워킹
 
-## 서비스 타입 & 네트워크 심화 (Q6, Q11-Q21)
-
-### Q6. Kubernetes Service Type & ExternalTrafficPolicy
+### 6. Kubernetes Service Type & ExternalTrafficPolicy
 
 #### Kubernetes Service Type
 
@@ -25,6 +23,8 @@ Kubernetes에서 서비스는 Pod 묶음과 그 Pod에 접근하는 방식을 �
 ---
 
 <br/>
+
+## 네트워크 심화 Q&A (Q11-Q21)
 
 ### Q11. 같은 노드 내 Pod 통신에서 ARP Proxy의 동작 원리는?
 - Pod의 veth pair는 호스트의 caliXXX 인터페이스와 연결되는데, caliXXX는 IP 없이 MAC 주소만 가진다. 
@@ -127,16 +127,7 @@ Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Ser
 <br/>
 
 ### Q21. 외부에서 Pod까지 전체 패킷 흐름을 단계별로 설명하세요.
-- ① **External Traffic** → Ingress Controller/LoadBalancer(AWS ELB, NLB, ALB) 진입 → 
-- ② **Service ClusterIP**(Virtual IP, Endpoints 관리) → 
-- ③ **kube-proxy**(iptables KUBE-SERVICES 체인, DNAT로 Pod IP 변환, IPVS 모드는 해시 테이블 사용) → 
-- ④ **CNI Network**(Calico/Flannel이 라우팅, 같은 노드는 veth pair + ARP Proxy) → 
-- ⑤ **Overlay Network**(다른 노드는 VXLAN/IPIP 캡슐화, 터널링 인터페이스) → 
-- ⑥ **Pod Container Port** 도착. 디버깅: kubectl logs, tcpdump, iptables-save, Endpoints 확인, NetworkPolicy 검증.
-
-> **💡 용어 설명**: 
-> - 위 답변에 나온 네트워크 용어: ClusterIP, Endpoints, DNAT, IPVS, CNI, veth pair, ARP Proxy, Overlay Network, VXLAN, IPIP, 캡슐화, NetworkPolicy 등
-> - 상세한 설명은 **[주요 용어 통합 정리 > 네트워킹](KR_쿠버네티스#네트워킹)** 섹션을 참고하세요.
+- 외부 → Pod 6단계 패킷 흐름과 단계별 디버깅은 [19. Kubernetes Network Packet Flow](#19-kubernetes-network-packet-flow-외부--클러스터)에 정리했다.
 
 <br/>
 
@@ -654,14 +645,7 @@ kubectl exec -it my-pod -- ip addr show
 
 #### 전체 패킷 흐름 요약
 
-1. **External Traffic** → Ingress/LoadBalancer로 진입
-2. **Ingress/LoadBalancer** → Service ClusterIP로 라우팅
-3. **Service (Virtual IP)** → kube-proxy가 인식
-4. **kube-proxy** → iptables/IPVS 규칙으로 Pod IP로 DNAT 변환
-5. **CNI Network** → Pod가 있는 노드로 패킷 전달 (필요시 Overlay Network)
-6. **Pod Container Port** → 최종 목적지 도착
-
-이 흐름을 이해하면 Kubernetes 네트워킹 문제를 단계별로 디버깅할 수 있으며, 각 단계에서 발생할 수 있는 문제를 빠르게 파악할 수 있다.
+외부 → Pod 전체 흐름은 위 [패킷 흐름 단계](#패킷-흐름-단계) 다이어그램과 1~5단계 설명에 정리했다. 이 흐름을 이해하면 Kubernetes 네트워킹 문제를 단계별로 디버깅할 수 있으며, 각 단계에서 발생할 수 있는 문제를 빠르게 파악할 수 있다.
 
 #### Reference
 

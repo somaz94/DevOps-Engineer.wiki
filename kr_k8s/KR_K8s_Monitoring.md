@@ -1,6 +1,6 @@
-# Kubernetes 모니터링 & 옵저버빌리티 (Q41-Q45)
+# Kubernetes 모니터링 & 관측성 (Q41-Q45)
 
-## 모니터링 & 옵저버빌리티 (41~45번)
+## 모니터링 & 관측성 (41~45번)
 
 <br/>
 
@@ -220,7 +220,7 @@ spec:
 - Elasticsearch로 인덱싱한 뒤 Kibana로 시각화한다
 - 또는 Grafana Loki + LogQL로 쿼리한다
 
-**Kubernetes Event Exporter → S3:**
+**Fluentd/Fluent Bit → S3:**
 
 - Fluentd/Fluent Bit로 Events를 JSON 형태로 S3에 저장한다
 - Athena로 쿼리하여 비용 효율적으로 분석한다

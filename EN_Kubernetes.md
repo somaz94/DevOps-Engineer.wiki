@@ -99,7 +99,9 @@ A summary of Kubernetes concepts for DevOps engineers. Click each link for full 
 
 ## Q&A List
 
-### Q1-Q3: Kubernetes Basics
+`Concept N` refers to the `### N.` concept section on each page, and `QN` refers to the interview Q&A number. The two numbering schemes are independent.
+
+### Concepts 1-3 · Q1-Q10: Kubernetes Basics
 
 Covers why Kubernetes is used (orchestration, scaling, HA, self-healing), the roles of control plane and node components, and the full Pod creation flow from API Server → etcd → Scheduler → kubelet → Container Runtime.
 
@@ -107,7 +109,7 @@ Covers why Kubernetes is used (orchestration, scaling, HA, self-healing), the ro
 
 ---
 
-### Q4-Q5, Q11, Q13: RBAC, Security & Service Account
+### Concepts 4-5, 11, 13 · Q36-Q40: RBAC, Security & Service Account
 
 Explains the API Group structure (core vs named groups), RBAC with Role/ClusterRole/RoleBinding, Secret management, Pod Security contexts and capabilities, and how ServiceAccounts authenticate with the API server using tokens.
 
@@ -115,7 +117,7 @@ Explains the API Group structure (core vs named groups), RBAC with Role/ClusterR
 
 ---
 
-### Q6, Q11-Q21: Service Types & Advanced Networking
+### Concepts 6, 19 · Q11-Q21: Service Types & Advanced Networking
 
 Describes Service types (ClusterIP, NodePort, LoadBalancer, ExternalName), ExternalTrafficPolicy (Cluster vs Local), ARP Proxy in same-node Pod communication, VXLAN encapsulation, iptables vs IPVS performance, kube-proxy chain structure, CoreDNS caching and ndots, Calico BGP and Route Reflectors, mTLS without Service Mesh, Ingress Controller comparison (NGINX/Traefik/Istio), AWS LoadBalancer Controller, source IP preservation, full packet flow, CNI Plugin IPAM, sidecar proxy iptables, MTU mismatch, NodePort SNAT, and Dual-Stack (IPv4/IPv6) configuration.
 
@@ -123,7 +125,7 @@ Describes Service types (ClusterIP, NodePort, LoadBalancer, ExternalName), Exter
 
 ---
 
-### Q7: Persistent Volumes & Storage
+### Concept 7: Persistent Volumes & Storage
 
 Covers the PV/PVC binding lifecycle, StorageClass dynamic provisioning, CSI drivers, access modes (RWO/ROX/RWX), reclaim policies (Retain/Delete), and volume snapshots.
 
@@ -131,7 +133,7 @@ Covers the PV/PVC binding lifecycle, StorageClass dynamic provisioning, CSI driv
 
 ---
 
-### Q8-Q10, Q12, Q14-Q15: Workloads & Scheduling
+### Concepts 8-10, 12, 14-15 · Q26-Q28: Workloads & Scheduling
 
 Covers HPA/VPA/KEDA autoscaling, Liveness/Readiness/Startup Probe configuration, Affinity/Anti-Affinity/Taint/Toleration scheduling, the Operator pattern, CRD definitions, and Kubernetes Garbage Collection via Owner References and Finalizers.
 
@@ -139,9 +141,9 @@ Covers HPA/VPA/KEDA autoscaling, Liveness/Readiness/Startup Probe configuration,
 
 ---
 
-### Q16-Q18: Operations & Deployment
+### Concepts 16-18 · Q22-Q25, Q29-Q30, Q51-Q53: Operations & Deployment
 
-Explains Graceful Shutdown (SIGTERM → preStop hook → terminationGracePeriodSeconds → SIGKILL), imagePullPolicy behavior (Always/IfNotPresent/Never), and deployment strategies including RollingUpdate, Recreate, Blue-Green, and Canary.
+Explains Graceful Shutdown (SIGTERM → preStop hook → terminationGracePeriodSeconds → SIGKILL), imagePullPolicy behavior (Always/IfNotPresent/Never), and deployment strategies including RollingUpdate, Recreate, Blue-Green, and Canary. Includes the real-case Q&A (Q51-Q53): reclaiming nodes on ALB + Karpenter, measuring Graceful Shutdown timing values, and blue-green deploy 503s.
 
 → [Details](EN_K8s_Operations)
 

@@ -148,7 +148,7 @@ spec:
 
 ---
 
-## 인프라 운영 Q&A (Q22-Q30)
+## 인프라 운영 Q&A (Q22-Q25, Q29-Q30)
 
 ### Q22. etcd의 Compaction과 Defragmentation을 자동화하는 방법은?
 etcd는 revision 기반 MVCC로 모든 변경 이력을 저장하여 디스크가 증가한다. Compaction은 오래된 revision을 삭제하고, Defragmentation은 실제 디스크 공간을 회수한다. 
@@ -221,7 +221,9 @@ Karpenter는 Pod 요구사항(CPU, 메모리, GPU)을 보고 최적의 인스턴
 
 ---
 
-### Q31. (실전) ALB + Karpenter 환경에서 `rollout restart` 후 노드가 회수되지 않는 문제를 어떻게 해결했나?
+## 실전 사례 Q&A (Q51-Q53)
+
+### Q51. (실전) ALB + Karpenter 환경에서 `rollout restart` 후 노드가 회수되지 않는 문제를 어떻게 해결했나?
 
 > 한 줄 답: **단일 버그가 아니라 NodePool 정책·배포 전략·리소스 request 3가지 설정의 상호작용이 원인이었고, ALB 등록/해제의 양 끝을 막아 무중단을 지키면서 잉여 노드를 회수했다.**
 
@@ -265,9 +267,9 @@ Karpenter는 Pod 요구사항(CPU, 메모리, GPU)을 보고 최적의 인스턴
 
 ---
 
-### Q32. (실전) Graceful Shutdown의 `preStop` / `grace` / ALB `dereg` 세 시간 값을 어떻게 측정해서 정하고, 정한 값이 맞는지 어떻게 검증했나?
+### Q52. (실전) Graceful Shutdown의 `preStop` / `grace` / ALB `dereg` 세 시간 값을 어떻게 측정해서 정하고, 정한 값이 맞는지 어떻게 검증했나?
 
-> 한 줄 답: **세 숫자는 감이 아니라 측정으로 정한다 — ⓐ ALB deregistration_delay가 preStop의 하한, ⓑ·ⓒ 앱의 SIGTERM 반응·drain(p99)이 grace의 하한이다. 정한 뒤에는 구간을 독립적으로 검증하고 최종 합격선은 "롤링 중 502 = 0"이다.** (Q31이 *왜* 막는지라면, Q32는 *몇 초로* 막는지를 측정·검증한다.)
+> 한 줄 답: **세 숫자는 감이 아니라 측정으로 정한다 — ⓐ ALB deregistration_delay가 preStop의 하한, ⓑ·ⓒ 앱의 SIGTERM 반응·drain(p99)이 grace의 하한이다. 정한 뒤에는 구간을 독립적으로 검증하고 최종 합격선은 "롤링 중 502 = 0"이다.** (Q51이 *왜* 막는지라면, Q52는 *몇 초로* 막는지를 측정·검증한다.)
 
 **① 종료 순서와 역산 공식**
 
@@ -361,9 +363,9 @@ t=60   grace 만료 → SIGKILL
 
 ---
 
-### Q33. (실전) blue-green Argo Rollout이 앱은 정상인데 배포마다 ELB 503을 냈다 — 원인과 해결은?
+### Q53. (실전) blue-green Argo Rollout이 앱은 정상인데 배포마다 ELB 503을 냈다 — 원인과 해결은?
 
-> 한 줄 답: **503은 앱이 아니라 ALB가 직접 낸 것이었다(ELB 5xx > 0 인데 Target 5xx = 0). blue-green의 all-at-once active 타깃그룹 스왑이 순간적으로 healthy 타깃 0을 만들었기 때문이다. stepless canary(`maxSurge:1` / `maxUnavailable:0`, trafficRouting 없음)로 바꾸면 ready가 desired 밑으로 안 내려가 active TG가 절대 0-healthy가 되지 않는다 → 503 레이스 소멸.** (Q31·Q32가 개별 파드 교체를 안전하게 만든다면, Q33은 *교체의 연속(sequence)*이 타깃그룹을 비우지 않게 만든다.)
+> 한 줄 답: **503은 앱이 아니라 ALB가 직접 낸 것이었다(ELB 5xx > 0 인데 Target 5xx = 0). blue-green의 all-at-once active 타깃그룹 스왑이 순간적으로 healthy 타깃 0을 만들었기 때문이다. stepless canary(`maxSurge:1` / `maxUnavailable:0`, trafficRouting 없음)로 바꾸면 ready가 desired 밑으로 안 내려가 active TG가 절대 0-healthy가 되지 않는다 → 503 레이스 소멸.** (Q51·Q52가 개별 파드 교체를 안전하게 만든다면, Q53은 *교체의 연속(sequence)*이 타깃그룹을 비우지 않게 만든다.)
 
 **① 장애를 국소화하는 신호 (ALB vs 앱)**
 
@@ -439,7 +441,7 @@ strategy:
 | `HTTPCode_ELB_5XX_Count` | 전 구간 **0** |
 | `HTTPCode_Target_5XX_Count` | **0** |
 
-뉘앙스: **restart**는 같은 ReplicaSet에서 파드를 재생성(delete-then-recreate)하므로 ready가 1까지 dip 가능 — 하지만 종료 중 파드가 draining 동안 계속 서빙(preStop > dereg, Q32)이라 503은 없다. **새 이미지 배포**는 *새* ReplicaSet 파드를 surge하며 `maxUnavailable:0`을 엄격 적용해 ready가 아예 desired 밑으로 안 내려간다.
+뉘앙스: **restart**는 같은 ReplicaSet에서 파드를 재생성(delete-then-recreate)하므로 ready가 1까지 dip 가능 — 하지만 종료 중 파드가 draining 동안 계속 서빙(preStop > dereg, Q52)이라 503은 없다. **새 이미지 배포**는 *새* ReplicaSet 파드를 surge하며 `maxUnavailable:0`을 엄격 적용해 ready가 아예 desired 밑으로 안 내려간다.
 
 **⑦ 결론**
 - ELB 5xx 상승 + Target 5xx 평탄 = LB가 healthy 타깃을 못 찾은 것이지 앱 실패가 아니다.

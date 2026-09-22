@@ -220,7 +220,7 @@ spec:
 - Index with Elasticsearch and visualize with Kibana
 - Or use Grafana Loki + LogQL for queries
 
-**Kubernetes Event Exporter → S3:**
+**Fluentd/Fluent Bit → S3:**
 
 - Store Events as JSON to S3 via Fluentd/Fluent Bit
 - Query with Athena — cost-effective

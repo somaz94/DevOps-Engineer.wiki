@@ -1,10 +1,6 @@
 # Kubernetes Networking
 
-## Service Types & Advanced Networking (Q6, Q11-Q21)
-
-<br/>
-
-### Q6. Kubernetes Service Type & ExternalTrafficPolicy
+### 6. Kubernetes Service Type & ExternalTrafficPolicy
 
 #### Kubernetes Service Type
 
@@ -27,6 +23,8 @@ The main Service Types include:
 ---
 
 <br/>
+
+## Advanced Networking Q&A (Q11-Q21)
 
 ### Q11. How does ARP Proxy work in same-node Pod communication?
 
@@ -146,16 +144,7 @@ When using `externalTrafficPolicy: Local`, configure Anti-Affinity to distribute
 
 ### Q21. Explain the full packet flow from external client to Pod step-by-step.
 
-1. **External Traffic** → Ingress Controller / LoadBalancer (AWS ELB, NLB, ALB)
-2. **Service ClusterIP** (Virtual IP, Endpoints management)
-3. **kube-proxy** (iptables `KUBE-SERVICES` chain, DNAT to Pod IP; IPVS mode uses hash table)
-4. **CNI Network** (Calico/Flannel routing; same-node uses veth pair + ARP Proxy)
-5. **Overlay Network** (different node uses VXLAN/IPIP encapsulation, tunneling interface)
-6. **Pod Container Port** reached
-
-**Debugging**: `kubectl logs`, `tcpdump`, `iptables-save`, check Endpoints, validate NetworkPolicy.
-
-> **Key Terms**: ClusterIP, Endpoints, DNAT, IPVS, CNI, veth pair, ARP Proxy, Overlay Network, VXLAN, IPIP, encapsulation, NetworkPolicy — refer to the **[Networking](EN_Kubernetes#networking)** glossary section for detailed explanations.
+The six-stage external → Pod packet flow and per-stage debugging are covered in [19. Kubernetes Network Packet Flow](#19-kubernetes-network-packet-flow-external--cluster).
 
 <br/>
 
@@ -704,14 +693,7 @@ kubectl exec -it my-pod -- ip addr show
 
 #### Full Packet Flow Summary
 
-1. **External Traffic** → enters via Ingress/LoadBalancer
-2. **Ingress/LoadBalancer** → routes to the Service ClusterIP
-3. **Service (Virtual IP)** → recognized by kube-proxy
-4. **kube-proxy** → DNAT to the Pod IP via iptables/IPVS rules
-5. **CNI Network** → delivers the packet to the node hosting the Pod (via the Overlay Network if needed)
-6. **Pod Container Port** → arrives at the final destination
-
-Understanding this flow lets you systematically debug Kubernetes networking issues and quickly identify problems that can occur at each stage.
+The full external → Pod flow is the [Packet Flow Stages](#packet-flow-stages) diagram together with stages 1–5 above. Understanding this flow lets you systematically debug Kubernetes networking issues and quickly identify problems that can occur at each stage.
 
 #### Reference
 

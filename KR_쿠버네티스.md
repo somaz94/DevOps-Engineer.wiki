@@ -110,7 +110,9 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 
 ## Q&A 목록
 
-### Q1-Q3: 기본 개념
+`개념 N`은 각 페이지의 `### N.` 개념 설명 섹션을, `QN`은 면접 Q&A 번호를 가리킨다. 두 번호 체계는 서로 독립이다.
+
+### 개념 1-3 · Q1-Q10: 기본 개념
 
 쿠버네티스를 사용하는 이유(오케스트레이션, 확장, 고가용성, 자가 치유), Control Plane·Node 구성요소의 역할, 그리고 API Server → etcd → Scheduler → kubelet → Container Runtime으로 이어지는 Pod 생성 전체 흐름을 다룬다. 핵심 개념 면접 Q&A(Q1-Q10) 요약도 함께 정리한다.
 
@@ -118,7 +120,7 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 
 ---
 
-### Q4-Q5, Q11, Q13: RBAC · 보안 · Service Account
+### 개념 4-5, 11, 13 · Q36-Q40: RBAC · 보안 · Service Account
 
 API Group 구조(Core vs Named), Role/ClusterRole/RoleBinding 기반 RBAC, Secret 관리, Pod 보안 컨텍스트와 Capability, ServiceAccount의 토큰 기반 API 서버 인증을 설명한다. PSS/PSA, NetworkPolicy Egress, IRSA, 이미지 보안 스캔, Sealed Secrets vs External Secrets Operator 등 심화 보안 Q&A(Q36-Q40)를 포함한다.
 
@@ -126,7 +128,7 @@ API Group 구조(Core vs Named), Role/ClusterRole/RoleBinding 기반 RBAC, Secre
 
 ---
 
-### Q6, Q11-Q21: 서비스 타입 & 네트워크 심화
+### 개념 6, 19 · Q11-Q21: 서비스 타입 & 네트워크 심화
 
 Service 타입(ClusterIP/NodePort/LoadBalancer/ExternalName)과 ExternalTrafficPolicy부터, 같은 노드 내 ARP Proxy, VXLAN 캡슐화, iptables vs IPVS, kube-proxy DNAT/SNAT 체인, CoreDNS·ndots, Calico BGP, mTLS, Ingress Controller 비교(NGINX/Traefik/Istio), CNI IPAM, MTU 불일치, NodePort SNAT, Dual-Stack, 외부→Pod 전체 패킷 흐름까지 네트워크 내부 동작을 심층 분석한다.
 
@@ -134,7 +136,7 @@ Service 타입(ClusterIP/NodePort/LoadBalancer/ExternalName)과 ExternalTrafficP
 
 ---
 
-### Q7: PV & 스토리지
+### 개념 7: PV & 스토리지
 
 PV/PVC 바인딩 생명주기, StorageClass 동적 프로비저닝, CSI 드라이버, 접근 모드(RWO/ROX/RWX), Reclaim Policy(Retain/Delete), 볼륨 유형(블록/파일/오브젝트, hostPath/emptyDir)을 다룬다.
 
@@ -142,7 +144,7 @@ PV/PVC 바인딩 생명주기, StorageClass 동적 프로비저닝, CSI 드라�
 
 ---
 
-### Q8-Q10, Q12, Q14-Q15: 워크로드 & 스케줄링
+### 개념 8-10, 12, 14-15 · Q26-Q28: 워크로드 & 스케줄링
 
 HPA/VPA/CA 오토스케일링, Liveness/Readiness/Startup Probe 구성, Affinity/Anti-Affinity/Taint/Toleration 스케줄링, Operator 패턴, CRD 정의, Owner Reference·Finalizer 기반 Garbage Collection을 다룬다. StatefulSet·CronJob·DaemonSet 운영 Q&A를 함께 정리한다.
 
@@ -150,9 +152,9 @@ HPA/VPA/CA 오토스케일링, Liveness/Readiness/Startup Probe 구성, Affinity
 
 ---
 
-### Q16-Q18: 운영 & 배포
+### 개념 16-18 · Q22-Q25, Q29-Q30, Q51-Q53: 운영 & 배포
 
-Graceful Shutdown(SIGTERM → preStop Hook → terminationGracePeriodSeconds → SIGKILL), imagePullPolicy(Always/IfNotPresent/Never), 배포 전략(RollingUpdate/Recreate)을 설명한다. etcd Compaction·Defragmentation, Control Plane HA, PDB, QoS·OOMKilled, Cluster Autoscaler vs Karpenter, Admission Webhook, API Priority & Fairness 등 인프라 운영 Q&A(Q22-Q30)를 포함한다.
+Graceful Shutdown(SIGTERM → preStop Hook → terminationGracePeriodSeconds → SIGKILL), imagePullPolicy(Always/IfNotPresent/Never), 배포 전략(RollingUpdate/Recreate)을 설명한다. etcd Compaction·Defragmentation, Control Plane HA, PDB, QoS·OOMKilled, Cluster Autoscaler vs Karpenter, Admission Webhook, API Priority & Fairness 등 인프라 운영 Q&A(Q22-Q25, Q29-Q30)와 ALB + Karpenter 노드 회수, Graceful Shutdown 시간 값 측정, blue-green 배포 503 등 실전 사례 Q&A(Q51-Q53)를 포함한다.
 
 → [상세 보기](KR_K8s_Operations)
 
@@ -166,7 +168,7 @@ CPU Throttling(CFS Quota), DNS 해석 지연(ndots=5), ImagePullBackOff·Private
 
 ---
 
-### Q41-Q45: 모니터링 & 옵저버빌리티
+### Q41-Q45: 모니터링 & 관측성
 
 Prometheus Service Discovery·relabel_configs, OpenTelemetry Collector 구성, Kubernetes Events 장기 보관, Metrics Server vs Custom Metrics API 비교, Grafana Dashboard as Code(Jsonnet) 등 클러스터 관측성 확보 전략을 다룬다.
 

@@ -149,7 +149,7 @@ spec:
 
 ---
 
-## Infrastructure Operations Q&A (Q22-Q30)
+## Infrastructure Operations Q&A (Q22-Q25, Q29-Q30)
 
 ### Q22. How do you automate etcd Compaction and Defragmentation?
 etcd stores all change history via revision-based MVCC, so its disk grows. Compaction deletes old revisions, and Defragmentation reclaims the actual disk space.
@@ -222,7 +222,9 @@ Karpenter looks at Pod requirements (CPU, memory, GPU) and immediately provision
 
 ---
 
-### Q31. (Real case) On ALB + Karpenter, how did you fix nodes never being reclaimed after `rollout restart`?
+## Real-Case Q&A (Q51-Q53)
+
+### Q51. (Real case) On ALB + Karpenter, how did you fix nodes never being reclaimed after `rollout restart`?
 
 > One-line answer: **It was not a single bug but the interaction of three settings (NodePool policy, deploy strategy, resource request); I guarded both ends of ALB register/deregister to stay zero-downtime while reclaiming the leftover node.**
 
@@ -266,9 +268,9 @@ Karpenter looks at Pod requirements (CPU, memory, GPU) and immediately provision
 
 ---
 
-### Q32. (Real case) How did you measure and set the three timing values (`preStop` / `grace` / ALB `dereg`) for Graceful Shutdown, and how did you verify them?
+### Q52. (Real case) How did you measure and set the three timing values (`preStop` / `grace` / ALB `dereg`) for Graceful Shutdown, and how did you verify them?
 
-> One-line answer: **The three numbers come from measurement, not intuition — ⓐ ALB deregistration_delay is the lower bound for preStop; ⓑ/ⓒ the app's SIGTERM behavior and drain (p99) are the lower bound for grace. After setting them you verify each window independently, and the final pass criterion is "0 × 502 during rollout".** (Q31 is *why* you guard each window; Q32 is *how many seconds* — measured and verified.)
+> One-line answer: **The three numbers come from measurement, not intuition — ⓐ ALB deregistration_delay is the lower bound for preStop; ⓑ/ⓒ the app's SIGTERM behavior and drain (p99) are the lower bound for grace. After setting them you verify each window independently, and the final pass criterion is "0 × 502 during rollout".** (Q51 is *why* you guard each window; Q52 is *how many seconds* — measured and verified.)
 
 **① Termination order and the back-calculation formula**
 
@@ -362,9 +364,9 @@ t=60   grace expires → SIGKILL
 
 ---
 
-### Q33. (Real case) A blue-green Argo Rollout threw ELB 503s on every deploy while the app was healthy — what caused it and how did you fix it?
+### Q53. (Real case) A blue-green Argo Rollout threw ELB 503s on every deploy while the app was healthy — what caused it and how did you fix it?
 
-> One-line answer: **The 503s came from the ALB itself (ELB 5xx > 0 while Target 5xx = 0), because blue-green's all-at-once active-target-group swap momentarily left the group with 0 healthy targets. Switching to a stepless canary (`maxSurge:1` / `maxUnavailable:0`, no trafficRouting) keeps ready ≥ desired, so the active TG is never 0-healthy — the 503 race is gone.** (Q31/Q32 make an individual pod swap safe; Q33 makes the *sequence* of swaps never empty the target group.)
+> One-line answer: **The 503s came from the ALB itself (ELB 5xx > 0 while Target 5xx = 0), because blue-green's all-at-once active-target-group swap momentarily left the group with 0 healthy targets. Switching to a stepless canary (`maxSurge:1` / `maxUnavailable:0`, no trafficRouting) keeps ready ≥ desired, so the active TG is never 0-healthy — the 503 race is gone.** (Q51/Q52 make an individual pod swap safe; Q53 makes the *sequence* of swaps never empty the target group.)
 
 **① The signal that localizes the fault (ALB vs app)**
 
@@ -440,7 +442,7 @@ Backward-compat when this is a **shared chart**: make `rollout.strategy` a switc
 | `HTTPCode_ELB_5XX_Count` | **0** across the whole window |
 | `HTTPCode_Target_5XX_Count` | **0** |
 
-Nuance: a **restart** recreates pods in the same ReplicaSet (delete-then-recreate), so ready can dip to 1 — but the draining pod keeps serving (preStop > dereg, Q32), so still no 503. A **new-image deploy** surges a *new* ReplicaSet pod with `maxUnavailable:0` strictly honored, so ready never drops below desired at all.
+Nuance: a **restart** recreates pods in the same ReplicaSet (delete-then-recreate), so ready can dip to 1 — but the draining pod keeps serving (preStop > dereg, Q52), so still no 503. A **new-image deploy** surges a *new* ReplicaSet pod with `maxUnavailable:0` strictly honored, so ready never drops below desired at all.
 
 **⑦ Conclusion**
 - ELB 5xx up + Target 5xx flat = the load balancer had no healthy target, not an app failure.
