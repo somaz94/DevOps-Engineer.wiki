@@ -118,7 +118,7 @@ Ingress로 ALB 생성 시 annotation으로 세밀한 제어가 가능하며, Ser
 | 지원 | 모든 HTTP 프록시 | NGINX, HAProxy, NLB |
 | 성능 | 약간의 오버헤드 | 오버헤드 거의 없음 |
 
-`externalTrafficPolicy: Local` 은 불균형 문제가 있으므로 Pod가 모든 노드에 고르게 분산되도록 Anti-Affinity 설정이 필요하다.
+`externalTrafficPolicy: Local`은 불균형 문제가 있으므로 Pod가 모든 노드에 고르게 분산되도록 Anti-Affinity 설정이 필요하다.
 
 > **💡 용어 설명**: 
 > - 네트워크 심화 질문(Q11-Q20)에 나온 용어: ARP Proxy, Overlay Network, VXLAN, IPIP, iptables, IPVS, CNI, Calico, BGP, CoreDNS, Ingress Controller, X-Forwarded-For, Proxy Protocol 등

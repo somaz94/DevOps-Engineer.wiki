@@ -77,7 +77,7 @@ spec:
                   number: 80
 ```
 
-- `service-a` 와 `service-b` 가 각각 ingress 그룹 `my-shared-group` 에 속하게 되며, `service-a` 가 `order` 10으로 우선 적용된다.
+- `service-a`와 `service-b`가 각각 ingress 그룹 `my-shared-group`에 속하게 되며, `service-a`가 `order` 10으로 우선 적용된다.
 
 #### Reference
 
@@ -97,7 +97,7 @@ spec:
 - 같은 수신 포트를 IngressGroup 안의 여러 Ingress가 정의하면 IngressGroup 순서(`group.order`)에 따라 적용된다.
 - 기본값: `listen-ports`를 지정하지 않으면 인증서가 없을 때는 `{"HTTP": 80}`, 인증서가 있을 때는 `{"HTTPS": 443}`이다.
 - 경고: 동일한 그룹 내에서는 중복된 로드 밸런서 포트를 가질 수 없다. (예외 : `alb.ingress.kubernetes.io/group.order: 10` 지정)
-- ALB가 그룹의 모든 Ingress에 대해 이러한 설정을 통합하므로 IngressGroup 내 하나의 Ingress에서 `listen-ports` 를 정의하는 것으로 충분하다.
+- ALB가 그룹의 모든 Ingress에 대해 이러한 설정을 통합하므로 IngressGroup 내 하나의 Ingress에서 `listen-ports`를 정의하는 것으로 충분하다.
 
 #### ssl-redirect
 
@@ -112,7 +112,7 @@ spec:
   - ALB의 IP 주소 유형을 `ipv4`(IPv4 전용) 또는 `dualstack`(IPv4·IPv6 모두)으로 지정한다.
   - Example: `alb.ingress.kubernetes.io/ip-address-type: ipv4 or dualstack`
   - ipv4: ALB가 IPv4 주소만 사용하며, IPv4 트래픽만 처리한다.
-  - dualstack: ALB가 IPv4 및 IPv6 트래픽을 모두 지원할 수 있다. `dualstack` 으로 설정된 경우 ALB는 IPv4 및 IPv6 주소를 갖게 되어 두 주소 유형 모두에서 트래픽을 라우팅할 수 있다.
+  - dualstack: ALB가 IPv4 및 IPv6 트래픽을 모두 지원할 수 있다. `dualstack`으로 설정된 경우 ALB는 IPv4 및 IPv6 주소를 갖게 되어 두 주소 유형 모두에서 트래픽을 라우팅할 수 있다.
 - `alb.ingress.kubernetes.io/customer-owned-ipv4-pool`
   - Outpost 환경을 사용할 때 ALB에 대한 고객 소유 IPv4 주소 풀을 지정한다.
   - 경고: 이 어노테이션은 변경할 수 없다. 값을 바꾸거나 제거하려면 Ingress를 다시 생성해야 한다.
@@ -265,19 +265,19 @@ spec:
   - 지정한 IP 범위(CIDR)에서만 ALB에 접속할 수 있게 한다.
   - 비공개 애플리케이션이나 내부 리소스를 특정 IP 대역에만 열어 둘 때 특히 유용하다.
   - Ingress가 IngressGroup의 일부인 경우 `inbound-cidrs` 어노테이션은 그룹의 모든 Ingress 리소스에 적용된다.
-  - 그러나 `inbound-cidrs` 은 해당 Ingress에 정의된 포트에만 적용된다.
-  - 따라서 여러 인그레스가 동일한 수신 포트를 공유하는 경우 충돌을 방지하려면 해당 인그레스 중 하나에만 `inbound-cidrs` 을 정의해야 한다.
+  - 그러나 `inbound-cidrs`은 해당 Ingress에 정의된 포트에만 적용된다.
+  - 따라서 여러 인그레스가 동일한 수신 포트를 공유하는 경우 충돌을 방지하려면 해당 인그레스 중 하나에만 `inbound-cidrs`을 정의해야 한다.
   - Ingress에서 `alb.ingress.kubernetes.io/security-groups`을 지정하면 inbound-cidrs 어노테이션이 무시된다.
   - `inbound-cidrs` 어노테이션을 지정하지 않은 경우:
     - ALB의 **IPAddressType** 이 ipv4로 설정된 경우 0.0.0.0/0 (모든 IPv4 주소)가 허용된다.
     - ALB의 **IPAddressType** 이 dualstack으로 설정된 경우 0.0.0.0/0 및 ::/0 (모든 IPv4 및 IPv6 주소)가 허용된다.
 - `alb.ingress.kubernetes.io/security-groups`
   - 로드밸런서에 연결할 보안 그룹을 지정한다.
-  - 해당 annotation이 없으면 컨트롤러가 자동으로 하나의 보안 그룹을 생성하고 보안 그룹이 로드밸런서에 연결되며 `inbound-cidrs` 과 `security-group-prefix-lists` 에 `listen-ports` 액세스를 허용한다. 또한 컨트롤러가 Node/Pod 보안 그룹에 이 보안 그룹에서 오는 인바운드 트래픽을 허용하는 규칙을 추가한다.
+  - 해당 annotation이 없으면 컨트롤러가 자동으로 하나의 보안 그룹을 생성하고 보안 그룹이 로드밸런서에 연결되며 `inbound-cidrs`과 `security-group-prefix-lists`에 `listen-ports` 액세스를 허용한다. 또한 컨트롤러가 Node/Pod 보안 그룹에 이 보안 그룹에서 오는 인바운드 트래픽을 허용하는 규칙을 추가한다.
   - Example: `alb.ingress.kubernetes.io/security-groups: sg-xxxx, nameOfSg1, nameOfSg2`
 - `alb.ingress.kubernetes.io/manage-backend-security-group-rules`
   - 보안 그룹을 지정할 때 트래픽 액세스를 위해 컨트롤러가 Node/Pod에 보안 그룹 규칙을 구성할지 여부를 지정한다.
-  - `alb.ingress.kubernetes.io/security-groups` 을 통해 보안 그룹을 지정한 경우에만 적용된다.
+  - `alb.ingress.kubernetes.io/security-groups`을 통해 보안 그룹을 지정한 경우에만 적용된다.
   - Example: `alb.ingress.kubernetes.io/manage-backend-security-group-rules: "true"`
 
 #### Reference

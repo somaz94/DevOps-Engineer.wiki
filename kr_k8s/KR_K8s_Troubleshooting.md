@@ -11,7 +11,7 @@
 #### 해결: 
 - ① Limits를 제거하거나 충분히 높게 설정(Guaranteed QoS 필요 없으면) → 
 - ② CPU Requests만 설정하여 스케줄링 보장 → 
-- ③ `--cpu-cfs-quota=false` 로 Quota 비활성화(비권장). 
+- ③ `--cpu-cfs-quota=false`로 Quota 비활성화(비권장). 
 - Java 애플리케이션은 `-XX:ActiveProcessorCount`로 JVM이 인식하는 CPU 개수를 조정한다. Requests는 실제 평균 사용량, Limits는 spike 허용 범위로 설정한다.
 
 <br/>

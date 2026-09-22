@@ -226,10 +226,10 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 
 
 ### Q5. PV Reclaim Policy와 Storage Class의 Volume Binding Mode를 설명하세요.
-- `Reclaim Policy` 는 PVC 삭제 후 PV 처리 방식이다. 
+- `Reclaim Policy`는 PVC 삭제 후 PV 처리 방식이다. 
 - `Retain` (수동 정리, 데이터 보존), Delete(자동 삭제, 동적 프로비저닝 기본값), Recycle(Deprecated, 기본 삭제 후 재사용). 
-- `Volume Binding Mode` 는 Immediate(PVC 생성 즉시 바인딩)와 WaitForFirstConsumer(Pod 스케줄링 후 바인딩, 토폴로지 제약 고려)가 있다. 
-- `WaitForFirstConsumer` 는 멀티 AZ 환경에서 Pod와 같은 AZ에 볼륨을 생성하여 성능을 최적화한다.
+- `Volume Binding Mode`는 Immediate(PVC 생성 즉시 바인딩)와 WaitForFirstConsumer(Pod 스케줄링 후 바인딩, 토폴로지 제약 고려)가 있다. 
+- `WaitForFirstConsumer`는 멀티 AZ 환경에서 Pod와 같은 AZ에 볼륨을 생성하여 성능을 최적화한다.
 
 
 ### Q6. HPA의 메트릭 타입과 스케일링 알고리즘을 설명하세요.

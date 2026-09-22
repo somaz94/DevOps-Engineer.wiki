@@ -117,7 +117,7 @@ spec:
 
 ## Headless Service
 
-`clusterIP: None` 으로 설정하면 VIP 없이 Pod IP를 직접 반환.
+`clusterIP: None`으로 설정하면 VIP 없이 Pod IP를 직접 반환.
 
 ```yaml
 apiVersion: v1

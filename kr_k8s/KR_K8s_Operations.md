@@ -76,7 +76,7 @@ graph LR
 
 > 한 줄 답: **`Always`는 매번 레지스트리에서 pull, `IfNotPresent`는 로컬 캐시 우선, `Never`는 로컬 이미지만 사용한다. 태그가 `:latest`거나 생략되면 기본값이 `Always`, 그 외 고정 태그면 `IfNotPresent`가 기본이다.**
 
-Kubernetes에서 `imagePullPolicy` 는 컨테이너 이미지를 레지스트리에서 언제, 어떻게 가져올지 정하는 설정이다. Pod 스펙의 컨테이너마다 지정하며, 레지스트리에서 새로 받을지 노드에 캐시된 이미지를 쓸지를 이 값으로 결정한다. 세 가지 주요 `imagePullPolicy` 값이 있다.
+Kubernetes에서 `imagePullPolicy`는 컨테이너 이미지를 레지스트리에서 언제, 어떻게 가져올지 정하는 설정이다. Pod 스펙의 컨테이너마다 지정하며, 레지스트리에서 새로 받을지 노드에 캐시된 이미지를 쓸지를 이 값으로 결정한다. 세 가지 주요 `imagePullPolicy` 값이 있다.
 
 - Always
 - IfNotPresent
@@ -100,7 +100,7 @@ Kubernetes에서 `imagePullPolicy` 는 컨테이너 이미지를 레지스트리
 #### 기본 설정
 
 - `latest` 태그 사용: 태그가 `latest`이거나 생략되면 Kubernetes는 `imagePullPolicy` 기본값을 `Always`로 설정한다.
-- 다른 태그 지정: `latest`가 아닌 태그를 지정하면 Kubernetes는 기본적으로 `IfNotPresent` 로 설정된다.
+- 다른 태그 지정: `latest`가 아닌 태그를 지정하면 Kubernetes는 기본적으로 `IfNotPresent`로 설정된다.
 
 ---
 
@@ -172,8 +172,8 @@ Prometheus로 `etcd_mvcc_db_total_size_in_bytes` 모니터링한다.
 
 ### Q23. Pod Disruption Budget(PDB)의 실무 설정 전략은?
 - PDB는 자발적 중단(voluntary disruption) 시 최소 가용 Pod 수를 보장한다. 
-- minAvailable vs maxUnavailable: `minAvailable=2` 는 항상 2개 이상 유지, `maxUnavailable=1` 은 최대 1개만 중단 허용. 
-- 중요 서비스는 `minAvailable=replicas-1` 로 설정하여 최소한의 중단만 허용한다. Drain 중 PDB 위반 시 Pod가 eviction되지 않아 Drain이 block된다. 
+- minAvailable vs maxUnavailable: `minAvailable=2`는 항상 2개 이상 유지, `maxUnavailable=1`은 최대 1개만 중단 허용. 
+- 중요 서비스는 `minAvailable=replicas-1`로 설정하여 최소한의 중단만 허용한다. Drain 중 PDB 위반 시 Pod가 eviction되지 않아 Drain이 block된다. 
 - 이때 `--disable-eviction` 옵션으로 강제 삭제하거나, PDB를 임시로 수정한다. 클러스터 업그레이드 시 PDB를 고려하여 노드를 순차적으로 Drain한다.
 
 
@@ -252,7 +252,7 @@ Karpenter는 Pod 요구사항(CPU, 메모리, GPU)을 보고 최적의 인스턴
 - `grace − preStop(25) ≥ 앱 종료시간` → SIGTERM 후 정리 여유.
 
 **⑥ 근본 예방**
-- NodePool을 `WhenEmptyOrUnderutilized + consolidateAfter: 5m` 로 전환(잉여 노드 능동 회수, 5m은 churn 방지 여유).
+- NodePool을 `WhenEmptyOrUnderutilized + consolidateAfter: 5m`로 전환(잉여 노드 능동 회수, 5m은 churn 방지 여유).
 - memory request 2Gi → 512Mi 적정화 → bin-packing 개선으로 straddle 자체를 줄임.
 
 **⑦ 검증 (꼬리질문 대비)**
@@ -283,7 +283,7 @@ preStop sleep   ≥ ALB deregistration_delay (+ 여유)   ← 새 요청 유입�
 grace           > preStop + 앱 자체 drain(p99) + 여유   ← in-flight 마저 처리
 ```
 
-전제: ingress에 `target-type: ip` + `deregistration_delay` 가 선행돼야 성립한다.
+전제: ingress에 `target-type: ip` + `deregistration_delay`가 선행돼야 성립한다.
 
 **② 설정값을 정하기 위한 측정 (배포 전)**
 
@@ -373,7 +373,7 @@ t=60   grace 만료 → SIGKILL
 | `HTTPCode_Target_5XX_Count` | 0 | **백엔드 파드는** 5xx를 낸 적 없음 |
 | `RequestCount` | ~200/min, 평탄 | 과부하 아님 — 정상 트래픽 |
 
-ELB 5xx > 0 인데 Target 5xx = 0 이면, 그 순간 ALB가 **라우팅할 healthy 타깃이 없었다**는 뜻 — 앱이 낸 5xx가 아니다. 게다가 **비결정적**이었다(한 배포는 22×503, 다음은 0×) → 정적 오설정이 아니라 **레이스**의 지문.
+ELB 5xx > 0 인데 Target 5xx = 0이면, 그 순간 ALB가 **라우팅할 healthy 타깃이 없었다**는 뜻 — 앱이 낸 5xx가 아니다. 게다가 **비결정적**이었다(한 배포는 22×503, 다음은 0×) → 정적 오설정이 아니라 **레이스**의 지문.
 
 **② blue-green이 0-healthy로 레이스하는 이유**
 

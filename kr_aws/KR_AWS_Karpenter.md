@@ -42,7 +42,7 @@
 
 > AWS가 스팟 회수 약 2분 전 보내는 경고를 **SQS + EventBridge**로 받아 미리 graceful drain.
 
-- `aws_sqs_queue "Karpenter-<cluster>"` 를 컨트롤러가 폴링. 큐 정책은 `events/sqs.amazonaws.com`에 SendMessage 허용, non-TLS(`aws:SecureTransport=false`) 거부.
+- `aws_sqs_queue "Karpenter-<cluster>"`를 컨트롤러가 폴링. 큐 정책은 `events/sqs.amazonaws.com`에 SendMessage 허용, non-TLS(`aws:SecureTransport=false`) 거부.
 - EventBridge 규칙 5종 → 큐: Spot Interruption Warning / Rebalance Recommendation / Instance State-change / AWS Health Event / Capacity Reservation Interruption.
 - 이벤트 발생 시 컨트롤러가 곧 사라질 노드를 cordon + drain → 파드를 멀쩡한 노드로 이전. CI를 스팟에서 안심하고 돌릴 수 있는 근거.
 

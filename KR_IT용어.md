@@ -43,8 +43,8 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 - **RCA (Root Cause Analysis)**: 근본 원인 분석 — 5 Whys, Fishbone, Fault Tree
 - **Blameless Postmortem**: 무비난 포스트모텀 — 사람이 아닌 시스템의 결함을 찾는 문화
 - **SLI / SLO / SLA**: 서비스 수준 지표 / 목표 / 계약 — 측정값 / 내부 목표 / 외부 약속
-- **Error Budget**: 오류 예산 — 100% − SLO 의 여유 분량 (허용된 다운타임)
-- **Percentile (p50 / p95 / p99)**: 응답 시간 분위수 — p95 는 전체 요청의 95% 가 그 값보다 빠른 지점
+- **Error Budget**: 오류 예산 — 100% − SLO의 여유 분량 (허용된 다운타임)
+- **Percentile (p50 / p95 / p99)**: 응답 시간 분위수 — p95는 전체 요청의 95%가 그 값보다 빠른 지점
 - **Tail Latency (꼬리 지연)**: 상위 분위수에 몰린 느린 응답 — 한 요청이 호출하는 하위 요청이 많을수록 가장 느린 응답이 전체 지연을 좌우
 - **SPOF (Single Point of Failure)**: 단일 장애점 — 장애가 나면 전체 시스템이 멈추는 컴포넌트
 - **Runbook**: 운영 매뉴얼 — 장애 대응의 단계별 절차서
@@ -60,7 +60,7 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 - **Least Privilege (최소 권한)**: 작업에 필요한 최소한의 권한만 부여
 - **RBAC (Role-Based Access Control)**: 역할 기반 접근 제어 — 사용자가 아닌 역할에 권한 부여
 - **mTLS (Mutual TLS)**: 클라이언트·서버 양방향 인증서 검증
-- **OAuth 2.0 / OIDC**: 위임 인가(OAuth) / 그 위의 인증 레이어(OIDC) — SSO·JWT 의 표준 기반
+- **OAuth 2.0 / OIDC**: 위임 인가(OAuth) / 그 위의 인증 레이어(OIDC) — SSO·JWT의 표준 기반
 - **Secret Management**: 토큰·키·비밀번호의 안전한 보관·주입 (Vault, Sealed Secrets)
 - **SBOM (Software Bill of Materials)**: 소프트웨어 구성요소 목록 — 공급망 취약점 추적
 - **Supply Chain Security**: 빌드·서명·검증 무결성 (SLSA, Sigstore/cosign)
@@ -126,7 +126,7 @@ API의 동작 원리·REST 설계 원칙, SSO의 인증 흐름, JWT 토큰 구�
 
 ### Q12-Q16: SRE & 장애 대응
 
-장애 대응 핵심 지표(MTTR·MTTD·MTBF)와 가용성 산출식, 포스트모텀(Postmortem)·RCA·Blameless 문화, SLO/SLI/SLA 와 Error Budget, SPOF(단일 장애점) 제거·Runbook·Toil, Observability(관측성)의 세 기둥(Logs·Metrics·Traces)과 OpenTelemetry 표준을 정리한다.
+장애 대응 핵심 지표(MTTR·MTTD·MTBF)와 가용성 산출식, 포스트모텀(Postmortem)·RCA·Blameless 문화, SLO/SLI/SLA와 Error Budget, SPOF(단일 장애점) 제거·Runbook·Toil, Observability(관측성)의 세 기둥(Logs·Metrics·Traces)과 OpenTelemetry 표준을 정리한다.
 
 → [상세 보기](KR_IT_SRE)
 
@@ -142,7 +142,7 @@ API의 동작 원리·REST 설계 원칙, SSO의 인증 흐름, JWT 토큰 구�
 
 ### Q23-Q26: 배포 전략
 
-Blue-Green·Canary·Rolling Update 배포 방식의 트레이드오프, Feature Flag 로 배포와 출시를 분리하는 전략, GitOps(ArgoCD·Flux)의 선언적 배포 모델, Progressive Delivery 의 메트릭 기반 자동 분석·롤백을 다룬다.
+Blue-Green·Canary·Rolling Update 배포 방식의 트레이드오프, Feature Flag로 배포와 출시를 분리하는 전략, GitOps(ArgoCD·Flux)의 선언적 배포 모델, Progressive Delivery의 메트릭 기반 자동 분석·롤백을 다룬다.
 
 → [상세 보기](KR_IT_Deploy)
 
@@ -150,7 +150,7 @@ Blue-Green·Canary·Rolling Update 배포 방식의 트레이드오프, Feature 
 
 ### Q27-Q30: 신뢰성 패턴
 
-Circuit Breaker 로 장애 전파를 차단하고 Rate Limiting 으로 과부하를 막는 방법, Idempotency(멱등성) 보장과 재시도 안전성, Graceful Shutdown·Retry/Backoff·지터, Chaos Engineering 으로 약점을 사전 발견하는 실천법을 정리한다.
+Circuit Breaker로 장애 전파를 차단하고 Rate Limiting으로 과부하를 막는 방법, Idempotency(멱등성) 보장과 재시도 안전성, Graceful Shutdown·Retry/Backoff·지터, Chaos Engineering으로 약점을 사전 발견하는 실천법을 정리한다.
 
 → [상세 보기](KR_IT_Reliability)
 
@@ -158,7 +158,7 @@ Circuit Breaker 로 장애 전파를 차단하고 Rate Limiting 으로 과부하
 
 ### Q31-Q35: 아키텍처
 
-Monolith 와 Microservices 의 트레이드오프, Serverless/FaaS 의 실행 모델과 한계, 12-Factor App 의 12가지 원칙, API Gateway 와 Service Mesh 의 역할 분담, Event-Driven Architecture 의 비동기 통신 패턴을 다룬다.
+Monolith와 Microservices의 트레이드오프, Serverless/FaaS의 실행 모델과 한계, 12-Factor App의 12가지 원칙, API Gateway와 Service Mesh의 역할 분담, Event-Driven Architecture의 비동기 통신 패턴을 다룬다.
 
 → [상세 보기](KR_IT_Architecture)
 

@@ -171,8 +171,8 @@ Kubernetes는 컨테이너 기반의 애플리케이션 및 서비스를 관리�
 
 ##### 인증(Authentication)
 
-- **X.509 Client Certs**: kubeconfig 에 CA crt(발급 기관 인증서) , Client crt(클라이언트 인증서) , Client key(클라이언트 개인키) 를 통해 인증
-- **kubectl**: 여러 클러스터(kubeconfig)를 관리 가능 - contexts 에 클러스터와 유저 및 인증서/키 참고
+- **X.509 Client Certs**: kubeconfig에 CA crt(발급 기관 인증서) , Client crt(클라이언트 인증서) , Client key(클라이언트 개인키)를 통해 인증
+- **kubectl**: 여러 클러스터(kubeconfig)를 관리 가능 - contexts에 클러스터와 유저 및 인증서/키 참고
 - **ServiceAccount**: 네임스페이스마다 `default` ServiceAccount가 있고, Pod에는 projected 볼륨으로 CA crt와 token이 마운트된다(1.24부터 Secret 자동 생성 없음)
 
 ##### 인가(Authorization)
