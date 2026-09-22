@@ -91,4 +91,4 @@
 
 <br/>
 
-→ [Back to list](EN_AWS)
+→ [Back to List](EN_AWS)

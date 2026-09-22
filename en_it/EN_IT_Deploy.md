@@ -209,7 +209,7 @@ GitOps inherits the principles of IaC (Infrastructure as Code) — declarative a
 
 **Progressive delivery** is an evolved deployment approach that combines Canary deployment with **automated metric analysis** and **automatic rollback**. Beyond simply increasing traffic in small steps, it automatically evaluates real-time metrics at each step — advancing to the next step if they pass, and instantly rolling back without human intervention if a regression is detected.
 
-In one line: **"Canary + automated analysis + automatic rollback."** Progressive delivery takes the Canary *method* and replaces the human judgment of "should we advance to the next step" with *metric-driven automatic judgment*.
+Progressive delivery takes the Canary *method* and replaces the human judgment of "should we advance to the next step" with *metric-driven automatic judgment*.
 
 #### Automated Metric Analysis
 

@@ -109,6 +109,4 @@ Items are processed by priority, not insertion order. Implemented with a Heap.
 
 <br/>
 
-## Reference
-
-- [← Back to EN_CS_Knowledge](EN_CS_Knowledge)
+→ [Back to List](EN_CS_Knowledge)

@@ -109,6 +109,4 @@ GPU merges multiple Paint layers into the final frame.
 
 <br/>
 
-## Reference
-
-- [← Back to EN_CS_Knowledge](EN_CS_Knowledge)
+→ [Back to List](EN_CS_Knowledge)

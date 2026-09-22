@@ -1,5 +1,7 @@
 # CS 지식 & 소프트웨어 아키텍처
 
+DevOps 엔지니어를 위한 CS 핵심 개념 정리. 상세 내용은 각 링크를 클릭하세요.
+
 <br/>
 
 ## 주요 용어 통합 정리
@@ -19,7 +21,6 @@
 - **MSA (Microservices Architecture)**: 애플리케이션을 독립적인 작은 서비스로 분리하는 아키텍처
 - **Loosely Coupled**: 서비스 간 의존성을 최소화한 느슨한 결합 구조
 - **3-Tier Architecture**: Presentation, Application, Data 3개 계층으로 구성된 전통적 아키텍처
-- **Clean Architecture**: 비즈니스 로직과 외부 인터페이스를 분리한 계층형 아키텍처
 - **Saga Pattern**: 분산 트랜잭션을 이벤트 기반으로 처리하는 패턴
 
 ### 프로세스 & 스레드

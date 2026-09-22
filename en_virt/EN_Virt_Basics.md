@@ -60,6 +60,6 @@ Differentiates based on where the virtualization layer sits (on top of an OS, sh
 
 ---
 
-## Reference
+<br/>
 
-- [← Back to EN_Virtualization](EN_Virtualization)
+→ [Back to List](EN_Virtualization)

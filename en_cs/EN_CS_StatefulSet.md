@@ -1,4 +1,4 @@
-# Q7: StatefulSets and Stateless Applications
+# Q6: StatefulSets and Stateless Applications
 
 **Question**: Explain the difference between StatefulSet and Stateless applications in Kubernetes. Cover deployment methods, scaling strategies, Persistent Volumes, Headless Services, and Pod Identity.
 
@@ -93,6 +93,4 @@ mysql-0.mysql-headless.default.svc.cluster.local → 10.244.1.10
 
 <br/>
 
-## Reference
-
-- [← Back to EN_CS_Knowledge](EN_CS_Knowledge)
+→ [Back to List](EN_CS_Knowledge)

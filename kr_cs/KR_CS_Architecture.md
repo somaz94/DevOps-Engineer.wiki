@@ -80,6 +80,4 @@ Robert C. Martin("Uncle Bob")이 제안. 비즈니스 로직이 프레임워크�
 
 <br/>
 
-## 참고 자료
-
-- [← KR_CS지식.md로 돌아가기](KR_CS지식)
+→ [목록으로 돌아가기](KR_CS지식)

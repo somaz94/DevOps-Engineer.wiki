@@ -80,6 +80,4 @@ Introduced by Robert C. Martin ("Uncle Bob"). Keeps business logic independent o
 
 <br/>
 
-## Reference
-
-- [← Back to EN_CS_Knowledge](EN_CS_Knowledge)
+→ [Back to List](EN_CS_Knowledge)

@@ -155,8 +155,11 @@ my-app/
 
 <br/>
 
-## 참고
+## 참고 자료
 
 - [ArgoCD 공식 문서](https://argo-cd.readthedocs.io/)
 - [GitOps 원칙](https://opengitops.dev/)
-- [← KR_CS지식.md로 돌아가기](KR_CS지식)
+
+<br/>
+
+→ [목록으로 돌아가기](KR_CS지식)

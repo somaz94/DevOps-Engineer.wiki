@@ -17,7 +17,6 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 
 ### 개발 방법론
 
-- **Appliance**: 특정 목적에 최적화된 하드웨어·소프트웨어 통합 장치
 - **Agile**: 반복적·점진적 소프트웨어 개발 방법론 (Scrum, Kanban)
 - **Scrum**: Sprint 단위의 Agile 프레임워크 (Product Owner, Scrum Master, Dev Team)
 - **Sprint**: Scrum의 반복 개발 주기 (보통 1~4주)
@@ -95,6 +94,7 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 - **API Gateway**: 클라이언트의 단일 진입점 — 라우팅·인증·속도 제한 통합
 - **Service Mesh**: 서비스 간 통신 인프라 레이어 (Istio, Linkerd)
 - **Event-Driven Architecture**: 이벤트 기반 비동기 통신 (Kafka, RabbitMQ)
+- **Appliance**: 특정 목적에 최적화된 하드웨어·소프트웨어 통합 장치
 
 <br/>
 

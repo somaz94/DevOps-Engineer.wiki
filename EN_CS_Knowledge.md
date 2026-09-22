@@ -1,5 +1,7 @@
 # CS Knowledge & Software Architecture
 
+A summary of CS concepts for DevOps engineers. Click each link for full details.
+
 <br/>
 
 ## Glossary
@@ -19,7 +21,6 @@
 - **MSA (Microservices Architecture)**: Architecture that splits applications into small, independent services
 - **Loosely Coupled**: Minimized dependencies between services
 - **3-Tier Architecture**: Traditional architecture with Presentation, Application, and Data layers
-- **Clean Architecture**: Layered architecture separating business logic from external interfaces
 - **Saga Pattern**: Event-driven pattern for handling distributed transactions
 
 ### Process & Thread
@@ -64,6 +65,17 @@
 - **Blocking**: Next task waits until current task completes
 - **Non-blocking**: Returns immediately without waiting for task completion
 - **Event Loop**: JavaScript's asynchronous processing mechanism
+
+### Architecture Design
+
+- **Clean Architecture**: Layered architecture separating business logic from external interfaces
+- **Entities**: Core business rules layer (innermost)
+- **Use Cases**: Application business logic layer
+- **Interface Adapters**: Translation layer between Use Cases and external systems
+- **Frameworks & Drivers**: Outermost layer — DB, web frameworks, device drivers
+- **WAS (Web Application Server)**: Server that handles business logic and dynamic content
+- **Quorum**: Minimum number of votes needed to commit a decision in a distributed system (usually a majority)
+- **Split Brain**: State where a cluster splits in two and each side considers itself the primary node
 
 ### Cloud-Native Patterns
 

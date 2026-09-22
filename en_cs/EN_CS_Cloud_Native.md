@@ -95,6 +95,4 @@ Tasks run independently — program continues without waiting.
 
 <br/>
 
-## Reference
-
-- [← Back to EN_CS_Knowledge](EN_CS_Knowledge)
+→ [Back to List](EN_CS_Knowledge)

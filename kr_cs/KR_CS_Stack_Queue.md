@@ -109,6 +109,4 @@ Dequeue                          Enqueue
 
 <br/>
 
-## 참고
-
-- [← KR_CS지식.md로 돌아가기](KR_CS지식)
+→ [목록으로 돌아가기](KR_CS지식)

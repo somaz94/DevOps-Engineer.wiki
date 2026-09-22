@@ -87,6 +87,6 @@ services:
 
 ---
 
-## Reference
+<br/>
 
-- [← Back to EN_Virtualization](EN_Virtualization)
+→ [Back to List](EN_Virtualization)

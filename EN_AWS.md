@@ -24,6 +24,11 @@ A summary of AWS concepts for DevOps engineers. Click each link for full details
 - **inbound-cidrs**: Restricts the IP ranges allowed to access the ALB
 - **security-groups**: Specifies the security groups to attach to the load balancer
 
+### Load Balancer Behavior
+
+- **Target Group**: The set of targets a load balancer sends traffic to — with `target-type: ip`, Pod IPs are registered directly, and when there are zero healthy targets the ALB itself returns 503
+- **Deregistration Delay**: How long to wait for existing connections to finish when a target is deregistered (default 300 seconds) — no new requests are routed to that target during this time
+
 ### Network Security
 
 - **Security Group (Stateful)**: Per-instance security — supports allow rules only, automatically allows outbound responses

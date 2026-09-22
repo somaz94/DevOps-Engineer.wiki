@@ -183,9 +183,7 @@ AWS Lambda, Google Cloud Functions, Azure Functions, Knative(Kubernetes 기반 �
 
 #### 전달 보장(Delivery Guarantees)
 
-- **at-most-once(최대 1회)**: 중복은 없으나 유실 가능 — 빠르지만 손실 허용 시
-- **at-least-once(최소 1회)**: 유실은 없으나 중복 가능 — 소비자가 멱등(idempotent)해야 함. 가장 보편적
-- **exactly-once(정확히 1회)**: 이상적이지만 분산 환경에서 엄밀한 보장은 어려움. 보통 at-least-once + 멱등 처리로 "효과적 1회"를 구현하며, 순수한 exactly-once는 "환상"에 가깝다
+EDA의 메시지 전달 보장은 최대 1회(at-most-once)·최소 1회(at-least-once)·정확히 1회(exactly-once) 중 하나다. 실무에서는 최소 1회 전달에 소비자 측 멱등 처리를 더해 사실상 정확히 1회 효과를 내므로, EDA 소비자는 멱등하게 설계해야 한다. 세 보장의 차이와 "정확히 1회는 환상"인 이유는 [멱등성 문서의 전달 보장 설명](KR_IT_Reliability#at-least-once-전달과-exactly-once의-환상)을 참고한다.
 
 #### 주요 패턴
 

@@ -17,7 +17,6 @@ Essential IT terms for DevOps engineers. Click each link for full details.
 
 ### Development Methodologies
 
-- **Appliance**: Hardware/software integrated device optimized for a specific purpose
 - **Agile**: Iterative and incremental software development methodology (Scrum, Kanban)
 - **Scrum**: Agile framework based on Sprints (Product Owner, Scrum Master, Dev Team)
 - **Sprint**: Scrum's iterative development cycle (typically 1–4 weeks)
@@ -90,6 +89,7 @@ Essential IT terms for DevOps engineers. Click each link for full details.
 - **API Gateway**: Single client entry point — unified routing, auth, and rate limiting
 - **Service Mesh**: Infrastructure layer for service-to-service communication (Istio, Linkerd)
 - **Event-Driven Architecture**: Asynchronous, event-based communication (Kafka, RabbitMQ)
+- **Appliance**: Hardware/software integrated device optimized for a specific purpose
 
 <br/>
 

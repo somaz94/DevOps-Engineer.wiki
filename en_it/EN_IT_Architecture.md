@@ -183,9 +183,7 @@ Due to asynchronous event propagation, parts of the system are temporarily incon
 
 #### Delivery Guarantees
 
-- **at-most-once**: No duplicates, but possible loss — fast, when loss is acceptable.
-- **at-least-once**: No loss, but possible duplicates — the consumer must be idempotent. The most common choice.
-- **exactly-once**: Ideal, but a true guarantee is hard in distributed environments. Typically implemented as at-least-once + idempotent handling for "effectively once"; pure exactly-once is closer to an illusion.
+EDA message delivery offers one of three guarantees: at-most-once, at-least-once, or exactly-once. In practice, at-least-once delivery plus idempotent handling on the consumer side yields an effectively exactly-once result, so EDA consumers must be designed to be idempotent. For how the three guarantees differ and why exactly-once is an illusion, see [the delivery guarantees section of the idempotency page](EN_IT_Reliability#at-least-once-delivery-and-the-exactly-once-illusion).
 
 #### Key Patterns
 

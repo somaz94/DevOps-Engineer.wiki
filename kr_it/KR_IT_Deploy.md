@@ -209,7 +209,7 @@ GitOps는 IaC(Infrastructure as Code)의 원칙(선언적·버전 관리)을 이
 
 **점진적 전달(Progressive Delivery)** 은 Canary 배포에 **자동화된 지표 분석(Automated Metric Analysis)** 과 **자동 롤백**을 결합한 진화된 배포 방식이다. 단순히 트래픽을 조금씩 늘리는 것을 넘어, 각 단계마다 실시간 지표를 자동으로 평가하여 통과하면 다음 단계로 진행하고, 이상이 감지되면 사람 개입 없이 즉시 되돌린다.
 
-한 줄로 요약하면 **"Canary + 자동 분석 + 자동 롤백"** 이다. Progressive Delivery는 Canary라는 *방식* 위에, 단계 진행 여부를 사람이 판단하던 부분을 *지표 기반 자동 판단* 으로 대체한 것이다.
+Progressive Delivery는 Canary라는 *방식* 위에, 단계 진행 여부를 사람이 판단하던 부분을 *지표 기반 자동 판단* 으로 대체한 것이다.
 
 #### 자동화된 지표 분석 (Automated Metric Analysis)
 
