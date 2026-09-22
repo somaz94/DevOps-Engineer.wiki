@@ -1,7 +1,5 @@
 # 네트워크 패킷 분석 & 트러블슈팅 (Q19-Q23)
 
-## 패킷 분석 & 트러블슈팅 (19~23번)
-
 <br/>
 
 ### Q19. Ethernet Frame, IP Packet, TCP Segment의 헤더 구조를 설명하고 실제 패킷 분석 방법은?
@@ -452,14 +450,19 @@ tc filter add dev eth0 protocol ip parent 1:0 prio 1 u32 \
 # SYN/FIN/RST 패킷 캡처 (BPF로는 재전송을 식별할 수 없음 → Wireshark `tcp.analysis.retransmission`)
 sudo tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-fin|tcp-rst) != 0' -w flags.pcap
 
-# SYN Flood 감지
+# SYN Flood 감지 (출발지 IP별 SYN 수 집계)
 sudo tcpdump -i eth0 -nn 'tcp[tcpflags] == tcp-syn' | \
   awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -nr | head
-  
+
 출력:
   5432 192.168.1.100  ← 비정상적으로 많은 SYN
    234 192.168.1.101
    123 192.168.1.102
+
+# 임계값(100개)을 넘는 출발지만 경고
+sudo tcpdump -i eth0 -nn -q 'tcp[tcpflags] == tcp-syn' | \
+  awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | \
+  awk '$1 > 100 {print "Possible SYN flood from", $2, "with", $1, "SYNs"}'
 ```
 
 **Wireshark Expert Analysis:**
@@ -501,6 +504,8 @@ iptables -A INPUT -p tcp --syn -j DROP
 <br/>
 
 **시나리오 4: DNS 쿼리 실패**
+
+**증상:** 도메인 이름 해석이 응답 없이 5초 간격으로 재시도되다가 타임아웃
 
 **tcpdump DNS 분석:**
 ```bash
@@ -560,17 +565,10 @@ nameserver 8.8.8.8
 <br/>
 
 **유용한 tcpdump 필터:**
+
+HTTP GET 요청·SYN·RST 필터는 Q23의 **4. TCP 플래그 필터**와 **6. 페이로드 검색**에 정리했다. 여기서는 그 밖의 필터만 모은다.
+
 ```bash
-# HTTP 요청만
-tcpdump -i eth0 -A 'tcp port 80 and (tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x47455420)'
-                                    # GET 문자열 (0x47455420)
-
-# SYN 패킷만
-tcpdump -i eth0 'tcp[tcpflags] & tcp-syn != 0'
-
-# RST 패킷만
-tcpdump -i eth0 'tcp[tcpflags] & tcp-rst != 0'
-
 # 특정 MAC 주소
 tcpdump -i eth0 ether host aa:bb:cc:dd:ee:ff
 
@@ -732,11 +730,11 @@ sysctl -w net.ipv4.tcp_congestion_control=bbr
 **문제:**
 ```
 TCP Window Size 필드: 16 bits → 최대 65,535 bytes
-고속 네트워크 (1 Gbps, RTT 100ms):
-- BDP (Bandwidth-Delay Product) = 1Gbps * 100ms = 12.5 MB
+고속 네트워크 (10 Gbps, RTT 100ms):
+- BDP (Bandwidth-Delay Product) = 10Gbps * 100ms = 125 MB
 - 기본 Window Size로는 처리량 제한
   Throughput = Window Size / RTT = 65KB / 0.1s = 650 KB/s
-  → 1 Gbps 회선에서 5 Mbps만 활용
+  → 10 Gbps 회선에서 약 5 Mbps만 활용
 ```
 
 **해결: Window Scale Option**
@@ -772,12 +770,12 @@ tcp.window_size_scalefactor
 **실무 설정 (Linux):**
 ```bash
 # TCP 수신 버퍼 크기
-sysctl -w net.ipv4.tcp_rmem='4096 87380 6291456'
-            # min   default   max (6 MB)
+sysctl -w net.ipv4.tcp_rmem='4096 87380 134217728'
+            # min   default   max (128 MB, BDP 125 MB 이상)
 
 # TCP 송신 버퍼 크기
-sysctl -w net.ipv4.tcp_wmem='4096 16384 4194304'
-            # min   default   max (4 MB)
+sysctl -w net.ipv4.tcp_wmem='4096 16384 134217728'
+            # min   default   max (128 MB, BDP 125 MB 이상)
 
 # Window Scaling 활성화 (기본값 1)
 sysctl -w net.ipv4.tcp_window_scaling=1
@@ -790,7 +788,7 @@ sysctl -w net.ipv4.tcp_timestamps=1
 
 # 처리량 계산
 # BDP = Bandwidth * RTT
-# 1 Gbps * 100ms = 125 MB/s * 0.1s = 12.5 MB
+# 10 Gbps * 100ms = 1.25 GB/s * 0.1s = 125 MB
 # Window Size >= BDP
 ```
 
@@ -1075,14 +1073,12 @@ tcpdump -i eth0 '(tcp[((tcp[12:1] & 0xf0) >> 2)] = 0x16) and
 ```
 
 **보안 분석:**
+
+SYN Flood 감지 파이프라인(출발지 IP별 집계와 임계값 경고)은 Q21의 **시나리오 3**에 정리했다.
+
 ```bash
 # Port Scan 감지 (SYN만 많은 경우)
 tcpdump -i eth0 'tcp[tcpflags] == tcp-syn and src net 192.168.1.0/24'
-
-# SYN Flood
-tcpdump -i eth0 -nn -q 'tcp[tcpflags] == tcp-syn' | \
-  awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | \
-  awk '$1 > 100 {print "Possible SYN flood from", $2, "with", $1, "SYNs"}'
 
 # DNS Amplification
 tcpdump -i eth0 'udp port 53 and ip[2:2] > 512'

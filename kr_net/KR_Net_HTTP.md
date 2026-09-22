@@ -1,7 +1,5 @@
 # 네트워크 HTTP & HTTPS (Q1-Q5)
 
-## HTTP & HTTPS (1~5번)
-
 <br/>
 
 ### Q1. HTTP와 HTTPS의 동작 원리 차이를 상세히 설명하세요.

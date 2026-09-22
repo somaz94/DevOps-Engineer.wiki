@@ -1,6 +1,6 @@
-# 네트워크 서비스 & 프록시
+# 네트워크 서비스 & 프록시 (Q24-Q25)
 
-### 8. Service Mesh와 API Gateway는 어떻게 다른가?
+### Q24. Service Mesh와 API Gateway는 어떻게 다른가?
 
 > 한 줄 답: **Service Mesh는 사이드카 프록시로 서비스 간(East-West) 트래픽의 mTLS·재시도·관측성을 투명하게 처리하고, API Gateway는 외부→내부(North-South) 진입점에서 인증·라우팅·rate limiting을 담당한다.**
 
@@ -23,7 +23,7 @@ Service Mesh는 흔히 사이드카 패턴(sidecar pattern)으로 구현하며, 
 
 #### API Gateway
 
-API Gateway는 마이크로서비스 아키텍처에서 단일 진입점(single point of entry) 역할을 하며, 여러 백엔드 서비스를 하나의 API로 노출한다. 클라이언트가 API Gateway에 HTTP 요청을 보내면, API Gateway는 내부 서비스를 호출하고 결과를 처리하여 클라이언트에게 반환한다.
+API Gateway는 마이크로서비스 아키텍처에서 단일 진입점(single point of entry) 역할을 하며, 여러 백엔드 서비스를 하나의 API로 노출한다. 클라이언트가 API Gateway에 HTTP 요청을 보내면, API Gateway는 내부 서비스를 호출하고 그 결과를 적절히 변환하여 클라이언트에게 반환한다.
 
 ##### API Gateway의 주요 기능
 
@@ -45,9 +45,13 @@ API Gateway는 마이크로서비스 아키텍처에서 필수적인 구성 요�
 
 따라서 **API Gateway**는 클라이언트와 백엔드 서비스 간의 통신을 중개하여 외부에서 접근하는 서비스를 관리하고 보호한다. 반면, **Service Mesh**는 분산 애플리케이션 내부의 통신을 처리하여 애플리케이션을 보호하고 안정적으로 운영하게 한다.
 
+#### Reference
+
+- [Service Mesh vs Api Gateway](https://somaz.tistory.com/177)
+
 ---
 
-### 9. Reverse Proxy란?
+### Q25. Reverse Proxy란?
 
 > 한 줄 답: **서버 앞단에 위치해 클라이언트 요청을 대신 받아 백엔드로 전달하는 서버로, 로드밸런싱·SSL termination·캐싱·백엔드 은닉을 제공한다 (클라이언트를 대변하는 Forward Proxy와 방향이 반대).**
 
@@ -68,11 +72,11 @@ Nginx는 웹 서버, 로드 밸런서, HTTP 캐시, 메일 프록시로 쓰일 �
 
 ```nginx
 http {
-upstream backend {
-server backend1.example.com weight=5;
-server backend2.example.com;
-server backend3.example.com;
-}
+    upstream backend {
+        server backend1.example.com weight=5;
+        server backend2.example.com;
+        server backend3.example.com;
+    }
 
     server {
         listen 80;
@@ -85,7 +89,6 @@ server backend3.example.com;
             proxy_set_header X-Forwarded-Proto $scheme;
         }
     }
-
 }
 ```
 
@@ -97,4 +100,4 @@ server backend3.example.com;
 
 ## 참고 자료
 
-- [← KR_네트워크로 돌아가기](KR_네트워크)
+- [← KR_네트워크.md로 돌아가기](KR_네트워크)

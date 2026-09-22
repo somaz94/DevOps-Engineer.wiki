@@ -1,6 +1,6 @@
-# Network: Services & Proxies
+# Network: Services & Proxies (Q24-Q25)
 
-### 8. How Do Service Mesh and API Gateway Differ?
+### Q24. How Do Service Mesh and API Gateway Differ?
 
 > One-line answer: **A Service Mesh uses sidecar proxies to transparently handle mTLS, retries, and observability for service-to-service (East-West) traffic, while an API Gateway sits at the external→internal (North-South) entry point handling authentication, routing, and rate limiting.**
 
@@ -23,7 +23,7 @@ Major Service Mesh solutions include Istio, Linkerd, and Consul, which simplify 
 
 #### API Gateway
 
-API Gateway serves as a single point of entry in a microservices architecture, exposing multiple backend services as one API. When clients send HTTP requests to the API Gateway, it invokes internal services, processes the results, and returns them to the clients.
+API Gateway serves as a single point of entry in a microservices architecture, exposing multiple backend services as one API. When clients send HTTP requests to the API Gateway, it invokes internal services, appropriately transforms the results, and returns them to the clients.
 
 ##### Main Features of API Gateway
 
@@ -45,9 +45,13 @@ Conversely, **Service Mesh** manages communication between services within distr
 
 Thus, **API Gateway** mediates communication between clients and backend services, managing and protecting externally accessed services. In contrast, **Service Mesh** handles communication within distributed applications, safeguarding and stabilizing the operation of these applications.
 
+#### Reference
+
+- [Service Mesh vs Api Gateway](https://somaz.tistory.com/177)
+
 ---
 
-### 9. What is Reverse Proxy?
+### Q25. What is Reverse Proxy?
 
 > One-line answer: **A server that sits in front of backends, receiving client requests on their behalf and forwarding them — providing load balancing, SSL termination, caching, and backend hiding (the opposite direction of a Forward Proxy, which represents the client).**
 
@@ -68,11 +72,11 @@ In addition to being used as a web server, load balancer, HTTP cache, and mail p
 
 ```nginx
 http {
-upstream backend {
-server backend1.example.com weight=5;
-server backend2.example.com;
-server backend3.example.com;
-}
+    upstream backend {
+        server backend1.example.com weight=5;
+        server backend2.example.com;
+        server backend3.example.com;
+    }
 
     server {
         listen 80;
@@ -85,7 +89,6 @@ server backend3.example.com;
             proxy_set_header X-Forwarded-Proto $scheme;
         }
     }
-
 }
 ```
 

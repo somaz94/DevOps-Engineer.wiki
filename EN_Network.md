@@ -98,19 +98,19 @@ Covers how DNS resolution works, key record types, and a comparison of IPsec VPN
 
 ---
 
-### Q8-Q9: Services & Proxies
-
-Compares Service Mesh (Istio, Linkerd) vs API Gateway — when to use each — and explains Reverse Proxy architecture, load balancing algorithms, and SSL termination patterns.
-
-→ [Details](EN_Net_Services)
-
----
-
 ### Q19-Q23: Packet Analysis & Troubleshooting
 
 Covers Ethernet/IP/TCP header analysis, MTU/MSS mismatch and PMTUD operation, real-world tcpdump/Wireshark troubleshooting, TCP congestion control and window scaling, and writing BPF filters.
 
 → [Details](EN_Net_Packet_Analysis)
+
+---
+
+### Q24-Q25: Services & Proxies
+
+Compares Service Mesh (Istio, Linkerd) vs API Gateway — when to use each — and explains Reverse Proxy architecture, load balancing algorithms, and SSL termination patterns.
+
+→ [Details](EN_Net_Services)
 
 ---
 

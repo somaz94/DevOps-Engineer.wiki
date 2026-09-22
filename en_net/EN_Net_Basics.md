@@ -369,53 +369,7 @@ There are many types of DNS records. The following are a few examples of common 
 
 > One-line answer: **A Service Mesh handles service-to-service (East-West) mTLS, retries, and observability via sidecars, while an API Gateway handles authentication, routing, and rate limiting at the external→internal (North-South) entry point.**
 
-#### Service Mesh
-
-A Service Mesh is an infrastructure for managing communication between services in distributed applications.
-In a microservices architecture, you build an application composed of several small services, and these small services communicate with each other to make up the application. Since communication between services occurs over the network, an infrastructure is needed to manage it.
-
-A Service Mesh abstracts and manages this inter-service communication. In other words, it helps you easily manage the network infrastructure for communication between services. A Service Mesh provides functions such as distributed tracing, security, logging, and load balancing, and these functions help process communication between services safely and efficiently.
-
-There are several ways to implement a Service Mesh, but the sidecar pattern is generally used. The sidecar pattern deploys a sidecar container on each service instance and manages communication between services through it. In this case, the sidecar container consists of a proxy or agent provided by the Service Mesh solution.
-
-Service meshes such as Istio or Linkerd are frequently used in Kubernetes environments.
-
-##### Key Features of Service Mesh
-
-- **Distributed Tracing**: Tracks and analyzes communication between services, enabling rapid response when problems occur.
-- **Security**: Improves security by providing functions such as traffic encryption, authentication, authorization, and access control.
-- **Logging**: Records the history of communication between services, helping with troubleshooting.
-- **Load Balancing**: Distributes traffic across multiple service instances, enabling stable service delivery.
-
-Major Service Mesh solutions include Istio, Linkerd, and Consul. Using these solutions, you can easily implement and operate a Service Mesh.
-
-#### API Gateway
-
-An API Gateway is a service that exposes multiple services as a single API in a microservices architecture. When a client sends an HTTP request to the API Gateway, the API Gateway calls the various internal services, appropriately transforms the results, and delivers them to the client.
-
-##### Main Features of API Gateway
-
-- **Authentication and Authorization**: Verifies client requests and performs user authentication and authorization checks. This makes it possible to provide a secure API from a security perspective.
-- **Load Balancing**: When handling multiple services, it distributes requests and delivers them evenly to each service. This distributes the load on each service and improves availability.
-- **Caching**: To provide fast responses to repetitive requests, the API Gateway uses a cache to reduce the load on services.
-- **Logging and Monitoring**: The API Gateway can record and monitor client requests and service responses. This enables immediate response when problems occur.
-- **API Management**: The API Gateway can manage APIs and their versions. It can deploy new versions of an API or remove old versions.
-
-The API Gateway is an essential service in microservices architecture, providing diverse functions and flexibility to efficiently manage and operate applications.
-
-#### Differences between Service Mesh and API Gateway
-
-Both **API Gateway** and **Service Mesh** are tools for managing communication between services in distributed applications. However, the two differ in purpose and implementation method.
-
-An **API Gateway** is a server that mediates communication between clients and backend services. Clients send requests to backend services through the **API Gateway**, which receives those requests, performs the necessary authentication, authorization, logging, and so on, and then forwards them to the backend services. The **API Gateway** provides a single entry point, simplifying communication between clients and backend services and improving security and monitoring.
-
-On the other hand, a **Service Mesh** manages communication between services within a distributed application. By deploying a sidecar container on each service instance, it mediates communication between services. A **Service Mesh** provides functions such as distributed tracing, security, logging, and load balancing to help process communication between services safely and efficiently.
-
-Therefore, an **API Gateway** is a server that mediates communication between clients and backend services and is used to manage and protect externally accessed services, while a **Service Mesh** manages communication between services within a distributed application and is used to protect and reliably operate distributed applications.
-
-#### Reference
-
-- [Service Mesh vs Api Gateway](https://somaz.tistory.com/177)
+A Service Mesh (Istio, Linkerd, Consul) places a sidecar proxy on each service instance to manage inter-service communication, while an API Gateway acts as the single entry point that exposes multiple backend services as one API. Key features and differences are covered in Q24 of [EN_Net_Services](EN_Net_Services).
 
 ---
 
@@ -423,46 +377,7 @@ Therefore, an **API Gateway** is a server that mediates communication between cl
 
 > One-line answer: **A server that sits in front of backends, receiving client requests on their behalf and providing load balancing, SSL termination, caching, and backend hiding (the opposite direction of a Forward Proxy, which represents the client).**
 
-A **Reverse Proxy** is a type of server that sits in front of a web server and forwards client (e.g., web browser) requests to the web server. The main difference between a reverse proxy and a forward proxy lies in the direction of service. A forward proxy acts as a gateway between users and the vast resources of the internet, whereas a reverse proxy acts as a gateway between the internet and a smaller group of servers.
-
-#### Features of a Reverse Proxy
-
-- **Load Balancing**: Distributes client requests across multiple servers to balance the load, improving the speed and stability of resources.
-- **Global Server Load Balancing**: This involves routing client requests to the nearest server based on the client's geographic location, improving user response time.
-- **SSL Encryption**: Centralizes SSL certificate management in one place instead of managing it on individual servers.
-- **Caching Content**: Reduces server load by serving static and dynamic content cached on the web server.
-- **Compression**: Compresses files before sending them to the client to reduce response bandwidth.
-- **Security and Anonymity**: Provides security by hiding the characteristics and origin of backend servers.
-
-#### Example of a Reverse Proxy Tool: Nginx
-
-In addition to being used as a web server, load balancer, HTTP cache, and mail proxy, Nginx is one of the most popular reverse proxy servers in the world. It is well known for its high performance, stability, rich feature set, simple configuration, and low resource consumption.
-
-```bash
-http {
-    upstream backend {
-        server backend1.example.com weight=5;
-        server backend2.example.com;
-        server backend3.example.com;
-    }
-
-    server {
-        listen 80;
-
-        location / {
-            proxy_pass http://backend;
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-        }
-    }
-}
-```
-
-- `upstream backend` defines a group of server backends with different weights (if not specified, each weight is the same). This allows Nginx to distribute the load by not only forwarding traffic to different servers, but also assigning more traffic to servers with higher weights.
-- The `proxy_pass` directive forwards the request to the upstream server group.
-- The `proxy_set_header` directive modifies the request headers passed to the backend server. This may include passing the actual client IP address and other details to the backend.
+Reverse proxy features and an Nginx configuration example are covered in Q25 of [EN_Net_Services](EN_Net_Services).
 
 ---
 
@@ -496,8 +411,9 @@ It works as follows.
 - **Link Type**: RSTP can also identify link types, and if a link is a point-to-point link, RSTP speeds up convergence on that link.
 
 The benefits are as follows.
-It provides much faster recovery in response to network changes or failures, in many cases reducing the time from tens of seconds (with STP) to under one second.
-It simplifies network troubleshooting and improves network stability and performance.
+
+- It provides much faster recovery in response to network changes or failures, in many cases reducing the time from tens of seconds (with STP) to under one second.
+- It simplifies network troubleshooting and improves network stability and performance.
 
 #### Summary of STP and RSTP
 
@@ -531,7 +447,7 @@ The Hub & Spoke network architecture is a fundamental design applied in various 
 - Disadvantages
   - **Single Point of Failure**: The hub becomes a critical point of failure. If the hub goes down, all connections across the spokes may be lost.
   - **Potential Bottlenecks**: If not properly provisioned, especially when network traffic is very high, bottlenecks can occur at the hub, affecting performance and speed.
-- **Extended Hub & Spoke**: Sometimes a secondary hub is introduced to distribute load and provide redundancy, mitigating some of the risks inherent in a single-hub system.
+  - **Extended Hub & Spoke**: Sometimes a secondary hub is introduced to distribute load and provide redundancy, mitigating some of the risks inherent in a single-hub system.
 
 ---
 
@@ -591,7 +507,7 @@ SSL (and its successor, TLS — Transport Layer Security) is **a protocol for se
 
 ---
 
-## Q24: Packet-Level Network Communication Comparison (Kubernetes vs Regular Instance)
+### 13. Packet-Level Network Communication Comparison (Kubernetes vs Regular Instance)
 
 **Question**: Explain, at the packet level, the process by which an HTTP request is delivered to a web application. Compare a Kubernetes environment with a regular EC2 instance environment, explaining the header changes and network components at each step.
 
@@ -599,9 +515,9 @@ SSL (and its successor, TLS — Transport Layer Security) is **a protocol for se
 
 <br/>
 
-### 1. Regular EC2 Instance Environment (Traditional Architecture)
+#### 13.1 Regular EC2 Instance Environment (Traditional Architecture)
 
-#### Architecture Configuration
+##### Architecture Configuration
 ```
 [Client] 
     ↓
@@ -612,7 +528,7 @@ SSL (and its successor, TLS — Transport Layer Security) is **a protocol for se
 [EC2 Instance (Web Server)]
 ```
 
-#### Packet Transmission Process (Step-by-Step Header Changes)
+##### Packet Transmission Process (Step-by-Step Header Changes)
 
 **Step 1: Client → ALB**
 
@@ -715,9 +631,9 @@ ALB → 클라이언트:
 
 ---
 
-### 2. Kubernetes Environment (Container Orchestration)
+#### 13.2 Kubernetes Environment (Container Orchestration)
 
-#### Architecture Configuration
+##### Architecture Configuration
 ```
 [Client]
     ↓
@@ -736,7 +652,7 @@ ALB → 클라이언트:
 [Container (Application)]
 ```
 
-#### Packet Transmission Process (Kubernetes-Specific)
+##### Packet Transmission Process (Kubernetes-Specific)
 
 **Step 1: Client → NLB/ALB (Ingress)**
 
@@ -899,7 +815,7 @@ NLB → 클라이언트:
 
 ---
 
-### 3. Key Differences Comparison Table
+#### 13.3 Key Differences Comparison Table
 
 | Item | Regular EC2 Instance | Kubernetes |
 |------|------------------|------------|
@@ -914,9 +830,9 @@ NLB → 클라이언트:
 
 ---
 
-### 4. Kubernetes Network Debugging Practice
+#### 13.4 Kubernetes Network Debugging Practice
 
-#### Capturing Packets Inside a Pod
+##### Capturing Packets Inside a Pod
 
 ```bash
 # 1. Pod 찾기
@@ -944,7 +860,7 @@ sudo nsenter -t 12345 -n tcpdump -i eth0 -nn port 8080
 # GET /api/users HTTP/1.1
 ```
 
-#### Tracing kube-proxy iptables Rules
+##### Tracing kube-proxy iptables Rules
 
 ```bash
 # Service → Endpoint 매핑 확인
@@ -968,7 +884,7 @@ sudo iptables -t nat -L KUBE-SEP-POD1 -n
 # DNAT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp to:10.0.3.50:8080
 ```
 
-#### Packet Path per CNI Plugin
+##### Packet Path per CNI Plugin
 
 ```bash
 # AWS VPC CNI: Secondary IP 방식
@@ -994,20 +910,20 @@ cilium bpf lb list
 
 ---
 
-### 5. Performance and Security Considerations
+#### 13.5 Performance and Security Considerations
 
-#### Advantages of a Regular Instance
+##### Advantages of a Regular Instance
 - Fewer network hops (lower latency)
 - No NAT/DNAT overhead
 - Simpler debugging (single network namespace)
 
-#### Advantages of Kubernetes
+##### Advantages of Kubernetes
 - Network isolation between Pods (security)
 - Service Discovery (DNS automation)
 - Dynamic load balancing (Pod Autoscaling)
 - Microsegmentation via Network Policy
 
-#### Performance Optimization
+##### Performance Optimization
 ```yaml
 # externalTrafficPolicy: Local (Source IP 보존 + 노드 간 홉 제거)
 apiVersion: v1

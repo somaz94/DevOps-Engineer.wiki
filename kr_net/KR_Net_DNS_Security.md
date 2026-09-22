@@ -1,7 +1,5 @@
 # 네트워크 DNS & 보안 (Q13-Q18)
 
-## DNS & 보안 (13~18번)
-
 <br/>
 
 ### Q13. DNS 해석 과정과 Recursive vs Iterative Query 차이는?
