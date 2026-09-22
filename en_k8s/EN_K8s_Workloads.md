@@ -8,7 +8,7 @@ Kubernetes Auto Scaling refers to the ability of a Kubernetes cluster to automat
 
 #### Kubernetes Autoscaler
 
-In general, it is appropriate for stateless servers to use HPA. This is because VPA inevitably requires restarting the pod during the process of changing resources, and there is a limit to the resources (CPU, memory) that one node can have.
+In general, it is appropriate for stateless servers to use HPA. This is because VPA usually has to recreate the pod when changing resources (in-place resize is beta in 1.33), and there is a limit to the resources (CPU, memory) that one node can have.
 
 - **HPA (Horizontal Pod Autoscaler)**: Automatically adjusts the number of pods in `Replication Controller, Deployment, Replication set, Statefulset` based on CPU utilization or metrics. Check the metrics periodically and adjust the number of replicas if the observed metric values deviate from the set target. It is an autoscaler that scales out.
 - **VPA (Vertical Pod Autoscaler)**: Automatically adjusts the CPU and memory reservation of Pods to ensure resource efficiency. Updates the container's values based on request resource usage history to ensure that each pod has only enough resources to run effectively. You can recommend changes or configure them to automatically apply these changes. It is an autoscaler that scales up.
@@ -130,7 +130,7 @@ spec:
         failureThreshold: 30
 ```
 
-- **1. Startup Probe**: When a Pod starts, the Startup Probe begins to check the defined conditions. Until the Startup Probe succeeds, the Liveness and Readiness Probes are disabled. If the Startup Probe does not succeed within the configured timeout and failure thresholds, the container will be killed and rescheduled according to the Pod's restart policy.
+- **1. Startup Probe**: When a Pod starts, the Startup Probe begins to check the defined conditions. Until the Startup Probe succeeds, the Liveness and Readiness Probes are disabled. If the Startup Probe does not succeed within the configured timeout and failure thresholds, the container is killed and restarted according to the Pod's restart policy (restartPolicy).
 - **2. Readiness Probe**: Once the Startup Probe succeeds, the Readiness Probe starts. The Readiness Probe determines if the container is ready to receive requests. If it fails, the container is removed from the service's load balancer until it passes the readiness check.
 - **3. Liveness Probe**: Alongside the Readiness Probe, the Liveness Probe is checking if the container is still running as expected. If the Liveness Probe fails (after the initial delay and within the failure threshold), the container will be restarted.
 
@@ -349,7 +349,7 @@ Kubernetes allows you to control where pods are deployed within your cluster thr
 
 5. **Drain**:
    - Used for maintenance or decommissioning of a node by removing all pods from it.
-   - Respects PodDisruptionBudgets and does not remove DaemonSet-managed pods unless `--ignore-daemonsets=true` is used.
+   - Respects PodDisruptionBudgets. DaemonSet-managed pods are never evicted; if any exist, the drain does not proceed without `--ignore-daemonsets`.
    - Example command:
      ```
      kubectl drain nodeName
@@ -514,13 +514,13 @@ flowchart TB
 ### Q26. How do you manage a StatefulSet's Headless Service and Persistent Volumes?
 - A Headless Service (clusterIP: None) provides per-Pod DNS (pod-0.service.namespace.svc.cluster.local) to access StatefulSet Pods directly.
 - volumeClaimTemplates automatically create an independent PVC per Pod and reconnect the same PVC on Pod restart.
-- On Pod deletion the PVC is preserved, and even on StatefulSet deletion it must be deleted manually.
+- On Pod deletion the PVC is preserved, and by default it also remains after the StatefulSet is deleted (automatic deletion can be configured with `persistentVolumeClaimRetentionPolicy`).
 - Ordering guarantee: created sequentially from pod-0, deleted in reverse. podManagementPolicy: OrderedReady (sequential) vs Parallel. Canary updates are possible using partition.
 
 
 ### Q27. What are CronJob's time-zone issues and failure-handling strategy?
-- A CronJob runs in UTC, so Korea time (KST, UTC+9) must be considered. It can be set explicitly with the timeZone field (K8s 1.25+).
-- concurrencyPolicy: Allow (permit overlap), Forbid (skip until the previous Job finishes), Replace (run after terminating the previous Job).
+- Without `timeZone`, a CronJob follows the time zone of kube-controller-manager (UTC on most managed clusters), so Korea time (KST, UTC+9) must be considered. It can be set explicitly with the `timeZone` field (GA in K8s 1.27).
+- concurrencyPolicy: Allow (permit overlap), Forbid (skip until the previous Job finishes), Replace (replace the running Job with the new one).
 - startingDeadlineSeconds is the retry deadline when a schedule is missed. Failure handling: limit retries with backoffLimit,
 - restartPolicy: OnFailure to restart the Pod. Ensuring idempotency is important, and use a distributed lock (Redis, etcd) to prevent duplicate execution.
 
@@ -530,7 +530,7 @@ flowchart TB
 - updateStrategy: RollingUpdate (sequential update, controlled by maxUnavailable) vs OnDelete (update on manual deletion).
 - RollingUpdate is safe as it updates one at a time.
 - Node selection: combine nodeSelector (simple), nodeAffinity (advanced), and tolerations (allow Taints).
-- Exclude specific nodes via nodeName AntiAffinity.
+- Exclude specific nodes with the `NotIn` operator in `nodeAffinity` (e.g., `kubernetes.io/hostname`).
 - Monitoring Agents (node-exporter), CNI, and kube-proxy are deployed as DaemonSets; to include master nodes too, add a Toleration.
 
 ---

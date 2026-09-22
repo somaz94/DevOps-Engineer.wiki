@@ -6,16 +6,16 @@
 
 Kubernetes Auto Scaling은 Kubernetes 클러스터가 워크로드에 따라 용량을 자동으로 조정하는 기능을 말한다.
 
-파드(Pod)에 효율적으로 실행할 수 있는 충분한 리소스가 있는지 확인하는 동시에 낭비를 방지하기 위해 리소스 사용을 최적화하는 데 도움이 된다.
+Pod가 효율적으로 실행될 만큼 리소스를 확보하면서도, 낭비가 없도록 리소스 사용을 최적화한다.
 
 #### Kubernetes Autoscaler
 
 일반적으로 stateless 서버는 HPA를 사용하는 것이 적합하다.
-VPA는 리소스를 변경하는 과정에서 pod의 재시작이 불가피하고, 하나의 node가 가질 수 있는 리소스(CPU, 메모리)에는 한계가 있기 때문이다.
+VPA는 리소스를 변경할 때 대개 Pod를 다시 만들어야 하고(in-place resize는 1.33 beta), 하나의 노드가 가질 수 있는 리소스(CPU, 메모리)에는 한계가 있기 때문이다.
 
-- **HPA(Horizontal Pod Autoscaler)**: CPU 사용률 또는 메트릭을 기반으로 `Replication Controller, Deployment, Replication set, Statefulset`의 Pod 수를 자동으로 조정한다. 메트릭을 주기적으로 확인하고 관찰된 메트릭 값이 설정된 목표에서 벗어나는 경우 Replica 수를 조정한다. Scale out 하는 오토스케일러 이다.
-- **VPA(Vertical Pod Autoscaler)**: Pod의 CPU 및 메모리 예약을 자동으로 조정하여 리소스 효율성을 보장한다. request 리소스 사용 기록을 기반으로 컨테이너의 값을 업데이트하여 각 파드가 효과적으로 실행하기에 충분한 리소스만 갖도록 한다. 변경 사항을 권장하거나 이러한 변경 사항을 자동으로 적용하도록 구성할 수 있다. Scale up 하는 오토스케일러 이다.
-- **CA(Cluster Autoscaler)**: Kubernetes 클러스터 자체의 크기를 자동으로 조정한다. 리소스가 부족하여 실행에 실패한 클러스터에 파드가 있는 경우 더 많은 노드를 추가할 수 있다. 노드 사용률이 낮고 해당 파드가 다른 노드에서 예약될 수 있는 경우 이러한 노드를 제거할 수 있다.
+- **HPA(Horizontal Pod Autoscaler)**: CPU 사용률 또는 메트릭을 기반으로 `Replication Controller, Deployment, ReplicaSet, StatefulSet`의 Pod 수를 자동으로 조정한다. 메트릭을 주기적으로 확인하고 관찰된 메트릭 값이 설정된 목표에서 벗어나는 경우 Replica 수를 조정한다. Scale out 하는 오토스케일러이다.
+- **VPA(Vertical Pod Autoscaler)**: Pod의 CPU·메모리 requests를 자동으로 조정해 리소스 효율성을 높인다. 과거 리소스 사용량을 기반으로 컨테이너의 값을 업데이트하여 각 파드가 효과적으로 실행하기에 충분한 리소스만 갖도록 한다. 변경 사항을 권장하거나 이러한 변경 사항을 자동으로 적용하도록 구성할 수 있다. Scale up 하는 오토스케일러이다.
+- **CA(Cluster Autoscaler)**: Kubernetes 클러스터 자체의 크기를 자동으로 조정한다. 리소스 부족으로 스케줄링되지 못한 파드가 있으면 노드를 추가한다. 사용률이 낮은 노드의 파드를 다른 노드로 옮길 수 있으면 그 노드를 제거한다.
 
 #### Scale up vs Scale out
 
@@ -44,7 +44,7 @@ Kubernetes가 사용하는 세 가지 주요 프로브 유형이 있다.
 
 - **Liveness Probes**: Liveness Probe는 컨테이너가 제대로 실행되고 있는지 확인한다. Liveness Probes가 실패하면 Kubernetes는 파드의 다시 시작 정책에 따라 컨테이너를 종료하고 새 컨테이너를 시작한다. 애플리케이션이 실행 중이지만 진행할 수 없는 상황(e.g., a deadlock)을 포착하고 처리하는 데 사용된다.
 - **Readiness Probes**: Readiness Probe는 컨테이너가 트래픽 수신을 시작할 준비가 되었는지 확인한다. Readiness Probes에 실패한 컨테이너는 Kubernetes Service로부터 트래픽을 수신하지 않는다. 이는 트래픽을 실제로 처리할 준비가 된 파드에만 트래픽이 전송되도록 하는 데 중요하며, 이는 시작 중이나 버전 업그레이드 후에 특히 유용하다.
-- **Startup Probes**: Startup Probe는 컨테이너 애플리케이션이 시작된 시기를 확인하는 데 사용된다. 파드를 시작하는 데 오랜 시간이 걸리는 경우(예: 긴 초기화 프로세스로 인해) 시작 프로브를 사용하여 파드가 시작 단계에서 활성 프로브에 의해 종료되는 것을 방지할 수 있다. Startup Probe가 처음으로 성공하면 자체적으로 비활성화되고 Liveness Probe가 후속 검사를 대신한다.
+- **Startup Probes**: Startup Probe는 컨테이너 애플리케이션이 시작된 시기를 확인하는 데 사용된다. 파드를 시작하는 데 오래 걸리는 경우(예: 긴 초기화 과정) Startup Probe를 사용하면 시작 단계에서 Liveness Probe 때문에 컨테이너가 종료되는 것을 막을 수 있다. Startup Probe가 처음으로 성공하면 자체적으로 비활성화되고 Liveness Probe가 후속 검사를 대신한다.
 
 #### Configuring Probes
 
@@ -53,8 +53,8 @@ Probe는 파드 사양에서 구성될 수 있다.
 각 Probe 유형은 검사를 수행하는 여러 가지 방법을 지원한다.
 
 - **HTTP GET**: Kubernetes는 컨테이너에 대해 HTTP GET 요청을 수행한다. 200~399 범위 내의 응답 코드는 성공을 나타낸다. 기타 응답 코드 또는 제한 시간 내에 연결에 실패하면 실패로 처리된다.
-- **TCP Socket**: Kubernetes는 컨테이너에 대한 TCP 소켓을 열려고 시도한다. 성공은 연결 설정 기능으로 표시되고, 실패는 제한 시간 내에 소켓을 열 수 없는 것으로 표시된다.
-- **exec**: Kubernetes는 컨테이너 내부에서 명령을 실행한다. 성공은 반환 코드 0으로 표시되고 다른 반환 코드는 실패를 나타낸다.
+- **TCP Socket**: Kubernetes는 컨테이너의 TCP 소켓을 열어 본다. 연결이 수립되면 성공, 제한 시간 내에 소켓을 열지 못하면 실패로 처리한다.
+- **exec**: Kubernetes는 컨테이너 내부에서 명령을 실행한다. 종료 코드가 0이면 성공, 그 밖의 코드는 실패로 처리한다.
 - **gRPC** (Kubernetes 1.24+ GA): `grpc.health.v1.Health` 프로토콜로 gRPC Health Check를 수행한다. 별도의 HTTP `/healthz` 엔드포인트 없이 gRPC 네이티브 서비스(게임 서버, 마이크로서비스)에 적합하다.
 
 ```yaml
@@ -135,7 +135,7 @@ spec:
         failureThreshold: 30
 ```
 
-- **1. Startup Probe**: Pod가 시작되면 Startup Probe는 정의된 조건을 확인하기 시작한다. Startup Probe가 성공할 때까지 활성 및 준비 프로브는 비활성화된다. 구성된 제한 시간 및 실패 임계값 내에 Startup Probe가 성공하지 못하면 컨테이너가 종료되고 파드의 다시 시작 정책에 따라 다시 예약된다.
+- **1. Startup Probe**: Pod가 시작되면 Startup Probe는 정의된 조건을 확인하기 시작한다. Startup Probe가 성공할 때까지 Liveness·Readiness Probe는 비활성화된다. 구성된 제한 시간과 실패 임계값 안에 Startup Probe가 성공하지 못하면 컨테이너가 종료되고, 파드의 재시작 정책(restartPolicy)에 따라 다시 시작된다.
 - **2. Readiness Probe**: Startup Probe가 성공하면 Readiness Probe가 시작된다. Readiness Probe는 컨테이너가 요청을 받을 준비가 되었는지 확인한다. 실패하면 Readiness 확인을 통과할 때까지 컨테이너가 서비스의 로드 밸런서에서 제거된다.
 - **3. Liveness Probe**: Readiness Probe와 함께 Liveness Probe는 컨테이너가 예상대로 계속 실행되고 있는지 확인한다. Liveness Probe가 실패하면(초기 지연 이후 및 실패 임계값 내에서) 컨테이너가 다시 시작된다.
 
@@ -162,7 +162,7 @@ terminationGracePeriodSeconds 대기 (기본 30초)
 - **`/healthz`와 `/ready` 엔드포인트 분리**: `/healthz`는 프로세스 생존만, `/ready`는 외부 의존성(DB, 캐시)까지 확인한다.
 - **Liveness Probe에 외부 의존성을 넣지 말 것**: DB가 죽으면 Liveness 실패로 모든 파드가 재시작 → 상황이 더 악화된다.
 - **Startup Probe의 `failureThreshold × periodSeconds`**는 앱 최대 기동 시간보다 커야 한다.
-- **Readiness만 있고 Liveness가 없으면**: 컨테이너가 Running이지만 고장난 상태로 남아 모니터링이 감지하지 못한다.
+- **Readiness만 있고 Liveness가 없으면**: 컨테이너가 Running이지만 고장 난 상태로 남아, 재시작으로 복구되지 않는다.
 - **Liveness만 있고 Readiness가 없으면**: 일시적 지연이 트래픽 우회 대신 불필요한 재시작을 유발한다.
 
 #### Reference
@@ -241,7 +241,7 @@ Kubernetes에서는 다음과 같은 여러 메커니즘을 통해 클러스터 
 - 노드 안티-어피니티:
 
   - 특정 노드의 속성이나 라벨을 기반으로 하여 파드를 해당 노드로부터 멀리 배치하고자 할 때 사용한다.
-  - 노드 안티-어피니티는 노드 어피니티와 유사하게 작동하지만, 반대의 목적을 가지고 있다.
+  - 노드 안티-어피니티는 노드 어피니티와 비슷하게 동작하지만 목적은 반대다. 별도 API 필드가 아니라 `nodeAffinity`에 `NotIn`·`DoesNotExist` 연산자를 써서 구현한다.
   - 예제 : 이 예제에서 `requiredDuringSchedulingIgnoredDuringExecution`은 disktype이 hdd가 아닌 노드에 파드를 배치하도록 요구한다. 즉, SSD 또는 다른 유형의 디스크를 사용하는 노드에만 파드가 배치될 수 있다. 또한, `preferredDuringSchedulingIgnoredDuringExecution` 설정은 cpu가 high가 아닌 노드를 선호하지만, 이는 필수 조건이 아니다. weight는 이 선호도의 중요성을 나타낸다.
 
   ```yaml
@@ -347,8 +347,8 @@ Kubernetes에서는 다음과 같은 여러 메커니즘을 통해 클러스터 
      ```
 
 5. **드레인(Drain)**:
-   - 노드에서 모든 파드를 추방하여 유지보수 또는 노드 폐기를 위해 사용된다.
-   - PodDisruptionBudgets를 존중하며 `--ignore-daemonsets=true` 옵션이 사용되지 않는 한 DaemonSet으로 관리되는 파드는 제거하지 않는다.
+   - 노드에서 모든 파드를 축출하여 유지보수 또는 노드 폐기를 위해 사용된다.
+   - PodDisruptionBudget을 준수한다. DaemonSet이 관리하는 파드는 축출하지 않으며, 그런 파드가 있으면 `--ignore-daemonsets` 옵션 없이는 드레인이 진행되지 않는다.
    - 예제 명령어:
      ```
      kubectl drain 노드이름
@@ -510,17 +510,17 @@ flowchart TB
 ## 워크로드 운영 Q&A (StatefulSet / CronJob / DaemonSet)
 
 ### Q26. StatefulSet의 Headless Service와 Persistent Volume 관리는?
-- Headless Service(clusterIP: None)는 개별 Pod DNS(pod-0.service.namespace.svc.cluster.local)를 제공하여 StatefulSet Pod를 직접 접근한다. 
+- Headless Service(clusterIP: None)는 개별 Pod DNS(pod-0.service.namespace.svc.cluster.local)를 제공하여 StatefulSet Pod에 직접 접근할 수 있게 한다. 
 - volumeClaimTemplates는 각 Pod에 독립적인 PVC를 자동 생성하고, Pod 재시작 시 동일한 PVC를 재연결한다. 
-- Pod 삭제 시 PVC는 보존되며, StatefulSet 삭제 시에도 수동 삭제가 필요하다. 
+- Pod 삭제 시 PVC는 보존되며, StatefulSet을 삭제해도 기본값으로는 PVC가 남는다(`persistentVolumeClaimRetentionPolicy`로 자동 삭제 설정 가능). 
 - 순서 보장: pod-0부터 순차 생성, 역순 삭제. podManagementPolicy: OrderedReady(순차) vs Parallel(병렬). partition을 사용한 Canary 업데이트가 가능하다.
 
 
 ### Q27. CronJob의 시간대 문제와 실패 처리 전략은?
-- CronJob은 UTC 기준으로 동작하므로 한국 시간(KST, UTC+9) 고려가 필요하다. timeZone 필드(K8s 1.25+)로 명시적 설정 가능하다. 
-- concurrencyPolicy: Allow(중복 실행 허용), Forbid(이전 Job 완료 전 skip), Replace(이전 Job 종료 후 실행). 
-- startingDeadlineSeconds는 스케줄 놓쳤을 때 재시도 기한이다. 실패 처리: backoffLimit으로 재시도 횟수 제한, 
-- restartPolicy: OnFailure로 Pod 재시작. 멱등성 보장이 중요하며, 분산 락(Redis, etcd)으로 중복 실행 방지한다.
+- CronJob은 `timeZone`을 지정하지 않으면 kube-controller-manager의 시간대(관리형 클러스터는 대부분 UTC)를 따르므로 한국 시간(KST, UTC+9) 고려가 필요하다. `timeZone` 필드(K8s 1.27 GA)로 명시적으로 설정할 수 있다. 
+- concurrencyPolicy: Allow(중복 실행 허용), Forbid(이전 Job 완료 전 skip), Replace(실행 중인 Job을 새 Job으로 교체). 
+- startingDeadlineSeconds는 스케줄을 놓쳤을 때 늦게라도 시작할 수 있는 기한이다. 실패 처리: backoffLimit으로 재시도 횟수 제한, 
+- restartPolicy: OnFailure로 Pod 재시작. 멱등성 보장이 중요하며, 분산 락(Redis, etcd)으로 중복 실행을 방지한다.
 
 
 ### Q28. DaemonSet의 업데이트 전략과 노드 선택 방법은?
@@ -528,8 +528,8 @@ flowchart TB
 - updateStrategy: RollingUpdate(순차 업데이트, maxUnavailable로 제어) vs OnDelete(수동 삭제 시 업데이트). 
 - RollingUpdate는 한 번에 하나씩 업데이트하여 안전하다. 
 - 노드 선택: nodeSelector(단순), nodeAffinity(고급), tolerations(Taint 허용)를 조합한다. 
-- 특정 노드 제외는 nodeName AntiAffinity로 설정한다. 
-- Monitoring Agent(node-exporter), CNI, kube-proxy는 DaemonSet으로 배포하며, 마스터 노드도 포함하려면 Toleration을 추가한다.
+- 특정 노드 제외는 `nodeAffinity`의 `NotIn` 연산자(예: `kubernetes.io/hostname`)로 설정한다. 
+- Monitoring Agent(node-exporter), CNI, kube-proxy는 DaemonSet으로 배포하며, 컨트롤 플레인 노드도 포함하려면 Toleration을 추가한다.
 
 ---
 
