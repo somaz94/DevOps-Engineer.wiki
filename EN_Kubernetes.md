@@ -71,7 +71,7 @@ A summary of Kubernetes concepts for DevOps engineers. Click each link for full 
 - **Readiness Probe**: Checks if a container is ready for traffic (removed from Service on failure)
 - **Startup Probe**: Checks if an app has started (disables Liveness until success)
 - **Metrics Server**: Collects CPU/memory resource usage
-- **Prometheus**: Full-stack monitoring system
+- **Prometheus**: Pull-based metrics collection and monitoring system
 - **kubectl logs / describe / exec**: Core debugging commands
 
 ### Operations

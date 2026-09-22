@@ -29,7 +29,7 @@
 - **Thread (스레드)**: 프로세스 내의 경량 실행 단위 (공유 메모리)
 - **IPC (Inter-Process Communication)**: 프로세스 간 통신 메커니즘
 - **Context Switching**: CPU가 실행 중인 프로세스/스레드를 전환하는 작업
-- **Race Condition**: 여러 스레드가 공유 자원에 동시 접근하여 결과가 불확정적인 상태
+- **Race Condition**: 여러 스레드가 공유 자원에 동시에 접근해 실행 순서에 따라 결과가 달라지는 상태
 - **Deadlock**: 두 스레드가 서로의 락을 기다리며 무한 대기하는 상태
 
 ### 자료구조
@@ -50,7 +50,7 @@
 
 ### DevOps & GitOps
 
-- **GitOps**: Git을 단일 진실 공급원으로 사용하는 운영 방식
+- **GitOps**: Git을 단일 진실 공급원(SSOT)으로 사용하는 운영 방식
 - **Declarative**: 시스템의 원하는 상태를 선언하는 방식
 - **Imperative**: 시스템에 수행할 명령을 지시하는 방식
 - **Reconciliation**: 선언된 상태와 실제 상태를 일치시키는 프로세스
@@ -92,7 +92,7 @@
 
 ### Q1: 웹 브라우저의 동작 원리
 
-브라우저가 URL 입력부터 화면 출력까지 거치는 과정: DNS 조회 → TCP/TLS 연결 → HTTP 요청 → HTML 파싱(DOM) → CSS 파싱(CSSOM) → JS 실행 → Render Tree → Layout → Paint → Composite 순으로 동작한다. CSS와 JS는 파서를 블로킹하므로 `defer`/`async` 속성으로 최적화한다.
+브라우저가 URL 입력부터 화면 출력까지 거치는 과정: DNS 조회 → TCP/TLS 연결 → HTTP 요청 → HTML 파싱(DOM) → CSS 파싱(CSSOM) → JS 실행 → Render Tree → Layout → Paint → Composite 순으로 동작한다. JS는 파서를, CSS는 렌더링을 블로킹하므로 JS는 `defer`/`async` 속성으로 최적화한다.
 
 → [상세 보기](KR_CS_Browser)
 
@@ -108,7 +108,7 @@
 
 ### Q3: DNS의 동작 원리
 
-도메인을 IP로 변환하는 분산 계층 시스템. 클라이언트는 Recursive DNS에 질의하고, Recursive DNS가 Root → TLD → Authoritative DNS 순서로 조회한 후 결과를 반환한다(Recursive Query). TTL 동안 캐시에 저장되어 이후 요청은 1 RTT로 처리된다. A, AAAA, CNAME, MX, TXT 등의 레코드 타입을 지원한다.
+도메인을 IP로 변환하는 분산 계층 시스템. 클라이언트가 Recursive DNS에 재귀 질의(Recursive Query)를 보내면, Recursive DNS가 Root → TLD → Authoritative DNS 순서로 반복 질의(Iterative Query)해 결과를 반환한다. TTL 동안 캐시에 저장되어 이후 요청은 1 RTT로 처리된다. A, AAAA, CNAME, MX, TXT 등의 레코드 타입을 지원한다.
 
 → [상세 보기](KR_CS_DNS)
 
@@ -116,7 +116,7 @@
 
 ### Q4: 프로세스와 스레드의 차이 및 IPC
 
-프로세스는 독립된 메모리 공간을 가진 실행 단위(Isolation), 스레드는 프로세스 내 공유 메모리를 사용하는 경량 실행 단위(Concurrency)다. 프로세스 간 통신은 Pipe, Message Queue, Shared Memory, Socket 등 IPC를 사용한다. 멀티스레딩에서는 Race Condition을 Mutex로, Deadlock은 Lock Ordering으로 방지한다.
+프로세스는 독립된 메모리 공간으로 격리(Isolation)된 실행 단위이고, 스레드는 프로세스 안에서 메모리를 공유하며 동시성(Concurrency)을 제공하는 경량 실행 단위다. 프로세스 간 통신은 Pipe, Message Queue, Shared Memory, Socket 등 IPC를 사용한다. 멀티스레딩에서는 Race Condition은 Mutex로, Deadlock은 Lock Ordering으로 방지한다.
 
 → [상세 보기](KR_CS_Process_Thread)
 
@@ -124,7 +124,7 @@
 
 ### Q5: 스택(Stack)과 큐(Queue)
 
-스택은 LIFO 구조로 함수 호출 스택, DFS, Undo/Redo에 활용된다. 큐는 FIFO 구조로 BFS, 작업 스케줄링, 메시지 큐(Kafka/RabbitMQ)에 활용된다. 모든 기본 연산은 O(1). 우선순위 큐는 Heap으로 구현하며 삽입/삭제가 O(log n)이다.
+스택은 LIFO 구조로 함수 호출 스택, DFS, Undo/Redo에 활용된다. 큐는 FIFO 구조로 BFS, 작업 스케줄링, 메시지 큐(Kafka/RabbitMQ)에 활용된다. 모든 기본 연산은 O(1)이다. 우선순위 큐는 Heap으로 구현하며 삽입/삭제가 O(log n)이다.
 
 → [상세 보기](KR_CS_Stack_Queue)
 
@@ -140,7 +140,7 @@ Stateless는 Deployment로 관리하며 Pod가 상호 교환 가능하다. State
 
 ### Q7: GitOps 개념과 ArgoCD 활용
 
-GitOps는 Git을 단일 진실 공급원으로 사용하여 인프라를 선언적으로 관리하는 방식이다. ArgoCD는 Git 저장소를 지속적으로 폴링하여 Desired State와 Actual State를 비교(Reconciliation Loop)하고, 차이 발생 시 자동으로 Sync한다. `selfHeal: true`로 수동 변경을 자동 복구하고, 롤백은 `git revert`만으로 가능하다.
+GitOps는 Git을 단일 진실 공급원으로 사용하여 인프라를 선언적으로 관리하는 방식이다. ArgoCD는 Git 저장소를 지속적으로 폴링하여 Desired State와 Actual State를 비교하는 Reconciliation Loop를 돌리고, 차이가 생기면 자동으로 동기화(Sync)한다. `selfHeal: true`로 수동 변경을 자동 복구하고, 롤백은 `git revert`만으로 가능하다.
 
 → [상세 보기](KR_CS_GitOps)
 
@@ -156,7 +156,7 @@ GitOps는 Git을 단일 진실 공급원으로 사용하여 인프라를 선언�
 
 ### Q10 & Q11: 클라우드 네이티브 패턴과 동기/비동기 처리
 
-AWS 3-Tier: Route 53 → ALB/EKS → RDS/ElastiCache (PrivateLink). GCP 3-Tier: Cloud DNS → GKE LB/Ingress → Cloud SQL/Memorystore (Private Access). 동기 처리는 Blocking/순차 실행(단순·순서 보장), 비동기 처리는 Non-blocking/동시 실행(높은 처리량·백그라운드 작업)에 적합하다.
+AWS 3-Tier: Route 53 → ALB/EKS → RDS/ElastiCache (PrivateLink). GCP 3-Tier: Cloud DNS → GKE LB/Ingress → Cloud SQL/Memorystore (Private Access). 동기 처리는 Blocking·순차 실행이라 단순하고 순서가 보장되며, 비동기 처리는 Non-blocking·동시 실행이라 처리량이 높고 백그라운드 작업에 적합하다.
 
 → [상세 보기](KR_CS_Cloud_Native)
 

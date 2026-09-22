@@ -8,7 +8,7 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 
 ### 아키텍처 & 구성요소
 
-- **kube-apiserver**: 쿠버네티스 API 중심점 — 모든 클러스터 작업의 진입점
+- **kube-apiserver**: 쿠버네티스 API를 제공하는 중앙 서버 — 모든 클러스터 작업의 진입점
 - **etcd**: 클러스터 전체 데이터를 저장하는 분산 키-값 저장소 (Raft 합의 알고리즘)
 - **kube-scheduler**: Pod를 실행할 최적의 노드를 선택
 - **kube-controller-manager**: ReplicaSet, Deployment 등 다양한 컨트롤러 실행
@@ -48,7 +48,7 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 - **QoS**: Guaranteed > Burstable > BestEffort (메모리 부족 시 BestEffort부터 종료)
 - **HPA**: Pod 수 자동 조정 / **VPA**: 리소스 요청 자동 조정 / **Cluster Autoscaler**: 노드 수 조정
 - **PriorityClass / Preemption**: Pod 우선순위 정의 및 낮은 우선순위 Pod 축출
-- **Bin-packing**: 파드를 가능한 한 적은 노드에 몰아 배치해 노드 수를 줄이는 전략
+- **Bin-packing**: Pod를 가능한 한 적은 노드에 몰아 배치해 노드 수를 줄이는 전략
 
 ### 워크로드 리소스
 
@@ -58,7 +58,7 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 - **CronJob**: Cron 표현식 기반 주기적 Job 실행
 - **RollingUpdate**: maxUnavailable·maxSurge로 무중단 점진적 업데이트
 - **Blue-Green / Canary**: 전체 전환 / 일부 트래픽으로 새 버전 테스트
-- **maxSurge / maxUnavailable**: 롤아웃 중 정원보다 더 띄울 Pod 수 / 동시에 내릴 수 있는 Pod 수 — 앞은 노드 증가, 뒤는 롤아웃 속도와 용량 저하를 결정
+- **maxSurge / maxUnavailable**: 롤아웃 중 목표 replica 수보다 추가로 띄울 Pod 수 / 동시에 내릴 수 있는 Pod 수 — maxSurge는 추가 노드 수요를, maxUnavailable은 롤아웃 속도와 용량 감소 폭을 좌우
 - **Pod Readiness Gate**: Pod의 Ready 조건에 외부 판정을 추가하는 필드 — 로드밸런서 등록이 끝나야 Ready로 세어 롤아웃이 구 Pod를 먼저 빼지 않게 함
 - **preStop Hook**: 컨테이너에 SIGTERM을 보내기 직전 실행되는 훅 — 로드밸런서가 대상을 빼는 동안 Pod를 살려 둬 종료 중 새 요청이 가지 않게 함
 - **terminationGracePeriodSeconds**: 종료 시작부터 SIGKILL까지의 총 유예 시간 — preStop 대기와 앱의 in-flight 정리 시간을 모두 포함해야 함
@@ -79,7 +79,7 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 - **Liveness Probe**: 컨테이너 정상 실행 여부 (실패 시 재시작)
 - **Readiness Probe**: 트래픽 수신 준비 여부 (실패 시 Service에서 제거)
 - **Startup Probe**: 앱 시작 여부 (성공 전까지 Liveness 비활성화)
-- **Prometheus**: 풀스택 모니터링 — Service Discovery + relabel_configs
+- **Prometheus**: Pull 기반 메트릭 수집·모니터링 — Service Discovery + relabel_configs
 - **OpenTelemetry**: 통합 관측성 프레임워크 (Metrics, Logs, Traces)
 - **Distributed Tracing**: 마이크로서비스 간 요청 추적 (Jaeger, Zipkin)
 
@@ -91,7 +91,7 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 - **API Priority and Fairness**: 요청 분류 및 공정 처리
 - **Finalizer**: 리소스 삭제 전 정리 작업 보장
 - **CRD / Operator**: 커스텀 리소스 타입 정의 / 운영 지식을 코드로 자동화
-- **GitOps**: Git을 SSOT(single source of truth)로 삼아 선언적으로 배포하고, 컨트롤러가 실제 클러스터 상태를 Git 상태로 지속 수렴시키는 운영 모델
+- **GitOps**: Git을 단일 진실 공급원(SSOT)으로 삼아 선언적으로 배포하고, 컨트롤러가 실제 클러스터 상태를 Git 상태와 계속 일치시키는 운영 모델
 - **ArgoCD**: Kubernetes용 선언적 GitOps 컨트롤러 — Application CR이 소스(Git)·목적지(cluster/namespace)·sync 정책을 선언
 - **App-of-apps**: root Application이 자식 Application·AppProject를 관리 대상으로 두는 계층형 부트스트랩 패턴 — 대규모·멀티클러스터 GitOps를 한 진입점에서 선언 관리
 - **AppProject**: Application 그룹의 권한 경계 — 허용 소스 repo, 배포 목적지, 생성 가능한 리소스 kind(`clusterResourceWhitelist`/`namespaceResourceWhitelist`)를 제한
@@ -104,7 +104,7 @@ DevOps 엔지니어를 위한 쿠버네티스 핵심 개념 정리. 상세 내�
 - **CrashLoopBackOff**: 컨테이너 반복 실패·재시작
 - **OOMKilled**: 메모리 초과로 컨테이너 강제 종료
 - **CPU Throttling**: CFS Quota로 인한 CPU 사용 제한
-- **Node NotReady**: kubelet 장애·네트워크 파티션 등으로 노드 불가
+- **Node NotReady**: kubelet 장애·네트워크 파티션 등으로 노드를 쓸 수 없는 상태
 
 <br/>
 
@@ -185,8 +185,8 @@ Pod Priority·Preemption, Topology Spread Constraints vs Pod Anti-Affinity, Tain
 ### Q: App-of-apps 패턴이란? 대규모 GitOps를 어떻게 안전하게 운영하나?
 
 - **App-of-apps 계층**: root → projects → appsets(ApplicationSet) → leaf Applications. sync-wave로 컨트롤플레인(project/appset)을 먼저, leaf를 나중에 부트스트랩한다.
-- **AppProject 최소권한(least-privilege)**: `clusterResourceWhitelist`/`namespaceResourceWhitelist`를 `*`(전체 허용) 대신 차트가 실제 렌더하는 리소스 kind만 명시한다. 클러스터 스코프는 `Namespace`·`PersistentVolume`만 허용하고 `ClusterRole`/`CRD`는 미부여하여 테넌트가 클러스터 스코프 리소스를 만들 수 없게 한다. CRD/ClusterRole/Webhook 설치가 필요한 인프라 전용 프로젝트만 `*/*`로 분리한다. 효과: blast-radius 축소 + 신규 kind 추가 시 `disallowed-resource` sync 실패로 조기 검출.
-- **resource.exclusions**: 컨트롤플레인이 대량 생성하는 리소스(`Endpoints`/`EndpointSlice`/`coordination.k8s.io` Lease/Authz·Authn)를 ArgoCD 추적에서 제외 → watched events·UI clutter·컨트롤러 부하를 완화한다.
+- **AppProject 최소권한(least-privilege)**: `clusterResourceWhitelist`/`namespaceResourceWhitelist`를 `*`(전체 허용) 대신 차트가 실제 렌더하는 리소스 kind만 명시한다. 클러스터 스코프는 `Namespace`·`PersistentVolume`만 허용하고 `ClusterRole`/`CRD`는 부여하지 않아 테넌트가 클러스터 스코프 리소스를 만들 수 없게 한다. CRD/ClusterRole/Webhook 설치가 필요한 인프라 전용 프로젝트만 `*/*`로 분리한다. 효과: 영향 범위(blast radius) 축소 + 신규 kind 추가 시 `disallowed-resource` sync 실패로 조기 검출.
+- **resource.exclusions**: 컨트롤플레인이 대량 생성하는 리소스(`Endpoints`/`EndpointSlice`/`coordination.k8s.io` Lease/Authz·Authn)를 ArgoCD 추적에서 제외 → 감시 이벤트 수·UI 혼잡·컨트롤러 부하를 줄인다.
 - **prune-cascade 안전장치**: 컨트롤플레인 레이어는 `prune: false + selfHeal: true`, leaf Application만 `prune: true`로 분리하여 app-of-apps에서 상위 레이어의 실수가 하위 리소스 대량 삭제로 번지는 것을 차단한다.
 - **실무 메모**: 테넌트 앱 프로젝트는 최소권한, 인프라 전용 프로젝트만 광범위 권한으로 분리하는 것이 실무 패턴이다.
 

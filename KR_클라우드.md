@@ -17,13 +17,13 @@ DevOps 엔지니어를 위한 클라우드 핵심 개념 정리. 상세 내용�
 
 - **IaaS (Infrastructure as a Service)**: 가상화된 서버·스토리지·네트워크 제공 (AWS EC2, Azure VM, GCE)
 - **PaaS (Platform as a Service)**: 앱 개발·배포 플랫폼 제공, 인프라 관리 불필요 (Google App Engine, Heroku)
-- **SaaS (Software as a Service)**: 구독 기반 소프트웨어 인터넷 제공 (Google Workspace, Office 365)
+- **SaaS (Software as a Service)**: 인터넷으로 제공하는 구독형 소프트웨어 (Google Workspace, Office 365)
 
 ### 클라우드 네이티브 & 서버리스
 
 - **클라우드 네이티브**: 클라우드 환경에 최적화된 앱 설계 — 마이크로서비스·컨테이너·DevOps·IaC 활용
 - **서버리스 컴퓨팅**: 클라우드 제공업체가 서버 관리·프로비저닝을 담당하는 실행 모델 (AWS Lambda, Azure Functions)
-- **이벤트 주도**: 서버리스 앱은 HTTP 요청·파일 업로드·DB 이벤트 등 트리거에 응답하여 실행
+- **이벤트 주도**: HTTP 요청·파일 업로드·DB 이벤트 등 트리거에 응답해 실행되는 서버리스 앱의 특성
 - **사용량 기반 비용**: 코드가 실행되는 시간에 대해서만 과금
 - **Cold Start**: 실행 환경이 없어 새로 준비하는 동안 생기는 첫 요청 지연
 

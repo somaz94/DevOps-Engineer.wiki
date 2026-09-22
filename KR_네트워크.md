@@ -12,7 +12,7 @@ DevOps 엔지니어를 위한 네트워크 핵심 개념 정리. 상세 내용�
 - **HTTPS**: SSL/TLS를 사용하여 암호화된 HTTP 통신
 - **TLS (Transport Layer Security)**: SSL의 후속 버전으로 강력한 암호화 제공
 - **HTTP 메서드**: GET(조회), POST(생성), PUT(전체 수정), PATCH(부분 수정), DELETE(삭제)
-- **멱등성(Idempotent)**: 같은 요청을 여러 번 보내도 결과가 동일 (GET, PUT, DELETE)
+- **멱등성(Idempotency)**: 같은 요청을 여러 번 보내도 결과가 동일 (GET, PUT, DELETE)
 - **HTTP 상태 코드**: 2xx(성공), 3xx(리다이렉션), 4xx(클라이언트 오류), 5xx(서버 오류)
 - **IPsec VPN**: OSI 3계층에서 IP 패킷 전체 암호화
 - **SSL/TLS VPN**: OSI 5~6계층에서 애플리케이션 데이터 암호화 (웹 기반)
@@ -36,7 +36,7 @@ DevOps 엔지니어를 위한 네트워크 핵심 개념 정리. 상세 내용�
 - **AS-PATH**: BGP 경로 속성으로 AS 순서 표시
 - **Hub & Spoke**: 중앙 허브와 여러 스포크로 구성된 네트워크 토폴로지
 - **Transit Gateway**: 여러 VPC·VPN을 중앙 허브로 연결하는 AWS 서비스
-- **NAT/PAT**: IP·포트 주소 변환으로 사설망 인터넷 연결
+- **NAT/PAT**: IP·포트를 변환해 사설망을 인터넷에 연결
 
 ### DNS (Domain Name System)
 
@@ -45,7 +45,7 @@ DevOps 엔지니어를 위한 네트워크 핵심 개념 정리. 상세 내용�
 - **TTL**: DNS 레코드의 캐시 유효 시간
 - **DNS 레코드**: A(IPv4), AAAA(IPv6), CNAME(별칭), MX(메일), TXT(검증)
 - **DNSSEC**: DNS 응답의 무결성 검증 (디지털 서명)
-- **DNS 캐시 포이즈닝**: 위조된 DNS 응답으로 트래픽 탈취하는 공격
+- **DNS 캐시 포이즈닝**: 위조된 DNS 응답으로 트래픽을 탈취하는 공격
 
 ### 프록시 & 로드밸런싱
 
@@ -53,7 +53,7 @@ DevOps 엔지니어를 위한 네트워크 핵심 개념 정리. 상세 내용�
 - **Forward Proxy**: 클라이언트 대신 외부 서버에 요청
 - **Load Balancing**: Round Robin, Least Connections, IP Hash, Weighted
 - **SSL Termination**: Reverse Proxy에서 SSL 암호화/복호화 중앙 처리
-- **Circuit Breaker**: 장애 서비스 격리로 전파 방지
+- **Circuit Breaker**: 장애 서비스를 격리해 전파를 방지
 
 ### Service Mesh & API Gateway
 
@@ -102,7 +102,7 @@ DNS Recursive vs Iterative Query 과정, DNS 캐시 포이즈닝·DNSSEC 원리,
 
 ### Q8-Q9: 서비스 & 프록시
 
-Service Mesh(Istio, Linkerd)와 API Gateway의 선택 기준을 비교하고, Reverse Proxy 아키텍처, 로드밸런싱 알고리즘, SSL termination 패턴을 설명한다.
+Service Mesh(Istio, Linkerd)와 API Gateway의 선택 기준을 비교하고, Reverse Proxy 아키텍처, 로드밸런싱 알고리즘, SSL Termination 패턴을 설명한다.
 
 → [상세 보기](KR_Net_Services)
 

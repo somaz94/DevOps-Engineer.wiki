@@ -78,7 +78,7 @@
 
 ### Q1: How Web Browsers Work
 
-From URL input to screen output: DNS lookup → TCP/TLS connection → HTTP request → HTML parsing (DOM) → CSS parsing (CSSOM) → JS execution → Render Tree → Layout → Paint → Composite. CSS and JS block the parser; use `defer`/`async` attributes to optimize.
+From URL input to screen output: DNS lookup → TCP/TLS connection → HTTP request → HTML parsing (DOM) → CSS parsing (CSSOM) → JS execution → Render Tree → Layout → Paint → Composite. JS blocks the parser and CSS blocks rendering; use `defer`/`async` on scripts to optimize.
 
 → [Details](EN_CS_Browser)
 
@@ -94,7 +94,7 @@ Architecture that splits applications into small, independently deployable servi
 
 ### Q3: How DNS Works
 
-Distributed hierarchical system that converts domain names to IP addresses. The client queries a Recursive DNS, which resolves in order: Root → TLD → Authoritative DNS, then returns the result (Recursive Query). Results are cached by TTL so subsequent requests resolve in 1 RTT. Supports A, AAAA, CNAME, MX, TXT record types.
+Distributed hierarchical system that converts domain names to IP addresses. The client sends a recursive query to a Recursive DNS, which then queries Root → TLD → Authoritative DNS iteratively and returns the result. Results are cached by TTL so subsequent requests resolve in 1 RTT. Supports A, AAAA, CNAME, MX, TXT record types.
 
 → [Details](EN_CS_DNS)
 

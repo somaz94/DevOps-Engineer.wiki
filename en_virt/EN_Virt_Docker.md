@@ -24,7 +24,7 @@ A Dockerfile is a text document containing all commands a user can call from the
 
 - **FROM**: Specifies the base image.
 - **RUN**: Executes commands in a new layer above the current image and commits the results.
-- **COPY**: Copies new files, directories, or remote file URLs from `src` to the container's `dest` path.
+- **COPY**: Copies new files or directories from `src` to the container's `dest` path (remote URLs are supported only by `ADD`).
 - **CMD**: Provides default values for running containers. Only the last `CMD` takes effect.
 - **EXPOSE**: Informs Docker that the container listens on specified network ports at runtime.
 - **ENV**: Sets an environment variable `<key>` to the value `<value>`.

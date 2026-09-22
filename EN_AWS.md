@@ -11,7 +11,7 @@ A summary of AWS concepts for DevOps engineers. Click each link for full details
 - **Assume Role**: Obtain temporary security credentials to access resources in another account or assume different permissions within the same account
 - **sts:AssumeRole**: IAM credential-based role delegation — used for cross-account access
 - **sts:AssumeRoleWithWebIdentity**: OIDC/SAML token-based role delegation — integrates with GitHub Actions, Kubernetes SA, and other external identity providers
-- **Temporary Credentials**: Composed of access key + secret access key + session token, with configurable expiration
+- **Temporary Credentials**: Composed of access key ID + secret access key + session token, with configurable expiration
 
 ### ALB Ingress Annotations
 

@@ -1,6 +1,6 @@
 # Linux 시스템 관리 면접 가이드
 
-DevOps 엔지니어를 위한 리눅스 핵심 개념 정리. 상세 내용은 각 링크를 클릭하세요.
+DevOps 엔지니어를 위한 Linux 핵심 개념 정리. 상세 내용은 각 링크를 클릭하세요.
 
 <br/>
 
@@ -56,7 +56,7 @@ DevOps 엔지니어를 위한 리눅스 핵심 개념 정리. 상세 내용은 �
 
 - **SELinux**: Red Hat 계열 강제 접근 제어(MAC) 보안 모듈
 - **AppArmor**: Debian/Ubuntu 계열 MAC 보안 프레임워크
-- **firewalld / UFW**: iptables 래핑한 동적 방화벽 (RHEL) / Ubuntu 방화벽 도구
+- **firewalld / UFW**: iptables를 감싼 동적 방화벽 (RHEL) / Ubuntu 방화벽 도구
 
 ### 네트워크 관리
 

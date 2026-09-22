@@ -10,7 +10,7 @@ Virtualization is a technology that involves creating virtual versions of physic
 
 The comparison to RAID and LVM helps to contextualize virtualization within the broader scope of IT infrastructure:
 
-**RAID (Redundant Array of Independent Disks)**: This technology combines multiple physical storage devices, like hard drives, into a single logical unit for improved redundancy and performance. Although commonly associated with Windows systems, RAID is not exclusive to them and can be implemented in various environments.
+**RAID (Redundant Array of Independent Disks)**: This technology combines multiple physical storage devices, like hard drives, into a single logical unit for improved redundancy and performance. RAID is not tied to any particular operating system and can be implemented in various environments.
 
 **LVM (Logical Volume Manager)**: Primarily used in Linux systems, LVM is a method of managing storage that allows for more flexible allocation of space on physical storage devices. It provides a layer of abstraction over physical storage, allowing for resizing and management of storage space without being limited by the physical layout of the disks.
 

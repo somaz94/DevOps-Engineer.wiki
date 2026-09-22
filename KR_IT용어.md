@@ -45,11 +45,11 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 - **SLI / SLO / SLA**: 서비스 수준 지표 / 목표 / 계약 — 측정값 / 내부 목표 / 외부 약속
 - **Error Budget**: 오류 예산 — 100% − SLO 의 여유 분량 (허용된 다운타임)
 - **Percentile (p50 / p95 / p99)**: 응답 시간 분위수 — p95 는 전체 요청의 95% 가 그 값보다 빠른 지점
-- **Tail Latency (꼬리 지연)**: 상위 분위수에 몰린 느린 응답 — 한 요청이 여러 번 호출할수록 전체를 지배
-- **SPOF (Single Point of Failure)**: 단일 장애점 — 죽으면 전체 시스템이 죽는 컴포넌트
+- **Tail Latency (꼬리 지연)**: 상위 분위수에 몰린 느린 응답 — 한 요청이 호출하는 하위 요청이 많을수록 가장 느린 응답이 전체 지연을 좌우
+- **SPOF (Single Point of Failure)**: 단일 장애점 — 장애가 나면 전체 시스템이 멈추는 컴포넌트
 - **Runbook**: 운영 매뉴얼 — 장애 대응의 단계별 절차서
 - **Toil**: 반복 운영 부담 — 자동화 가능한 수동 운영 작업
-- **Observability (관측성)**: Logs + Metrics + Traces 의 cross-reference 로 내부 상태 추론
+- **Observability (관측성)**: Logs·Metrics·Traces를 교차 참조해 내부 상태를 추론
 - **OpenTelemetry (OTel)**: 관측성 데이터 통합 수집의 CNCF 표준
 - **Cardinality**: 메트릭이 레이블 값의 조합만큼 만들어 내는 시계열의 개수
 
@@ -73,7 +73,7 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 - **Canary Deployment**: 소수 트래픽에 먼저 배포 후 점진 확대
 - **Rolling Update**: 인스턴스를 하나씩 교체하며 무중단 배포
 - **Feature Flag (기능 플래그)**: 배포와 출시를 분리 — 코드 배포 후 런타임 토글로 기능 노출 제어
-- **GitOps**: Git 을 유일한 신뢰 소스(SSOT)로 삼는 선언적 배포 (ArgoCD, Flux)
+- **GitOps**: Git을 단일 진실 공급원(SSOT)으로 삼는 선언적 배포 (ArgoCD, Flux)
 - **Progressive Delivery**: 메트릭 기반 자동 분석으로 점진 배포·자동 롤백
 
 ### 신뢰성 패턴
@@ -102,7 +102,7 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 
 ### Q1-Q2: Web 발전사 & Git
 
-Web 1.0(읽기 전용)→ Web 2.0(참여형) → Web 3.0(탈중앙화)의 발전 과정과 Git의 분산 아키텍처, 주요 명령어(commit·branch·merge·rebase), Git Flow 전략을 정리한다.
+Web 1.0(읽기 전용) → Web 2.0(참여형) → Web 3.0(탈중앙화)의 발전 과정과 Git의 분산 아키텍처, 주요 명령어(commit·branch·merge·rebase), Git Flow 전략을 정리한다.
 
 → [상세 보기](KR_IT_Web_Git)
 

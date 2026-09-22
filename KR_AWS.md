@@ -11,7 +11,7 @@ DevOps 엔지니어를 위한 AWS 핵심 개념 정리. 상세 내용은 각 링
 - **Assume Role**: 임시 보안 자격 증명을 통해 다른 계정 또는 동일 계정 내 다른 역할 권한을 획득
 - **sts:AssumeRole**: IAM 자격 증명 기반 역할 위임 — 교차 계정 액세스에 활용
 - **sts:AssumeRoleWithWebIdentity**: OIDC/SAML 토큰 기반 역할 위임 — GitHub Actions, Kubernetes SA 등 외부 ID 공급자 연동
-- **임시 자격 증명**: 액세스 키 + 보안 액세스 키 + 세션 토큰으로 구성, 유효 기간 설정 가능
+- **임시 자격 증명**: 액세스 키 ID + 보안 액세스 키 + 세션 토큰으로 구성, 유효 기간 설정 가능
 
 ### ALB Ingress 어노테이션
 
@@ -23,8 +23,8 @@ DevOps 엔지니어를 위한 AWS 핵심 개념 정리. 상세 내용은 각 링
 - **scheme**: `internet-facing` (공개) 또는 `internal` (VPC 내부) ALB 접근 유형 설정
 - **inbound-cidrs**: ALB 접근 허용 IP 범위 제한
 - **security-groups**: 로드밸런서에 연결할 보안 그룹 지정
-- **target-group-attributes**: 타깃 그룹 속성을 Ingress에서 지정 (`deregistration_delay.timeout_seconds` 등)
-- **pod-readiness-gate-inject**: 네임스페이스 레이블 — AWS LB Controller가 해당 네임스페이스 Pod에 타깃 상태 readiness gate를 주입
+- **target-group-attributes**: 대상 그룹 속성을 Ingress에서 지정 (`deregistration_delay.timeout_seconds` 등)
+- **pod-readiness-gate-inject**: 네임스페이스 레이블 — AWS LB Controller가 해당 네임스페이스 Pod에 대상 상태 readiness gate를 주입
 
 ### 로드밸런서 동작
 
@@ -43,7 +43,7 @@ DevOps 엔지니어를 위한 AWS 핵심 개념 정리. 상세 내용은 각 링
 - **Availability Zone (AZ)**: 리전 내 물리적으로 분리된 데이터센터 묶음 — 하나의 장애 도메인, 서브넷은 정확히 한 AZ에 종속
 - **Public Zone**: 라우트 테이블에 `0.0.0.0/0 → IGW` 경로가 있는 서브넷 — Internet-facing ALB·NAT Gateway·Bastion 배치
 - **Private Zone**: 인터넷 직접 경로가 없는 서브넷 — EC2/EKS·RDS·ElastiCache 배치 (필요 시 NAT GW로 아웃바운드)
-- **IGW vs NAT GW**: IGW는 VPC 단위 양방향 게이트웨이(AZ 비종속), NAT GW는 Public Subnet에 위치한 사설 서브넷 아웃바운드 전용(AZ 종속)
+- **IGW vs NAT GW**: IGW는 VPC 단위 양방향 게이트웨이(AZ 비종속), NAT GW는 Public Subnet에 두고 사설 서브넷의 아웃바운드만 처리(AZ 종속)
 
 <br/>
 
