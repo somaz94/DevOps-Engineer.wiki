@@ -104,7 +104,7 @@ Within Kubernetes, the `kube-system` namespace contains several important system
 ##### Container Runtime
 
 - Container runtime is software responsible for running containers.
-- Supports container runtimes such as Containerd and CRI.
+- Supports CRI-compliant container runtimes such as containerd and CRI-O.
 
 ##### Addon
 
@@ -119,7 +119,7 @@ Within Kubernetes, the `kube-system` namespace contains several important system
 
 ### 3. How Does Kubernetes Create a Pod? (End-to-End Flow)
 
-> One-line answer: **kubectl apply → kube-apiserver receives it and stores it in etcd → controller-manager creates Pods per the replica count → scheduler selects a node → kubelet runs the container via CRI → status updates to running once probes pass.**
+> One-line answer: **kubectl apply → kube-apiserver receives it and stores it in etcd → controller-manager creates Pods per the replica count → scheduler selects a node → kubelet runs the container via CRI → the Pod phase becomes Running once containers start, and Ready once the readiness probe passes.**
 
 1. **kubectl (Execute)**:
 
@@ -157,7 +157,7 @@ Within Kubernetes, the `kube-system` namespace contains several important system
 
 8. **kubelet (Status Update)**:
    - Performs readiness and liveness probes.
-   - Updates pod status to `running` if checks pass.
+   - Once the readiness check passes, the Pod's `Ready` condition becomes `True` (the phase is already `Running` when containers start).
 
 #### Reference
 
@@ -184,7 +184,7 @@ Within Kubernetes, the `kube-system` namespace contains several important system
 ### Q2. Explain the relationship between RBAC and API Groups, and how does a ServiceAccount work?
 - RBAC provides fine-grained access control per API Group (Core Group, Named Group).
 - A Role defines verbs (get, list, create, etc.) on resources of a specific API Group, and a RoleBinding assigns it to a ServiceAccount.
-- A ServiceAccount is the authentication credential for a Pod to communicate with the API server, containing a Token (JWT), ca.crt (CA certificate), and Namespace. Since K8s 1.24, automatic token generation is disabled and must be created explicitly.
+- A ServiceAccount is the authentication credential for a Pod to communicate with the API server, containing a Token (JWT), ca.crt (CA certificate), and Namespace. Since K8s 1.24, Secret-based long-lived tokens are no longer auto-created; Pods automatically receive short-lived tokens from the TokenRequest API via a projected volume.
 
 
 ### Q3. How do you strengthen Secret management, and what is the role of the External Secrets Operator?
@@ -215,7 +215,7 @@ Within Kubernetes, the `kube-system` namespace contains several important system
 
 
 ### Q7. What is the optimal configuration strategy for Liveness, Readiness, and Startup Probes?
-- The Startup Probe is for slow-starting applications; set a long initialDelaySeconds, and it disables the Liveness probe until it succeeds.
+- The Startup Probe is for slow-starting applications; instead of a long initialDelaySeconds, set failureThreshold × periodSeconds above the startup time; it disables the Liveness probe until it succeeds.
 - The Liveness Probe detects application deadlocks; set failureThreshold to 3 or more to prevent false positives.
 - The Readiness Probe checks readiness to receive traffic; treat failure immediately (failureThreshold=1) so traffic does not reach unhealthy Pods.
 - For all probes, set timeoutSeconds longer than the application's response time.
@@ -270,7 +270,7 @@ maxUnavailable is the ratio of Pods that can be unavailable during an update, an
 
 Fast deploy: maxSurge=100%, maxUnavailable=0 (needs 2× resources, zero downtime). Resource-constrained: maxSurge=0, maxUnavailable=1 (slow but no extra resources).
 - Blue-Green-like: maxSurge=100%, maxUnavailable=0, then terminate the old version once complete.
-- Canary: adjust the replica count and use progressDeadlineSeconds to roll back on problem detection.
+- Canary: adjust the replica count and exceeding progressDeadlineSeconds only marks the Deployment Progressing=False — Kubernetes does not roll back automatically, so roll back manually (or with Argo Rollouts).
 
 
 ### Q10. What is the relationship between the preStop Hook and terminationGracePeriodSeconds in a Graceful Shutdown?

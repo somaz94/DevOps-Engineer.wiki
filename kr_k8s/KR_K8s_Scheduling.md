@@ -6,7 +6,7 @@
 
 ### Q46. Pod Priority와 Preemption의 실무 적용 전략은?
 
-Pod Priority는 리소스 부족 시 어떤 Pod를 먼저 종료할지 결정한다.
+Pod Priority는 Pod의 스케줄링 순서와, 리소스가 부족할 때 어떤 Pod를 선점(축출)할지를 결정한다.
 
 #### PriorityClass 정의:
 
@@ -53,12 +53,12 @@ spec:
 #### Preemption 동작:
 
 - 높은 우선순위 Pod는 낮은 우선순위 Pod를 축출하고 스케줄된다.
-- Preemption은 PodDisruptionBudget(PDB)을 준수하여 과도한 축출을 방지한다.
+- Preemption은 PodDisruptionBudget(PDB)을 가능한 한 존중하지만, 다른 후보가 없으면 PDB를 위반하고 축출할 수 있다.
 - `preemptionPolicy: Never`를 사용하면 스케줄링 우선순위는 유지하면서 다른 Pod를 선점하지 않도록 막을 수 있다.
 
 #### 실무 고려사항:
 
-- ResourceQuota와 조합하여 공정성을 보장한다
+- ResourceQuota와 조합하여 공정성을 높인다
 - 축출 이벤트를 모니터링하여 우선순위 오설정을 감지한다
 - 배치 작업에는 `preemptionPolicy: Never`를 설정하여 서비스 중단을 방지한다
 
@@ -139,7 +139,7 @@ kubectl taint nodes gpu-node nvidia.com/gpu=true:NoSchedule
 
 - Toleration 없는 Pod는 스케줄되지 않음
 - 기존 Pod는 영향 없음
-- 활용 사례: 특정 하드웨어로 신규 워크로드 제한
+- 활용 사례: 특정 하드웨어 노드에 신규 워크로드가 올라오지 않도록 제한
 
 **PreferNoSchedule:**
 
@@ -160,7 +160,7 @@ kubectl taint nodes node-1 maintenance=true:NoExecute
 kubectl taint nodes node-1 maintenance=true:NoExecute
 ```
 
-- 기존 Pod를 즉시 축출
+- Toleration이 없는 기존 Pod를 즉시 축출
 - `tolerationSeconds`로 축출 전 유예 시간 부여 가능
 - 활용 사례: 노드 유지보수, 노드 장애
 
@@ -279,7 +279,7 @@ spec:
 
 ### Q50. Large Scale 클러스터(1000+ 노드)에서의 성능 튜닝 포인트는?
 
-대규모 클러스터는 API Server, etcd, Scheduler에서 병목이 발생한다.
+대규모 클러스터는 API Server, etcd, Scheduler에서 병목이 생기기 쉽다.
 
 #### API Server 튜닝:
 
@@ -293,7 +293,7 @@ spec:
 
 ```yaml
 # API Priority and Fairness (APF)
-apiVersion: flowcontrol.apiserver.k8s.io/v1beta3
+apiVersion: flowcontrol.apiserver.k8s.io/v1
 kind: PriorityLevelConfiguration
 metadata:
   name: workload-high
@@ -333,7 +333,7 @@ kind: KubeSchedulerConfiguration
 clientConnection:
   qps: 100      # 기본값 50
   burst: 200    # 기본값 100
-percentageOfNodesToScore: 50  # 대규모 클러스터에서는 노드의 50%만 스코어링
+percentageOfNodesToScore: 50  # 기본값은 노드 수에 따라 자동 조정(1000노드≈42%)되므로, 낮춰야 스코어링 비용이 준다
 ```
 
 #### kube-proxy 튜닝:

@@ -6,7 +6,7 @@
 
 ### Q46. What are the practical strategies for applying Pod Priority and Preemption?
 
-Pod Priority determines which Pods are terminated first when resources are insufficient.
+Pod Priority determines scheduling order and which Pods are preempted (evicted) when resources are insufficient.
 
 #### PriorityClass Definition:
 
@@ -53,7 +53,7 @@ spec:
 #### Preemption Behavior:
 
 - High-priority Pods evict low-priority Pods to get scheduled.
-- Preemption respects PodDisruptionBudgets (PDB) to prevent excessive eviction.
+- Preemption honors PodDisruptionBudgets (PDB) on a best-effort basis, but may violate a PDB when no other victim is available.
 - Use `preemptionPolicy: Never` to prevent a Pod from preempting others while still having priority for scheduling.
 
 #### Practical Considerations:
@@ -293,7 +293,7 @@ Large-scale clusters see bottlenecks in API Server, etcd, and Scheduler.
 
 ```yaml
 # API Priority and Fairness (APF)
-apiVersion: flowcontrol.apiserver.k8s.io/v1beta3
+apiVersion: flowcontrol.apiserver.k8s.io/v1
 kind: PriorityLevelConfiguration
 metadata:
   name: workload-high
@@ -333,7 +333,7 @@ kind: KubeSchedulerConfiguration
 clientConnection:
   qps: 100      # Default 50
   burst: 200    # Default 100
-percentageOfNodesToScore: 50  # Score only 50% of nodes for large clusters
+percentageOfNodesToScore: 50  # Default auto-scales with node count (~42% at 1000 nodes); lower it to cut scoring cost
 ```
 
 #### kube-proxy Tuning:

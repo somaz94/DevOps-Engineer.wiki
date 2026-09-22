@@ -59,7 +59,7 @@ OpenTelemetry Collector is a vendor-neutral agent that collects, processes, and 
 
 - **Receivers**: Accept OTLP, Jaeger, Zipkin protocols
 - **Processors**: Batch processing, attribute enrichment, sampling
-- **Exporters**: Forward to Jaeger, Tempo, DataDog, Elastic APM
+- **Exporters**: Forward to Jaeger (via OTLP), Tempo, Datadog, Elastic APM
 
 #### Configuration Example:
 
@@ -227,12 +227,12 @@ spec:
 
 **Convert to Prometheus Metrics:**
 
-- kube-state-metrics exposes Events as metrics
+- kube-state-metrics does not expose Events; use an event exporter to turn Events into metrics
 - Alert on important events with AlertManager
 
 #### Practical Approach:
 
-- Collect only Warning/Error events separately
+- Collect only Warning-type events separately
 - Analyze patterns: Pod `OOMKilled`, `ImagePullBackOff`, `NodeNotReady`
 - Set up alerts for critical events to trigger PagerDuty/Slack notifications
 
@@ -301,7 +301,7 @@ rules:
 #### Custom Metrics API:
 
 - Standard interface for HPA to use custom metrics
-- Implementations: Prometheus Adapter, DataDog Cluster Agent
+- Implementations: Prometheus Adapter, Datadog Cluster Agent
 - Enables scaling based on application metrics (RPS, Queue Length)
 
 ```yaml

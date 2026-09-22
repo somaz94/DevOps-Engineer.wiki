@@ -59,7 +59,7 @@ OpenTelemetry Collector는 traces, metrics, logs를 수집/처리/전송하는 �
 
 - **Receivers**: OTLP, Jaeger, Zipkin 프로토콜을 수신한다
 - **Processors**: 배치 처리, 속성(attribute) 보강, 샘플링을 담당한다
-- **Exporters**: Jaeger, Tempo, DataDog, Elastic APM으로 전송한다
+- **Exporters**: Jaeger, Tempo, Datadog, Elastic APM으로 전송한다
 
 #### 구성 예제:
 
@@ -161,22 +161,22 @@ service:
 
 - 메트릭명: `traces_spanmetrics_duration_seconds_bucket`(label `service_name`), `traces_service_graph_request_total`.
 - **주의**: `spanmetrics` connector는 `service.name` / `span.name` / `span.kind` / `status.code`를 intrinsic dimension으로 이미 포함한다 — `dimensions:`에 다시 선언하면 `duplicate dimension name`으로 Collector가 crash한다.
-- **이점 — retention 디커플**: 트레이스는 용량이 크지만(며칠 보관), 파생 메트릭은 작다(수개월 보관). 비용을 위해 트레이스를 공격적으로 샘플링하면서도 정확한 장기 RED 대시보드와 항상 최신인 서비스 맵을 유지할 수 있다.
+- **이점 — 보관 기간 분리**: 트레이스는 용량이 크지만(며칠 보관), 파생 메트릭은 작다(수개월 보관). 비용을 위해 트레이스를 공격적으로 샘플링하면서도 정확한 장기 RED 대시보드와 항상 최신인 서비스 맵을 유지할 수 있다.
 
 <br/>
 
 #### 심화 — Trace 백엔드로서의 Grafana Tempo:
 
-- Tempo는 트레이스 블록을 **오브젝트 스토리지**(S3/GCS)에 저장한다 — 저렴하고 확장성이 좋다. 토폴로지: 소규모/소프트런치 볼륨엔 **monolithic(single-binary)**, 확장 시엔 **distributed(microservices)**.
+- Tempo는 트레이스 블록을 **오브젝트 스토리지**(S3/GCS)에 저장한다 — 저렴하고 확장성이 좋다. 토폴로지: 소규모·소프트 런칭 단계의 트래픽에는 **monolithic(single-binary)**, 확장 시엔 **distributed(microservices)**.
 - EKS에서는 **Pod Identity / IRSA**로 Tempo ServiceAccount에 오브젝트 스토리지 접근 권한을 부여한다 — 클러스터에 static key를 두지 않는다.
-- **Retention**: compactor의 `block_retention`이 트레이스 TTL을 결정한다(예: `168h` = 7일). 오브젝트 스토리지 lifecycle 규칙을 조금 더 길게 두면 compactor가 놓친 블록을 회수하는 orphan 안전망이 된다.
+- **Retention**: compactor의 `block_retention`이 트레이스 TTL을 결정한다(예: `168h` = 7일). 오브젝트 스토리지 lifecycle 규칙을 조금 더 길게 두면 compactor가 놓친 고아(orphan) 블록까지 정리하는 안전망이 된다.
 - Grafana에서 **Tempo datasource + TraceQL**로 조회하고, 한 화면에서 metric → trace → log를 상관 조회한다.
 
 <br/>
 
-#### 심화 — OTel Operator로 무(無)코드 계측:
+#### 심화 — OTel Operator로 코드 수정 없이 계측:
 
-- **OpenTelemetry Operator**는 `Instrumentation` CR과 pod 어노테이션으로 언어별 SDK를 주입한다 — 이미지 재빌드가 없다. init-container가 기동 시 SDK를 추가한다:
+- **OpenTelemetry Operator**는 `Instrumentation` CR과 Pod 어노테이션으로 언어별 SDK를 주입한다 — 이미지 재빌드가 없다. init-container가 기동 시 SDK를 추가한다:
 
 ```yaml
 metadata:
@@ -186,9 +186,9 @@ metadata:
 ```
 
 - Operator의 mutating webhook은 TLS가 필요하므로 **cert-manager가 선행 조건**이다(빈 `issuerRef` → self-signed issuer).
-- 공유 namespace에서 여러 CR이 공존하도록 CR을 **이름으로 참조**한다(`"true"` 아님).
-- **Argo Rollouts 주의**: Operator는 Rollouts를 인식하지 못해 매 배포마다 바뀌는 `<name>-<replicaset-hash>` 서비스명을 잡는다 — `resource.opentelemetry.io/service.name`으로 명시 고정한다.
-- **주입 레이스**: `Instrumentation` CR과 워크로드가 같은 GitOps sync에 적용되면, 첫 파드가 admission webhook 준비 전에 기동해 주입이 조용히 skip될 수 있다(fail-open) — CR을 먼저 적용한 뒤 파드를 재생성한다.
+- 공유 네임스페이스에 CR이 여럿 있으면 어노테이션 값을 `"true"` 대신 **CR 이름으로** 지정한다.
+- **Argo Rollouts 주의**: Operator는 Rollouts를 인식하지 못해 배포할 때마다 바뀌는 `<name>-<replicaset-hash>`를 서비스명으로 쓴다 — `resource.opentelemetry.io/service.name`으로 명시 고정한다.
+- **주입 레이스**: `Instrumentation` CR과 워크로드가 같은 GitOps sync에 적용되면, 첫 Pod가 admission webhook 준비 전에 기동해 주입이 조용히 skip될 수 있다(fail-open) — CR을 먼저 적용한 뒤 Pod를 재생성한다.
 
 <br/>
 
@@ -227,12 +227,12 @@ spec:
 
 **Prometheus Metrics로 변환:**
 
-- kube-state-metrics가 Events를 메트릭으로 노출한다
+- kube-state-metrics는 Events를 노출하지 않으므로, event exporter로 Events를 메트릭으로 변환한다
 - AlertManager로 중요 이벤트에 알림을 발생시킨다
 
 #### 실무 접근법:
 
-- 경고용 Event(Warning/Error)만 별도로 수집한다
+- Warning 타입 Event만 별도로 수집한다
 - Pod `OOMKilled`, `ImagePullBackOff`, `NodeNotReady` 등 패턴을 분석한다
 - 중요 이벤트 알림을 설정하여 PagerDuty/Slack 알림을 트리거한다
 
@@ -279,7 +279,7 @@ kubectl top pods --all-namespaces
 | 항목 | 상세 |
 |---|---|
 | 용도 | 풀스택 모니터링 |
-| 소스 | 스크래핑을 통한 모든 메트릭 |
+| 소스 | 스크래핑으로 수집하는 모든 메트릭 |
 | 쿼리 | PromQL로 복잡한 쿼리 |
 | 보관 | 장기 보관 가능 |
 | HPA 활용 | Custom Metrics 소스 (Prometheus Adapter 경유) |
@@ -301,7 +301,7 @@ rules:
 #### Custom Metrics API:
 
 - HPA가 커스텀 메트릭을 사용하도록 표준 인터페이스를 제공한다
-- 구현체: Prometheus Adapter, DataDog Cluster Agent
+- 구현체: Prometheus Adapter, Datadog Cluster Agent
 - 애플리케이션 메트릭(RPS, Queue Length)을 기반으로 스케일링할 수 있다
 
 ```yaml
