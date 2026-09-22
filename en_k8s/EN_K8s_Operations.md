@@ -2,13 +2,13 @@
 
 ### 16. How Does Kubernetes Graceful Shutdown Work?
 
-> One-line answer: **On Pod termination, the kube-apiserver sends SIGTERM and waits `terminationGracePeriodSeconds` (default 30s) for the preStop hook and connection draining; if it times out, it force-kills with SIGKILL. Meanwhile the Pod is removed from endpoints, giving zero-downtime shutdown.**
+> One-line answer: **On Pod termination, the kubelet runs the preStop hook first, then sends SIGTERM; if the Pod has not exited within `terminationGracePeriodSeconds` (default 30s, preStop time included), it force-kills it with SIGKILL. Meanwhile the Pod is removed from endpoints, giving zero-downtime shutdown.**
 
 In Kubernetes, configuring Graceful Shutdown and handling SIGTERM and SIGKILL signals play an important role in managing resources and preventing data loss when containers are terminated. Each concept is explained as follows:
 
 #### terminationGracePeriodSeconds
 
-When a Pod is terminated, Kubernetes sends a SIGTERM signal to the Pod and waits before forcefully terminating the Pod with SIGKILL.
+When a Pod is terminated, the kubelet runs any preStop hook, then sends a SIGTERM signal to the Pod and waits before forcefully terminating the Pod with SIGKILL.
 
 - **terminationGracePeriodSeconds** is an option to set the _Grace Period_, which gives the container that received SIGTERM time to terminate gracefully.
 - **The default value is 30 seconds**, and if the container is not terminated within this time, Kubernetes forcefully sends a SIGKILL to terminate the container.
@@ -33,7 +33,7 @@ lifecycle:
       command: ["/bin/sh", "-c", "sleep 10"] # Wait 10 seconds before terminating the container.
 ```
 
-- By using the preStop hook to delay for 10 seconds, the container waits before it begins handling SIGTERM. After this time, it can still use the remainder of `terminationGracePeriodSeconds` to finish cleanup tasks.
+- By using the preStop hook to delay for 10 seconds, the container waits before it begins handling SIGTERM. After this time, it can still use the remainder of `terminationGracePeriodSeconds` to finish cleanup tasks, because the preStop time counts against `terminationGracePeriodSeconds`.
 
 #### SIGTERM (Terminate Signal)
 
@@ -49,18 +49,18 @@ lifecycle:
 
 #### Graceful Shutdown Flow Summary
 
-1. When a Pod termination request occurs, Kubernetes first sends a SIGTERM signal to the corresponding Pod.
-2. If a `preStop` hook is defined, it is executed, preparing the application for the SIGTERM signal.
-3. The application processes the SIGTERM signal within `terminationGracePeriodSeconds`, performing any necessary cleanup tasks.
+1. When a Pod termination request occurs, the kubelet runs the `preStop` hook if one is defined, and sends SIGTERM to the container once it finishes.
+2. On SIGTERM, the application starts preparing to shut down.
+3. The application handles SIGTERM and finishes cleanup within `terminationGracePeriodSeconds`.
 4. If the container is not terminated within `terminationGracePeriodSeconds`, Kubernetes sends a SIGKILL to force the container to terminate.
 
 ```mermaid
 graph LR
-    A[Pod termination request] --> B[SIGTERM sent to Pod]
-    B --> C{preStop hook defined?}
+    A[Pod termination request] --> C{preStop hook defined?}
     C -- Yes --> D[Execute preStop hook]
-    D --> E[SIGTERM signal handled by application]
-    C -- No --> E
+    D --> B[SIGTERM sent to Pod]
+    C -- No --> B
+    B --> E[SIGTERM signal handled by application]
     E --> F[Graceful shutdown within terminationGracePeriodSeconds]
     F -->|Success| G[Pod terminates cleanly]
     F -->|Timeout| H[SIGKILL sent to force termination]
@@ -95,7 +95,7 @@ In Kubernetes, `imagePullPolicy` is a setting that controls how and when contain
 
 #### Preferences
 
-- **Use the latest tag**: When you use the `latest` tag, Kubernetes defaults to setting the image pull policy to `Always`.
+- **Use the latest tag**: When you use the `latest` tag (or no tag), Kubernetes defaults to setting the image pull policy to `Always`.
 - **Use other tags**: If you specify a tag that is not the `latest` tag, Kubernetes defaults to `IfNotPresent`.
 
 ---
@@ -164,7 +164,7 @@ Monitor `etcd_mvcc_db_total_size_in_bytes` with Prometheus.
 
 
 ### Q22-1. What is the Kubernetes Control Plane HA setup and etcd quorum strategy?
-- etcd needs a quorum (majority) via the Raft consensus algorithm. 3 nodes (tolerates 1 failure) and 5 nodes (tolerates 2 failures) are common; even numbers are discouraged as they tolerate fewer failures than odd.
+- etcd needs a quorum (majority) via the Raft consensus algorithm. 3 nodes (tolerates 1 failure) and 5 nodes (tolerates 2 failures) are common; even numbers are discouraged as they tolerate no more failures than the odd size below them while needing a larger quorum.
 - Run multiple kube-apiservers and distribute across a LoadBalancer.
 - Configure kube-scheduler and kube-controller-manager in Active-Standby via leader election.
 - For multi-AZ placement, put etcd across an odd number of AZs and choose AZs with low network latency.
@@ -244,7 +244,7 @@ Karpenter looks at Pod requirements (CPU, memory, GPU) and immediately provision
 | preStop `sleep 35` + `grace 60` | shutdown (Pod leaving) | Keep Pod alive until ALB deregister completes → preserve in-flight |
 | `deregistration_delay=30` (ingress) | shutdown | Cut draining from default 300s → 30s (requires `target-type: ip`) |
 | Readiness Gate (namespace label) | startup (Pod entering) | Hold new Pod NotReady until its ALB target is healthy → block premature cutover |
-| RollingUpdate strategy | replace pace | Small `maxSurge:1` (+1 node) / Large `maxSurge:0 + maxUnavailable:20~25%` (zero node growth). maxSurge as absolute value (never percent) |
+| RollingUpdate strategy | replace pace | Small `maxSurge:1` (+1 node) / Large `maxSurge:0 + maxUnavailable:20~25%` (zero node growth). maxSurge as absolute value (absolute value preferred over percent) |
 | PDB `minAvailable:1` (replica≥2) | availability | Keep Ready Pods above 0 during consolidation/evict |
 
 **⑤ Timing invariants that must hold**
@@ -374,7 +374,7 @@ t=60   grace expires → SIGKILL
 | `HTTPCode_Target_5XX_Count` | 0 | **No backend pod** ever returned a 5xx |
 | `RequestCount` | ~200/min, flat | Not overload — normal traffic |
 
-ELB 5xx > 0 while Target 5xx = 0 means the ALB had **no healthy target** to route to at that instant — never an app bug. It was also **non-deterministic** (one deploy 22×503, the next 0×) → the fingerprint of a **race**, not a static misconfiguration.
+ELB 5xx > 0 while Target 5xx = 0 means the ALB had **no healthy target** to route to at that instant — not a 5xx the app produced. It was also **non-deterministic** (one deploy 22×503, the next 0×) → the fingerprint of a **race**, not a static misconfiguration.
 
 **② Why blue-green races to 0 healthy targets**
 

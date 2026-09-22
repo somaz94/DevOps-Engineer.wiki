@@ -26,7 +26,7 @@ resources: ["pods"]
 
 ##### 2. Named Group
 
-The Named Group consists of API groups with specific names other than the Core Group. This group includes resources related to applications, security, configuration, and various extensions. Examples of Named Groups are extensions, apps, networking.k8s.io, rbac.authorization.k8s.io, etc.
+The Named Group consists of API groups with specific names other than the Core Group. This group includes resources related to applications, security, configuration, and various extensions. Examples of Named Groups are apps, networking.k8s.io, rbac.authorization.k8s.io, etc. (`extensions` is a removed legacy group).
 
 For instance, to set permissions for the deployments resource in the apps API group, use:
 
@@ -138,7 +138,7 @@ Access control in Kubernetes is divided into authentication and authorization fo
 
 - **X.509 Client Certs**: Authentication using CA crt (Certificate Authority certificate), Client crt (client certificate), and Client key (client private key) in kubeconfig.
 - **kubectl**: Manages multiple clusters (kubeconfig) - refers to clusters, users, and certificates/keys in contexts.
-- **Service Account**: Default service account (default) - Secret (CA crt and token).
+- **ServiceAccount**: each namespace has a `default` ServiceAccount; Pods get the CA crt and token through a projected volume (no auto-created Secret since 1.24).
 
 ##### Authorization
 
@@ -252,7 +252,7 @@ A Kubernetes Service Account is a credential used to authorize pods running with
 
 #### Service Account Secret Key Elements
 
-- **Token**: A token is a JSON web token (JWT) that can be used to authenticate requests to the Kubernetes API server on behalf of a service account. This token is signed with the private key of the Kubernetes API server and can be verified using the corresponding public key (in ca.crt). The token contains information about the service account, such as its name and the namespace it belongs to.
+- **Token**: A token is a JSON web token (JWT) that can be used to authenticate requests to the Kubernetes API server on behalf of a service account. This token is signed with the service-account signing key and verified by the API server with the matching public key (ca.crt is unrelated). The token contains information about the service account, such as its name and the namespace it belongs to.
 - **ca.crt**: The ca.crt file contains the certificate authority (CA) certificate for the Kubernetes cluster. It is used to establish trust between the client and the API server when making a request. The client can use this CA certificate to verify that the API server's certificate is valid and signed by the same CA. This ensures that the client is communicating with an authenticated API server and not a malicious actor.
 - **Namespace**: Namespace is a key component of Kubernetes' multi-tenant architecture. Namespaces are used to logically separate resources within a cluster, allowing multiple teams or projects to share the same cluster without interfering with each other.
 

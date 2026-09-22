@@ -74,7 +74,7 @@ Use `iptables-save` to inspect all rules and trace from the `KUBE-SERVICES` chai
 
 ### Q15. How does CoreDNS caching work and what is the impact of the ndots setting?
 
-- CoreDNS processes DNS queries based on the `ndots` setting (default: 5) in `/etc/resolv.conf`.
+- The Pod's resolver appends search domains based on the `ndots` setting (default: 5) in `/etc/resolv.conf` before querying CoreDNS.
 - For non-FQDN queries, search domains are appended sequentially — a lookup for `my-service` can trigger up to 6 queries.
 - Reduce query count by lowering `ndots` or using FQDNs like `my-service.namespace.svc.cluster.local`.
 - CoreDNS uses the `cache` plugin for TTL-based caching, reducing response time to milliseconds. The `autopath` plugin optimizes search order.
@@ -457,9 +457,9 @@ spec:
 
 **4. Cloud Provider Constraints:**
 
-- AWS: Requires VPC IPv6 CIDR; ELB supports Dual-Stack NLB only
-- GCP: Dual-Stack GKE in beta; requires additional configuration
-- Azure: AKS Dual-Stack in preview
+- AWS: Requires VPC IPv6 CIDR; both ALB and NLB support dualstack
+- GCP: GKE supports Dual-Stack; IPv6 must be configured on the cluster and subnet
+- Azure: AKS supports Dual-Stack
 
 #### Migration Strategy:
 
