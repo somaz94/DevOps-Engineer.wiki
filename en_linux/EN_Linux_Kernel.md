@@ -70,10 +70,10 @@ net.ipv4.tcp_wmem = 4096 65536 134217728
 # ===== Connection queue management =====
 
 # net.core.somaxconn: maximum value for the backlog parameter of the listen() system call
-# - Default: 128 (very small!)
+# - Default: varies by kernel version/distro — check with `sysctl net.core.somaxconn`
 # - Recommended: 65535 (high-load web servers)
 # - Description: size of the queue of fully connected (ESTABLISHED) sockets waiting before accept()
-# - Problem: a small value causes "connection refused" errors
+# - Problem: a small value overflows the accept queue and connections get dropped. With the default tcp_abort_on_overflow=0 the client sees retransmits, delays, and timeouts, not a refusal (RST)
 # - Effect: prevents connection loss even during traffic spikes
 # - Example: works together with Nginx's listen 80 backlog=65535;
 net.core.somaxconn = 65535
@@ -99,7 +99,7 @@ net.ipv4.tcp_max_syn_backlog = 8192
 # ===== TIME_WAIT / FIN-WAIT-2 socket optimization =====
 
 # net.ipv4.tcp_tw_reuse: reuse TIME_WAIT sockets for new connections
-# - Default: 0 (disabled)
+# - Default: varies by kernel version/distro — check with `sysctl net.ipv4.tcp_tw_reuse`
 # - Recommended: 1 (enable on the client side)
 # - Description: immediately reuse TIME_WAIT sockets for outbound connections to external servers
 # - Fixes: prevents "Cannot assign requested address" errors
@@ -143,7 +143,7 @@ net.ipv4.tcp_keepalive_probes = 3
 # ===== TCP Fast Open (TFO) =====
 
 # net.ipv4.tcp_fastopen: TCP 3-way handshake optimization
-# - Default: 0 (disabled)
+# - Default: varies by kernel version/distro — check with `sysctl net.ipv4.tcp_fastopen`
 # - Recommended: 3 (enable both client and server)
 # - Meaning of the value:
 #   * 1: enable client only (when connecting to external servers)
@@ -313,7 +313,7 @@ net.ipv4.tcp_syn_retries = 3
 # vm.swappiness: aggressiveness of Swap usage (0-100)
 # - Default: 60
 # - Recommended:
-#   * 0: minimize Swap (database servers, Redis, Elasticsearch)
+#   * 1: minimize Swap (database servers, Redis, Elasticsearch)
 #   * 10: performance-focused (web servers, application servers)
 #   * 60: default (desktops, general servers)
 #   * 100: aggressive Swap (low-memory environments)
@@ -321,7 +321,7 @@ net.ipv4.tcp_syn_retries = 3
 #   * higher value -> the kernel more aggressively moves memory to Swap
 #   * lower value -> use RAM as much as possible, Swap is a last resort
 # - Effect:
-#   * 0: increased chance of the OOM Killer triggering but best performance
+#   * 1: increased chance of the OOM Killer triggering but best performance
 #   * 10: balance of performance and stability (recommended for production)
 #   * 60: possible performance degradation from increased disk I/O
 # - Check:
@@ -353,7 +353,7 @@ vm.dirty_ratio = 15
 # - Default: 10 (10%)
 # - Recommended: 5
 # - Description:
-#   * when this value is reached -> the pdflush/flush kernel threads start writing to disk in the background
+#   * when this value is reached -> the per-BDI (block device) flusher threads start writing to disk in the background (pdflush was replaced by this in kernel 2.6.32)
 #   * processes are not blocked (they keep running)
 # - Principle:
 #   1. dirty pages reach 5% -> background writing starts (smoothly)
@@ -369,10 +369,10 @@ vm.dirty_background_ratio = 5
 # - Scenario: file write -> power failure within 30 seconds -> data loss
 vm.dirty_expire_centisecs = 3000
 
-# vm.dirty_writeback_centisecs: pdflush thread execution interval (centiseconds)
+# vm.dirty_writeback_centisecs: flusher thread execution interval (centiseconds)
 # - Default: 500 (5 seconds)
 # - Recommended: 500
-# - Description: the cycle at which the pdflush kernel thread wakes up to check for dirty pages
+# - Description: the cycle at which the per-BDI flusher threads wake up to check for dirty pages
 # - Effect: controls the frequency of disk writes
 # - Caution: setting the value to 0 disables background writing (dangerous!)
 vm.dirty_writeback_centisecs = 500
@@ -552,7 +552,7 @@ net.netfilter.nf_conntrack_tcp_timeout_time_wait = 30
 # ===== ARP (Address Resolution Protocol) table =====
 
 # net.ipv4.neigh.default.gc_thresh1: ARP table soft minimum
-# - Default: 128 (too small!)
+# - Default: varies by kernel version/distro — check with `sysctl net.ipv4.neigh.default.gc_thresh1`
 # - Recommended: 8192
 # - Description: garbage collection is not run below this value
 # - Problem: a small value causes "Neighbour table overflow" errors
@@ -586,7 +586,7 @@ net.ipv4.neigh.default.gc_thresh3 = 65536
 fs.file-max = 2097152
 
 # fs.inotify.max_user_watches: number of files inotify watches
-# - Default: 8192 (very small!)
+# - Default: varies by kernel version/distro — check with `sysctl fs.inotify.max_user_watches`
 # - Recommended: 524288
 # - Description: detects file changes (kubectl logs -f, ConfigMap auto-reload)
 # - Problem: exceeding it causes "no space left on device" (even though disk is plentiful); "too many open files" means max_user_instances was exceeded
@@ -788,13 +788,14 @@ sudo sysctl --system
 
 | Parameter | Default | Recommended | Purpose |
 |---------|--------|--------|------|
-| `vm.swappiness` | 60 | 10 | Web/DB servers |
-| `net.core.somaxconn` | 128 | 65535 | High-performance web servers |
-| `net.ipv4.tcp_tw_reuse` | 0 | 1 | TIME_WAIT reuse |
+| `vm.swappiness` | 60 | 10 | Web servers |
+| `vm.swappiness` | 60 | 1 | DB servers |
+| `net.core.somaxconn` | varies by kernel/distro | 65535 | High-performance web servers |
+| `net.ipv4.tcp_tw_reuse` | varies by kernel/distro | 1 | TIME_WAIT reuse |
 | `fs.file-max` | hundreds of thousands | 2097152 | File descriptors |
 | `net.ipv4.ip_forward` | 0 | 1 | Routers/Kubernetes |
 | `net.netfilter.nf_conntrack_max` | 65536 | 1048576 | Kubernetes |
-| `fs.inotify.max_user_watches` | 8192 | 524288 | IDEs/build tools |
+| `fs.inotify.max_user_watches` | varies by kernel/distro | 524288 | IDEs/build tools |
 
 **Cautions:**
 - Always back up before making changes

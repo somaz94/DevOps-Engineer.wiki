@@ -145,10 +145,10 @@ net.ipv4.tcp_wmem = 4096 65536 134217728
 # ===== 연결 대기열 관리 =====
 
 # net.core.somaxconn: listen() 시스템 콜의 backlog 파라미터 최대값
-# - 기본값: 128 (매우 작음!)
+# - 기본값: 커널 버전·배포판마다 다름 — `sysctl net.core.somaxconn`으로 확인
 # - 권장값: 65535 (고부하 웹 서버)
 # - 설명: accept() 전 대기 중인 완전히 연결된(ESTABLISHED) 소켓 큐 크기
-# - 문제: 값이 작으면 "connection refused" 에러 발생
+# - 문제: 값이 작으면 accept 큐가 넘쳐 연결이 드롭됨. 기본 설정(tcp_abort_on_overflow=0)에서는 거부(RST)가 아니라 클라이언트 쪽 재전송·연결 지연·타임아웃으로 나타남
 # - 효과: 트래픽 급증 시에도 연결 손실 방지
 # - 예시: Nginx의 listen 80 backlog=65535;와 연계
 net.core.somaxconn = 65535
@@ -174,7 +174,7 @@ net.ipv4.tcp_max_syn_backlog = 8192
 # ===== TIME_WAIT / FIN-WAIT-2 소켓 최적화 =====
 
 # net.ipv4.tcp_tw_reuse: TIME_WAIT 소켓을 새 연결에 재사용
-# - 기본값: 0 (비활성화)
+# - 기본값: 커널 버전·배포판마다 다름 — `sysctl net.ipv4.tcp_tw_reuse`로 확인
 # - 권장값: 1 (클라이언트 측에서 활성화)
 # - 설명: 외부 서버로 나가는(outbound) 연결 시 TIME_WAIT 소켓 즉시 재사용
 # - 문제 해결: "Cannot assign requested address" 에러 방지
@@ -218,7 +218,7 @@ net.ipv4.tcp_keepalive_probes = 3
 # ===== TCP Fast Open (TFO) =====
 
 # net.ipv4.tcp_fastopen: TCP 3-way handshake 최적화
-# - 기본값: 0 (비활성화)
+# - 기본값: 커널 버전·배포판마다 다름 — `sysctl net.ipv4.tcp_fastopen`으로 확인
 # - 권장값: 3 (클라이언트 + 서버 모두 활성화)
 # - 값의 의미:
 #   * 1: 클라이언트만 활성화 (외부 서버 연결 시)
@@ -388,7 +388,7 @@ net.ipv4.tcp_syn_retries = 3
 # vm.swappiness: Swap 사용 적극성 (0~100)
 # - 기본값: 60
 # - 권장값: 
-#   * 0: Swap 최소화 (데이터베이스 서버, Redis, Elasticsearch)
+#   * 1: Swap 최소화 (데이터베이스 서버, Redis, Elasticsearch)
 #   * 10: 성능 중시 (웹 서버, 애플리케이션 서버)
 #   * 60: 기본값 (데스크톱, 일반 서버)
 #   * 100: 적극적 Swap (메모리 부족 환경)
@@ -396,7 +396,7 @@ net.ipv4.tcp_syn_retries = 3
 #   * 값이 높을수록 → 커널이 적극적으로 메모리를 Swap으로 이동
 #   * 값이 낮을수록 → RAM을 최대한 활용, Swap은 최후의 수단
 # - 효과:
-#   * 0: OOM Killer 발동 가능성 증가하지만 성능 최상
+#   * 1: OOM Killer 발동 가능성 증가하지만 성능 최상
 #   * 10: 성능과 안정성의 균형 (프로덕션 권장)
 #   * 60: 디스크 I/O 증가로 성능 저하 가능
 # - 확인:
@@ -428,7 +428,7 @@ vm.dirty_ratio = 15
 # - 기본값: 10 (10%)
 # - 권장값: 5
 # - 설명:
-#   * 이 값 도달 시 → pdflush/flush 커널 스레드가 백그라운드로 디스크에 쓰기 시작
+#   * 이 값 도달 시 → 블록 장치(BDI)별 flusher 스레드가 백그라운드로 디스크에 쓰기 시작 (pdflush는 커널 2.6.32에서 이 방식으로 대체됨)
 #   * 프로세스는 블록되지 않음 (계속 실행 가능)
 # - 원리:
 #   1. 더티 페이지 5% 도달 → 백그라운드 쓰기 시작 (부드럽게)
@@ -444,10 +444,10 @@ vm.dirty_background_ratio = 5
 # - 시나리오: 파일 쓰기 → 30초 이내 정전 → 데이터 손실
 vm.dirty_expire_centisecs = 3000
 
-# vm.dirty_writeback_centisecs: pdflush 스레드 실행 간격 (centiseconds)
+# vm.dirty_writeback_centisecs: flusher 스레드 실행 간격 (centiseconds)
 # - 기본값: 500 (5초)
 # - 권장값: 500
-# - 설명: pdflush 커널 스레드가 깨어나서 더티 페이지를 확인하는 주기
+# - 설명: BDI별 flusher 스레드가 주기적으로 깨어나서 더티 페이지를 확인하는 주기
 # - 효과: 디스크 쓰기 빈도 조절
 # - 주의: 값을 0으로 설정하면 백그라운드 쓰기 비활성화 (위험!)
 vm.dirty_writeback_centisecs = 500
@@ -627,7 +627,7 @@ net.netfilter.nf_conntrack_tcp_timeout_time_wait = 30
 # ===== ARP (Address Resolution Protocol) 테이블 =====
 
 # net.ipv4.neigh.default.gc_thresh1: ARP 테이블 소프트 최소값
-# - 기본값: 128 (너무 작음!)
+# - 기본값: 커널 버전·배포판마다 다름 — `sysctl net.ipv4.neigh.default.gc_thresh1`로 확인
 # - 권장값: 8192
 # - 설명: 이 값 이하에서는 가비지 컬렉션 실행 안 함
 # - 문제: 값이 작으면 "Neighbour table overflow" 에러
@@ -661,7 +661,7 @@ net.ipv4.neigh.default.gc_thresh3 = 65536
 fs.file-max = 2097152
 
 # fs.inotify.max_user_watches: inotify 감시 파일 수
-# - 기본값: 8192 (매우 작음!)
+# - 기본값: 커널 버전·배포판마다 다름 — `sysctl fs.inotify.max_user_watches`로 확인
 # - 권장값: 524288
 # - 설명: 파일 변경 감지 (kubectl logs -f, ConfigMap 자동 리로드)
 # - 문제: 초과 시 "no space left on device" (디스크는 충분한데도), "too many open files"는 max_user_instances 초과
@@ -863,13 +863,14 @@ sudo sysctl --system
 
 | 파라미터 | 기본값 | 권장값 | 용도 |
 |---------|--------|--------|------|
-| `vm.swappiness` | 60 | 10 | 웹/DB 서버 |
-| `net.core.somaxconn` | 128 | 65535 | 고성능 웹 서버 |
-| `net.ipv4.tcp_tw_reuse` | 0 | 1 | TIME_WAIT 재사용 |
+| `vm.swappiness` | 60 | 10 | 웹 서버 |
+| `vm.swappiness` | 60 | 1 | DB 서버 |
+| `net.core.somaxconn` | 커널·배포판마다 다름 | 65535 | 고성능 웹 서버 |
+| `net.ipv4.tcp_tw_reuse` | 커널·배포판마다 다름 | 1 | TIME_WAIT 재사용 |
 | `fs.file-max` | 수십만 | 2097152 | 파일 디스크립터 |
 | `net.ipv4.ip_forward` | 0 | 1 | 라우터/Kubernetes |
 | `net.netfilter.nf_conntrack_max` | 65536 | 1048576 | Kubernetes |
-| `fs.inotify.max_user_watches` | 8192 | 524288 | IDE/빌드 툴 |
+| `fs.inotify.max_user_watches` | 커널·배포판마다 다름 | 524288 | IDE/빌드 툴 |
 
 **주의사항:**
 - 변경 전 현재 값을 백업
