@@ -93,7 +93,7 @@ sequenceDiagram
     participant Server
     participant Protected Resource
 
-    %% 인증 프로세스
+    %% Authentication process
     Note over User,Protected Resource: Authentication Flow
     User->>Client: Login with credentials
     Client->>Server: Send credentials
@@ -103,7 +103,7 @@ sequenceDiagram
     Protected Resource->>Protected Resource: Validate JWT
     Protected Resource->>Client: Return requested resource
 
-    %% 정보 교환 프로세스
+    %% Information exchange process
     Note over User,Protected Resource: Information Exchange Flow
     Client->>Server: Request with JWT
     Server->>Server: Verify signature
