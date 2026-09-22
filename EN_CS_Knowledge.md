@@ -65,6 +65,8 @@ A summary of CS concepts for DevOps engineers. Click each link for full details.
 - **Blocking**: Next task waits until current task completes
 - **Non-blocking**: Returns immediately without waiting for task completion
 - **Event Loop**: JavaScript's asynchronous processing mechanism
+- **Backpressure**: Signaling an upstream stage to slow down when processing falls behind
+- **Little's Law**: Average number of items waiting = arrival rate × average time spent in the system (L = λW)
 
 ### Architecture Design
 
@@ -82,6 +84,7 @@ A summary of CS concepts for DevOps engineers. Click each link for full details.
 - **VPC (Virtual Private Cloud)**: Isolated virtual network in the cloud
 - **PrivateLink**: AWS private connectivity service
 - **VPC Peering**: Direct connection between VPCs
+- **Private Access**: Connecting within GCP's internal network without going over the internet
 - **Service Mesh**: Communication management layer between microservices (Istio, Linkerd)
 
 <br/>

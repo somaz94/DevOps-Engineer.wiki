@@ -138,4 +138,11 @@ git revert HEAD && git push origin main
 
 <br/>
 
+## References
+
+- [ArgoCD Official Docs](https://argo-cd.readthedocs.io/)
+- [GitOps Principles](https://opengitops.dev/)
+
+<br/>
+
 → [Back to List](EN_CS_Knowledge)

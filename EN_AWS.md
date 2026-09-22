@@ -23,6 +23,8 @@ A summary of AWS concepts for DevOps engineers. Click each link for full details
 - **scheme**: `internet-facing` (public) or `internal` (VPC-only) ALB access type
 - **inbound-cidrs**: Restricts the IP ranges allowed to access the ALB
 - **security-groups**: Specifies the security groups to attach to the load balancer
+- **target-group-attributes**: Sets target group attributes from the Ingress (`deregistration_delay.timeout_seconds`, etc.)
+- **pod-readiness-gate-inject**: A namespace label — the AWS LB Controller injects a target-health readiness gate into Pods in that namespace
 
 ### Load Balancer Behavior
 
