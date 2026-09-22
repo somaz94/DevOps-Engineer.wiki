@@ -83,6 +83,9 @@
 | **보안 모듈** | SELinux | AppArmor |
 | **방화벽** | firewalld | ufw |
 | **상업적 지원** | Red Hat 공식 지원 | Canonical (Ubuntu) |
+| **지원 아키텍처** | x86_64, aarch64, IBM Power (ppc64le), IBM Z (s390x) | 공식 지원 범위가 넓음: amd64, arm64, armhf, ppc64el, s390x 등 |
+| **보안 업데이트** | Red Hat이 구독자에게 제공 | Debian Security Team (Debian), Ubuntu Security Team (Ubuntu) |
+| **커뮤니티** | Fedora가 커뮤니티 주도로 신기술을 먼저 검증하고 RHEL로 이어짐 | Debian 자체가 전적으로 커뮤니티 주도 |
 
 ### 패키지 관리 명령어 비교
 
@@ -93,6 +96,16 @@
 | **패키지 검색** | `dnf search nginx` | `apt search nginx` |
 | **시스템 업데이트** | `sudo dnf upgrade` | `sudo apt update && sudo apt upgrade` |
 | **캐시 정리** | `sudo dnf clean all` | `sudo apt clean` |
+| **패키지 인덱스 갱신** | `sudo dnf check-update` | `sudo apt update` |
+| **저장소 추가** | `sudo dnf config-manager --add-repo <repo-url>` | `sudo add-apt-repository '<deb-line>'` |
+| **설치된 패키지 목록** | `dnf list installed` / `rpm -qa` | `apt list --installed` |
+| **파일을 제공하는 패키지 찾기** | `dnf provides /usr/sbin/nginx` | `apt-file search /usr/sbin/nginx` |
+| **사용하지 않는 의존성 제거** | `sudo dnf autoremove` | `sudo apt autoremove` |
+| **패키지 상세 정보** | `dnf info nginx` | `apt show nginx` |
+| **깨진 의존성 검사** | `dnf check` | `sudo apt-get check` |
+
+`apt-file`은 기본 설치되어 있지 않으므로 `sudo apt install apt-file`로 설치하고 `sudo apt-file update`로 인덱스를 먼저 받아야 한다.
+구버전 RHEL/CentOS에서는 `dnf` 대신 `yum`을 쓴다(`dnf config-manager`는 `dnf-plugins-core` 패키지, `yum-config-manager`는 `yum-utils` 패키지에 들어 있다).
 
 ---
 

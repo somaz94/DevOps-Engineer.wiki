@@ -83,6 +83,9 @@ Modules still run in kernel space, however, so a single buggy driver can still b
 | **Security Module** | SELinux | AppArmor |
 | **Firewall** | firewalld | ufw |
 | **Commercial Support** | Official Red Hat support | Canonical (Ubuntu) |
+| **Supported Architectures** | x86_64, aarch64, IBM Power (ppc64le), IBM Z (s390x) | Broad official set: amd64, arm64, armhf, ppc64el, s390x, and more |
+| **Security Updates** | Delivered by Red Hat to subscribers | Debian Security Team (Debian), Ubuntu Security Team (Ubuntu) |
+| **Community** | Fedora is the community-driven proving ground that feeds RHEL | Debian itself is entirely community-driven |
 
 ### Package Management Command Comparison
 
@@ -93,32 +96,16 @@ Modules still run in kernel space, however, so a single buggy driver can still b
 | **Search for a package** | `dnf search nginx` | `apt search nginx` |
 | **System update** | `sudo dnf upgrade` | `sudo apt update && sudo apt upgrade` |
 | **Clean up the cache** | `sudo dnf clean all` | `sudo apt clean` |
+| **Refresh the package index** | `sudo dnf check-update` | `sudo apt update` |
+| **Add a repository** | `sudo dnf config-manager --add-repo <repo-url>` | `sudo add-apt-repository '<deb-line>'` |
+| **List installed packages** | `dnf list installed` / `rpm -qa` | `apt list --installed` |
+| **Find the package that provides a file** | `dnf provides /usr/sbin/nginx` | `apt-file search /usr/sbin/nginx` |
+| **Remove unused dependencies** | `sudo dnf autoremove` | `sudo apt autoremove` |
+| **Show package details** | `dnf info nginx` | `apt show nginx` |
+| **Check for broken dependencies** | `dnf check` | `sudo apt-get check` |
 
----
-
-## Additional Notes (EN only)
-
-Content from the previous English version of this page that the Q&A above does not cover. It has no Korean counterpart.
-
-### Additional Distribution Differences
-
-| Feature | Red Hat-based | Debian-based |
-|---|---|---|
-| **Supported Architectures** | Wide range, including IBM Z and Power | Wide range, with focus on i386 and amd64 |
-| **Security Updates** | Provided by Red Hat with a subscription | Provided by the Debian Security Team |
-| **Community** | Fedora for community-driven innovation | Debian is entirely community-driven |
-
-### Additional Package Management Commands
-
-| Action | Red Hat (YUM/DNF) | Debian (APT) |
-|---|---|---|
-| **Update the package index** | `sudo yum check-update` or `sudo dnf check-update` | `sudo apt update` |
-| **Add a repository** | `sudo yum-config-manager --add-repo repository_url` or `sudo dnf config-manager --add-repo repository_url` | `sudo add-apt-repository 'deb [options] url distribution component'` |
-| **List installed packages** | `yum list installed` or `dnf list installed` | `apt list --installed` |
-| **Find which package provides a file** | `yum provides filename` or `dnf provides filename` | `apt-file search filename` |
-| **Remove unused packages automatically** | `sudo yum autoremove` or `sudo dnf autoremove` | `sudo apt autoremove` |
-| **View package information** | `yum info package_name` or `dnf info package_name` | `apt show package_name` |
-| **Verify broken dependencies** | `sudo yum check` or `sudo dnf check` | `sudo apt-get check` |
+`apt-file` is not installed by default: install it with `sudo apt install apt-file` and build its index with `sudo apt-file update` first.
+On older RHEL/CentOS releases, replace `dnf` with `yum` (`dnf config-manager` comes from the `dnf-plugins-core` package, `yum-config-manager` from `yum-utils`).
 
 ---
 

@@ -29,6 +29,8 @@ Process (independent memory space, assigned PID)
 Thread (shared memory, assigned TID)
 ```
 
+In summary: a program is code; a process is what happens when that code runs.
+
 <br/>
 
 ## Memory Structure Comparison
@@ -95,12 +97,6 @@ Force all threads to acquire locks in the same order.
 |---------|-------------|
 | **Concurrency** | Processes multiple tasks by alternating between them (possible even on 1 CPU) |
 | **Parallelism** | Processes multiple tasks truly at the same time (requires multiple CPUs) |
-
-<br/>
-
-## Additional Notes (EN only)
-
-In summary: a program is code; a process is what happens when that code runs.
 
 <br/>
 

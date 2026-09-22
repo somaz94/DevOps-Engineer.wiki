@@ -2,7 +2,7 @@
 
 ## Q3: Linux 파일 권한과 사용자 관리
 
-**질문**: Linux의 파일 권한 시스템(rwx)을 설명하고, chmod, chown, /etc/passwd, /etc/shadow, /etc/skel의 역할을 설명하세요.
+**질문**: Linux의 파일 권한 시스템(rwx)을 설명하고, chmod, chown, umask, /etc/passwd, /etc/shadow, /etc/skel의 역할을 설명하세요.
 
 **답변**:
 
@@ -59,6 +59,34 @@ ls -l file.txt
 -rw-r--r-- 1 exampleuser devops 220 Nov 6 10:00 file.txt
 ```
 
+### umask (기본 권한 마스크)
+
+`umask`는 새로 만드는 파일과 디렉터리에서 뺄 권한을 지정하는 마스크다.
+파일은 666(rw-rw-rw-), 디렉터리는 777(rwxrwxrwx)을 기준으로 umask에 켜진 비트를 끈다.
+파일 기준이 666인 이유는 새 파일에 실행 권한을 기본으로 주지 않기 때문이다.
+대부분의 배포판 기본값인 022를 적용하면 파일은 644, 디렉터리는 755가 된다.
+
+```bash
+# 현재 umask 확인
+umask       # 0022 (8진수)
+umask -S    # u=rwx,g=rx,o=rx (기호 표기)
+
+# 계산 예시 (umask 022)
+# 파일:     666 → 644 (rw-r--r--)
+# 디렉터리: 777 → 755 (rwxr-xr-x)
+# 뺄셈이 아니라 비트 마스킹이다: 기본값 AND (NOT umask)
+# 예: umask 033이면 파일은 633이 아니라 644
+
+# 현재 셸에서만 변경
+umask 027   # 파일 640, 디렉터리 750 (기타 사용자 접근 차단)
+
+# 영구 적용: 셸 프로필(~/.bashrc, ~/.profile, /etc/profile 등)에 추가
+echo 'umask 027' >> ~/.bashrc
+
+# systemd 서비스에만 적용: Unit 파일 [Service] 섹션에 지정
+# UMask=0027
+```
+
 ### /etc/passwd 구조
 
 ```bash
@@ -101,6 +129,24 @@ ls -la /etc/skel/
 sudo useradd -m newuser
 # → /home/newuser/에 /etc/skel/ 내용 복사됨
 ```
+
+**기존 사용자에게 /etc/skel 적용하기**
+
+`-m` 없이 사용자를 만들었거나 다른 이유로 홈 디렉터리가 생성되지 않았다면 `/etc/skel` 내용도 복사되지 않는다.
+이때는 홈 디렉터리를 만들고 직접 복사한다.
+
+```bash
+sudo mkdir /home/exampleuser
+sudo cp -r /etc/skel/. /home/exampleuser   # skel/. 로 지정해야 숨김 파일까지 복사된다
+sudo chown -R exampleuser:exampleuser /home/exampleuser
+
+# 로그인 셸이 /bin/sh라면 bash로 변경 (/etc/passwd의 마지막 필드가 바뀐다)
+sudo usermod -s /bin/bash exampleuser
+# exampleuser:x:1001:1001::/home/exampleuser:/bin/sh
+# → exampleuser:x:1001:1001::/home/exampleuser:/bin/bash
+```
+
+이렇게 하면 홈 디렉터리가 생기고, bash 셸이 적용되며, `/etc/skel`의 파일이 모두 홈 디렉터리에 들어간다.
 
 ---
 
@@ -186,7 +232,7 @@ journalctl -u myapp.service --since today
 
 ## Q5: 네트워크 관리 명령어
 
-**질문**: Linux의 네트워크 관리 명령어(ip, ss, route)를 설명하고, 실무 활용 사례를 제시하세요.
+**질문**: Linux의 네트워크 관리 명령어(ip, ss, route, nmcli)를 설명하고, 실무 활용 사례를 제시하세요.
 
 **답변**:
 
@@ -233,6 +279,35 @@ ss -tulpn | grep :22
 # 연결 통계
 ss -s
 ```
+
+`ifconfig`와 `netstat`는 각각 `ip`와 `ss`의 레거시 버전(net-tools 패키지)이다.
+최신 배포판에는 기본 설치되지 않으므로 필요하면 `sudo apt install net-tools` 또는 `sudo dnf install net-tools`로 설치한다.
+
+### nmcli (NetworkManager CLI)
+
+`nmcli`는 NetworkManager를 제어하는 CLI다.
+`ip`로 바꾼 설정은 재부팅하면 사라지지만, `nmcli`로 바꾼 연결(connection) 프로필은 저장되어 재부팅 후에도 유지된다.
+RHEL 계열과 데스크톱 Ubuntu처럼 NetworkManager를 쓰는 시스템에서 사용한다.
+netplan과 systemd-networkd로 네트워크를 구성하는 Ubuntu Server 등에서는 `/etc/netplan/*.yaml`을 수정하고 `sudo netplan apply`로 적용한다.
+
+```bash
+# 장치와 연결 상태 확인
+nmcli device status
+nmcli connection show
+nmcli connection show eth0      # 특정 연결의 상세 설정
+
+# 기존 연결에 고정 IP 설정
+sudo nmcli con mod eth0 ipv4.addresses 192.0.2.10/24 ipv4.gateway 192.0.2.1 ipv4.method manual
+sudo nmcli con mod eth0 ipv4.dns 192.0.2.53
+sudo nmcli con up eth0          # 변경 내용 적용
+
+# 새 연결 프로필 추가
+sudo nmcli con add type ethernet ifname eth1 con-name static-eth1 \
+  ipv4.addresses 192.0.2.20/24 ipv4.gateway 192.0.2.1 ipv4.method manual
+sudo nmcli con up static-eth1
+```
+
+연결 이름은 장치 이름과 다를 수 있으므로(예: `Wired connection 1`) `nmcli connection show`로 먼저 확인한다.
 
 ### 네트워크 트러블슈팅
 
@@ -330,6 +405,29 @@ nice -n 10 ./heavy-process.sh
 sudo renice -n -5 -p 1234
 sudo renice -n 10 -u username
 ```
+
+### 시스템 정보와 디스크 사용량
+
+| 명령어 | 설명 |
+|---|---|
+| `vmstat 1 5` | 메모리, 프로세스, 인터럽트, CPU 활동을 1초 간격으로 5번 출력 |
+| `df -h` | 파일 시스템별 남은 디스크 공간 |
+| `du -sh /var/log` | 특정 디렉터리나 파일이 차지하는 디스크 공간 |
+| `uname -a` | 커널 이름, 릴리스, 아키텍처 등 시스템 정보 |
+| `lscpu` | CPU 아키텍처 정보 |
+| `lsblk` | 블록 장치와 마운트 위치 목록 |
+
+### 자주 쓰는 명령어 요약
+
+| 분류 | 명령어 | 설명 |
+|---|---|---|
+| 디렉터리 이동 | `ls`, `cd`, `pwd` | 디렉터리 내용 보기, 현재 디렉터리 변경, 현재 경로 출력 |
+| 생성·삭제 | `mkdir`, `rmdir`, `rm`, `touch` | 디렉터리 생성, 빈 디렉터리 삭제, 파일·디렉터리 삭제, 빈 파일 생성 또는 타임스탬프 갱신 |
+| 복사·이동 | `cp`, `mv` | 파일·디렉터리 복사, 이동 또는 이름 변경 |
+| 내용 보기 | `cat`, `more`, `less`, `head`, `tail` | 파일 출력, 페이지 단위 보기(`less`는 뒤로 이동 가능), 앞·뒤 10줄 보기 |
+| 검색 | `grep`, `find`, `which` | 파일 안 패턴 검색, 디렉터리 계층에서 파일 검색, 명령어의 전체 경로 확인 |
+| 셸 | `echo`, `history`, `clear`, `exit` | 인자 출력, 명령 기록 보기, 화면 지우기, 셸 종료 |
+| 권한·도움말 | `sudo`, `man` | 다른 사용자(기본 root)로 명령 실행, 매뉴얼 페이지 보기 |
 
 ---
 

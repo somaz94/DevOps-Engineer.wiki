@@ -2,7 +2,7 @@
 
 ## Q3: Linux File Permissions and User Management
 
-**Question**: Explain the Linux file permission system (rwx), and describe the roles of chmod, chown, /etc/passwd, /etc/shadow, and /etc/skel.
+**Question**: Explain the Linux file permission system (rwx), and describe the roles of chmod, chown, umask, /etc/passwd, /etc/shadow, and /etc/skel.
 
 **Answer**:
 
@@ -59,6 +59,34 @@ ls -l file.txt
 -rw-r--r-- 1 exampleuser devops 220 Nov 6 10:00 file.txt
 ```
 
+### umask (Default Permission Mask)
+
+`umask` is a mask that specifies which permissions to remove from newly created files and directories.
+Starting from 666 (rw-rw-rw-) for files and 777 (rwxrwxrwx) for directories, every bit set in the umask is turned off.
+The file baseline is 666 because new files are never given execute permission by default.
+With 022, the default on most distributions, files end up as 644 and directories as 755.
+
+```bash
+# Check the current umask
+umask       # 0022 (octal)
+umask -S    # u=rwx,g=rx,o=rx (symbolic)
+
+# Calculation example (umask 022)
+# file:      666 → 644 (rw-r--r--)
+# directory: 777 → 755 (rwxr-xr-x)
+# It is bit masking, not subtraction: baseline AND (NOT umask)
+# e.g. with umask 033 a file becomes 644, not 633
+
+# Change it for the current shell only
+umask 027   # files 640, directories 750 (no access for other users)
+
+# Make it persistent: add it to a shell profile (~/.bashrc, ~/.profile, /etc/profile, ...)
+echo 'umask 027' >> ~/.bashrc
+
+# Apply it to a single systemd service: set it in the unit file's [Service] section
+# UMask=0027
+```
+
 ### /etc/passwd Structure
 
 ```bash
@@ -101,6 +129,24 @@ ls -la /etc/skel/
 sudo useradd -m newuser
 # → the contents of /etc/skel/ are copied into /home/newuser/
 ```
+
+**Applying /etc/skel to an Existing User**
+
+If a user was created without `-m`, or the home directory was not created for another reason, the `/etc/skel` contents were never copied either.
+In that case, create the home directory and copy them by hand.
+
+```bash
+sudo mkdir /home/exampleuser
+sudo cp -r /etc/skel/. /home/exampleuser   # use skel/. so that hidden files are copied too
+sudo chown -R exampleuser:exampleuser /home/exampleuser
+
+# If the login shell is /bin/sh, switch it to bash (changes the last field of /etc/passwd)
+sudo usermod -s /bin/bash exampleuser
+# exampleuser:x:1001:1001::/home/exampleuser:/bin/sh
+# → exampleuser:x:1001:1001::/home/exampleuser:/bin/bash
+```
+
+After this, the home directory exists, the bash shell is applied, and every file from `/etc/skel` is in the home directory.
 
 ---
 
@@ -186,7 +232,7 @@ journalctl -u myapp.service --since today
 
 ## Q5: Network Management Commands
 
-**Question**: Explain the Linux network management commands (ip, ss, route) and give practical use cases.
+**Question**: Explain the Linux network management commands (ip, ss, route, nmcli) and give practical use cases.
 
 **Answer**:
 
@@ -233,6 +279,35 @@ ss -tulpn | grep :22
 # Connection summary
 ss -s
 ```
+
+`ifconfig` and `netstat` are the legacy equivalents of `ip` and `ss` (the net-tools package).
+Recent distributions do not install them by default, so install them with `sudo apt install net-tools` or `sudo dnf install net-tools` when needed.
+
+### nmcli (NetworkManager CLI)
+
+`nmcli` is the command-line client for NetworkManager.
+Settings changed with `ip` are lost on reboot, whereas connection profiles changed with `nmcli` are saved and survive a reboot.
+Use it on systems that run NetworkManager, such as the RHEL family and desktop Ubuntu.
+On systems configured with netplan and systemd-networkd, such as Ubuntu Server, edit `/etc/netplan/*.yaml` and apply it with `sudo netplan apply` instead.
+
+```bash
+# Check device and connection status
+nmcli device status
+nmcli connection show
+nmcli connection show eth0      # detailed settings of one connection
+
+# Set a static IP on an existing connection
+sudo nmcli con mod eth0 ipv4.addresses 192.0.2.10/24 ipv4.gateway 192.0.2.1 ipv4.method manual
+sudo nmcli con mod eth0 ipv4.dns 192.0.2.53
+sudo nmcli con up eth0          # apply the changes
+
+# Add a new connection profile
+sudo nmcli con add type ethernet ifname eth1 con-name static-eth1 \
+  ipv4.addresses 192.0.2.20/24 ipv4.gateway 192.0.2.1 ipv4.method manual
+sudo nmcli con up static-eth1
+```
+
+A connection name can differ from the device name (e.g. `Wired connection 1`), so check it with `nmcli connection show` first.
 
 ### Network Troubleshooting
 
@@ -331,65 +406,28 @@ sudo renice -n -5 -p 1234
 sudo renice -n 10 -u username
 ```
 
----
-
-## Additional Notes (EN only)
-
-Content from the previous English version of this page that the Q&A above does not cover. It has no Korean counterpart.
-
-### System Information and Disk Usage Commands
+### System Information and Disk Usage
 
 | Command | Description |
 |---|---|
-| `vmstat` | Shows memory, processes, interrupts, and CPU activity. |
-| `df` | Shows the disk space available on each file system. |
-| `du` | Shows the disk space used by a specific directory or file. |
-| `uname` | Displays system information (kernel name, release, architecture). |
-| `lscpu` | Shows CPU architecture information. |
-| `lsblk` | Lists block devices and their mount points. |
-| `ifconfig` / `netstat` | Legacy `net-tools` equivalents of `ip` and `ss` (`sudo apt install net-tools` / `sudo yum install net-tools`). |
+| `vmstat 1 5` | Prints memory, process, interrupt, and CPU activity 5 times at 1-second intervals |
+| `df -h` | Free disk space on each file system |
+| `du -sh /var/log` | Disk space used by a specific directory or file |
+| `uname -a` | System information such as kernel name, release, and architecture |
+| `lscpu` | CPU architecture information |
+| `lsblk` | Block devices and their mount points |
 
-### Basic Shell Commands
+### Common Command Reference
 
-| Command | Description |
-|---|---|
-| `ls` | Lists the contents of a directory. |
-| `cd` | Changes the current directory. |
-| `pwd` | Prints the current working directory path. |
-| `mkdir` | Creates a new directory. |
-| `rmdir` | Removes an empty directory. |
-| `rm` | Removes files or directories. |
-| `cp` | Copies files or directories. |
-| `mv` | Moves or renames files or directories. |
-| `touch` | Creates an empty file or updates the timestamp of an existing file. |
-| `echo` | Prints the text passed as an argument. |
-| `cat` | Concatenates and displays the content of files. |
-| `more` | Displays the contents of a file one page at a time. |
-| `less` | Like `more`, but allows moving backward as well as forward. |
-| `head` | Displays the first part of files (the first 10 lines by default). |
-| `tail` | Displays the last part of files (the last 10 lines by default). |
-| `grep` | Searches for patterns in files. |
-| `find` | Searches for files in a directory hierarchy. |
-| `clear` | Clears the terminal screen. |
-| `exit` | Exits the shell or the current session. |
-| `history` | Displays the command history. |
-| `sudo` | Executes a command as another user, by default as root. |
-| `man` | Displays the manual pages for commands. |
-| `which` | Shows the full path of shell commands. |
-
-### Applying /etc/skel to an Existing User
-
-If a user was created without `-m` (or the home directory was not created for another reason), the `/etc/skel` contents were never copied. Create the home directory and copy them by hand:
-
-```bash
-sudo mkdir /home/exampleuser
-sudo cp -r /etc/skel/. /home/exampleuser
-sudo chown -R exampleuser:exampleuser /home/exampleuser
-# Edit /etc/passwd to switch the login shell to bash
-exampleuser:x:1001:1001::/home/exampleuser:/bin/sh -> exampleuser:x:1001:1001::/home/exampleuser:/bin/bash
-```
-
-After this, the home directory exists, the bash shell is applied, and every file from `/etc/skel` is in the home directory.
+| Category | Commands | Description |
+|---|---|---|
+| Navigation | `ls`, `cd`, `pwd` | List a directory, change the current directory, print the current path |
+| Create / delete | `mkdir`, `rmdir`, `rm`, `touch` | Create a directory, remove an empty directory, remove files or directories, create an empty file or update its timestamp |
+| Copy / move | `cp`, `mv` | Copy files or directories, move or rename them |
+| View contents | `cat`, `more`, `less`, `head`, `tail` | Print a file, page through it (`less` can also scroll back), show the first or last 10 lines |
+| Search | `grep`, `find`, `which` | Search for patterns in files, search for files in a directory hierarchy, show the full path of a command |
+| Shell | `echo`, `history`, `clear`, `exit` | Print arguments, show command history, clear the screen, exit the shell |
+| Privileges / help | `sudo`, `man` | Run a command as another user (root by default), show manual pages |
 
 ---
 
