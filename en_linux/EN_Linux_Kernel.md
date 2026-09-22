@@ -803,14 +803,11 @@ sudo sysctl --system
 
 ---
 
-#### References
+## References
 
 - [What is Linux Kernel?](https://somaz.tistory.com/345)
 - Linux Documentation: https://www.kernel.org/doc/
 - RedHat Documentation: https://access.redhat.com/documentation
 - Ubuntu Server Guide: https://ubuntu.com/server/docs
 - sysctl Documentation: https://www.kernel.org/doc/Documentation/sysctl/
-
-## References
-
 - [← Back to EN_Linux](EN_Linux)

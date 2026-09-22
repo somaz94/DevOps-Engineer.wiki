@@ -42,6 +42,23 @@ chmod 600 ~/.ssh/id_rsa # rw-------
 # 755 = rwxr-xr-x = (4+2+1)(4+0+1)(4+0+1)
 ```
 
+### chown (소유자 변경)
+
+파일이나 디렉터리의 소유자와 소유 그룹을 바꾼다.
+소유자 변경은 root(또는 `sudo`)만 할 수 있고, 일반 사용자는 자신이 속한 그룹으로 소유 그룹만 바꿀 수 있다.
+
+```bash
+# 문법: chown [OPTION] USER[:GROUP] FILE
+sudo chown exampleuser file.txt          # 소유자만 변경
+sudo chown exampleuser:devops file.txt   # 소유자와 그룹 함께 변경
+sudo chown :devops file.txt              # 그룹만 변경 (chgrp devops file.txt와 동일)
+sudo chown -R www-data:www-data /var/www # -R: 하위 디렉터리까지 재귀 변경
+
+# 결과 확인
+ls -l file.txt
+-rw-r--r-- 1 exampleuser devops 220 Nov 6 10:00 file.txt
+```
+
 ### /etc/passwd 구조
 
 ```bash
@@ -312,81 +329,6 @@ nice -n 10 ./heavy-process.sh
 # 실행 중인 프로세스 우선순위 변경
 sudo renice -n -5 -p 1234
 sudo renice -n 10 -u username
-```
-
----
-
-## Q7: Linux Kernel 관리 및 보안
-
-**질문**: Linux Kernel 모듈 관리 방법과 SELinux/AppArmor의 차이점을 설명하세요.
-
-**답변**:
-
-### Kernel 모듈 관리
-
-```bash
-# 로드된 모듈 확인
-lsmod
-lsmod | grep e1000
-
-# 모듈 정보
-modinfo e1000e
-modinfo -p e1000e  # 파라미터
-
-# 모듈 로드
-sudo modprobe e1000e
-sudo insmod /path/to/module.ko
-
-# 모듈 언로드
-sudo modprobe -r e1000e
-sudo rmmod e1000e
-
-# 부팅 시 자동 로드 (Debian 계열: /etc/modules, Red Hat 계열: /etc/modules-load.d/*.conf)
-echo "e1000e" | sudo tee -a /etc/modules
-
-# 모듈 블랙리스트
-echo "blacklist nouveau" | sudo tee /etc/modprobe.d/blacklist-nouveau.conf
-```
-
-### SELinux vs AppArmor
-
-**SELinux (Red Hat 계열):**
-
-```bash
-# 상태 확인
-getenforce
-sestatus
-
-# 모드 변경
-sudo setenforce 0  # Permissive
-sudo setenforce 1  # Enforcing
-
-# 영구 설정
-sudo vi /etc/selinux/config
-SELINUX=enforcing
-
-# 컨텍스트 확인
-ls -Z /var/www/html
-ps -eZ | grep httpd
-
-# 컨텍스트 변경
-sudo chcon -t httpd_sys_content_t /var/www/html/index.html
-sudo restorecon -Rv /var/www/html
-```
-
-**AppArmor (Debian/Ubuntu 계열):**
-
-```bash
-# 상태 확인
-sudo aa-status
-
-# 프로파일 모드
-sudo aa-enforce /etc/apparmor.d/usr.sbin.nginx    # Enforce
-sudo aa-complain /etc/apparmor.d/usr.sbin.nginx   # Complain
-
-# 프로파일 비활성화
-sudo ln -s /etc/apparmor.d/usr.sbin.nginx /etc/apparmor.d/disable/
-sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.nginx
 ```
 
 ---

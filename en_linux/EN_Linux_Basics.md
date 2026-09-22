@@ -23,7 +23,26 @@ Key Components of Linux:
 
 ---
 
-### 2. RedHat vs Debian (System)
+### 2. Monolithic Kernel vs Microkernel
+
+A **monolithic kernel** runs every core service (process scheduling, memory management, file systems, device drivers, and the network stack) in kernel space, inside a single address space. Components talk to each other through direct function calls, so the overhead is low.
+
+A **microkernel** keeps only the minimum in kernel space (IPC, basic scheduling, and address space management) and runs device drivers, file systems, and the network stack as server processes in user space. Components communicate by message passing (IPC). Well-known examples are MINIX 3, QNX, and seL4.
+
+**Linux is a monolithic kernel.** It does support loadable kernel modules (LKMs), so drivers and file systems can be loaded and unloaded with `modprobe` without a reboot. Modules still run in kernel space, however, so a single buggy driver can still bring down the whole kernel (kernel panic).
+
+| Aspect | Monolithic Kernel | Microkernel |
+|------|------------------|-------------|
+| **Runs in kernel space** | Scheduler, memory, file systems, drivers, network stack | Only IPC, basic scheduling, address space management |
+| **Inter-component communication** | Function calls (fast) | IPC message passing (context-switch cost) |
+| **Performance** | High | Relatively lower |
+| **Isolation and stability** | A driver fault can take down the whole kernel | A driver fault stays inside its server process, which can be restarted |
+| **Code size** | Large kernel code base | Small kernel, easier to verify (seL4 is formally verified) |
+| **Examples** | Linux, FreeBSD | MINIX 3, QNX, seL4 |
+
+---
+
+### 3. RedHat vs Debian (System)
 
 | Feature                     | Red Hat                                | Debian                                                |
 | --------------------------- | -------------------------------------- | ----------------------------------------------------- |
@@ -39,23 +58,23 @@ Key Components of Linux:
 
 ---
 
-### 3. RedHat vs Debian (Commands and Package Management)
+### 4. RedHat vs Debian (Commands and Package Management)
 
-| Action                                    | Debian (using APT)                                                            | Red Hat (using YUM/DNF)                                                                                          |
-| ----------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Install a package**                     | `sudo apt install package_name`                                               | `sudo yum install package_name` or `sudo dnf install package_name`                                               |
-| **Remove a package**                      | `sudo apt remove package_name`                                                | `sudo yum remove package_name` or `sudo dnf remove package_name`                                                 |
-| **Search for a package**                  | `apt search package_name`                                                     | `yum search package_name` or `dnf search package_name`                                                           |
-| **Update package index**                  | `sudo apt update`                                                             | `sudo yum check-update` or `sudo dnf check-update`                                                               |
-| **Upgrade packages**                      | `sudo apt upgrade`                                                            | `sudo yum update` or `sudo dnf upgrade`                                                                          |
-| **Add a repository**                      | `sudo add-apt-repository 'deb [options] url distribution component'`          | `sudo yum-config-manager --add-repo repository_url` or `sudo dnf config-manager --add-repo repository_url`       |
-| **Remove a repository**                   | `sudo add-apt-repository --remove 'deb [options] url distribution component'` | `sudo yum-config-manager --remove-repo repository_url` or `sudo dnf config-manager --remove-repo repository_url` |
-| **List installed packages**               | `apt list --installed`                                                        | `yum list installed` or `dnf list installed`                                                                     |
-| **Find out what package provides a file** | `apt-file search filename`                                                    | `yum provides filename` or `dnf provides filename`                                                               |
-| **Automatic removal of unused packages**  | `sudo apt autoremove`                                                         | `sudo yum autoremove` or `sudo dnf autoremove`                                                                   |
-| **View package information**              | `apt show package_name`                                                       | `yum info package_name` or `dnf info package_name`                                                               |
-| **Clean up package cache**                | `sudo apt clean`                                                              | `sudo yum clean all` or `sudo dnf clean all`                                                                     |
-| **Verify Corrupted Dependencies**         | `sudo apt check`                                                              | `sudo yum check` or `sudo dnf check`                                                                             |
+| Action                                    | Red Hat (using YUM/DNF)                                                                                          | Debian (using APT)                                                            |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **Install a package**                     | `sudo yum install package_name` or `sudo dnf install package_name`                                               | `sudo apt install package_name`                                               |
+| **Remove a package**                      | `sudo yum remove package_name` or `sudo dnf remove package_name`                                                 | `sudo apt remove package_name`                                                |
+| **Search for a package**                  | `yum search package_name` or `dnf search package_name`                                                           | `apt search package_name`                                                     |
+| **Update package index**                  | `sudo yum check-update` or `sudo dnf check-update`                                                               | `sudo apt update`                                                             |
+| **Upgrade packages**                      | `sudo yum update` or `sudo dnf upgrade`                                                                          | `sudo apt upgrade`                                                            |
+| **Add a repository**                      | `sudo yum-config-manager --add-repo repository_url` or `sudo dnf config-manager --add-repo repository_url`       | `sudo add-apt-repository 'deb [options] url distribution component'`          |
+| **Remove a repository**                   | `sudo yum-config-manager --remove-repo repository_url` or `sudo dnf config-manager --remove-repo repository_url` | `sudo add-apt-repository --remove 'deb [options] url distribution component'` |
+| **List installed packages**               | `yum list installed` or `dnf list installed`                                                                     | `apt list --installed`                                                        |
+| **Find out what package provides a file** | `yum provides filename` or `dnf provides filename`                                                               | `apt-file search filename`                                                    |
+| **Automatic removal of unused packages**  | `sudo yum autoremove` or `sudo dnf autoremove`                                                                   | `sudo apt autoremove`                                                         |
+| **View package information**              | `yum info package_name` or `dnf info package_name`                                                               | `apt show package_name`                                                       |
+| **Clean up package cache**                | `sudo yum clean all` or `sudo dnf clean all`                                                                     | `sudo apt clean`                                                              |
+| **Verify Corrupted Dependencies**         | `sudo yum check` or `sudo dnf check`                                                                             | `sudo apt check`                                                              |
 
 ---
 

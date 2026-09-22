@@ -41,6 +41,28 @@
 - **프로세스 간 통신(IPC)**: 파이프, 메시지 큐, 공유 메모리 등
 - **보안 및 액세스 제어**: SELinux, AppArmor 등
 
+### 2. Monolithic Kernel vs Microkernel
+
+**Monolithic Kernel**은 프로세스 스케줄링, 메모리 관리, 파일 시스템, 장치 드라이버, 네트워크 스택 같은 핵심 기능을 모두 커널 공간(Kernel Space)의 단일 주소 공간에서 실행하는 구조다.
+구성요소끼리 함수 호출로 직접 통신하므로 오버헤드가 작다.
+
+**Microkernel**은 IPC, 기본 스케줄링, 주소 공간 관리처럼 최소한의 기능만 커널 공간에 두고, 장치 드라이버·파일 시스템·네트워크 스택은 사용자 공간(User Space)의 서버 프로세스로 실행하는 구조다.
+구성요소끼리 메시지 전달(IPC)로 통신한다.
+대표적인 예로 MINIX 3, QNX, seL4가 있다.
+
+**Linux는 Monolithic Kernel이다.**
+다만 커널 모듈(LKM, Loadable Kernel Module)을 지원하므로 드라이버나 파일 시스템을 재부팅 없이 `modprobe`로 로드·언로드할 수 있다.
+모듈도 커널 공간에서 실행되므로, 버그가 있는 드라이버 하나가 커널 전체를 멈추게(Kernel Panic) 할 수 있다는 점은 그대로다.
+
+| 항목 | Monolithic Kernel | Microkernel |
+|------|------------------|-------------|
+| **커널 공간에서 실행되는 기능** | 스케줄러, 메모리, 파일 시스템, 드라이버, 네트워크 스택 전부 | IPC, 기본 스케줄링, 주소 공간 관리만 |
+| **구성요소 간 통신** | 함수 호출 (빠름) | IPC 메시지 전달 (컨텍스트 스위칭 비용) |
+| **성능** | 높음 | 상대적으로 낮음 |
+| **격리·안정성** | 드라이버 장애가 커널 전체 장애로 이어질 수 있음 | 드라이버 장애가 해당 서버 프로세스에 국한되어 재시작 가능 |
+| **코드 규모** | 커널 코드가 큼 | 커널 코드가 작아 검증이 쉬움 (seL4는 정형 검증 완료) |
+| **대표 예** | Linux, FreeBSD | MINIX 3, QNX, seL4 |
+
 ---
 
 ## Q2: Red Hat 계열과 Debian 계열 배포판 비교
@@ -53,24 +75,24 @@
 
 | 특징 | Red Hat 계열 | Debian 계열 |
 |------|------------|-------------|
-| **Package Manager** | `yum` / `dnf` | `apt` |
-| **Package Format** | RPM | DEB |
-| **Release Cycle** | RHEL: 3년, Fedora: 6개월 | Debian: 2년, Ubuntu LTS: 2년 |
-| **Support Period** | RHEL: 10년 | Ubuntu LTS: 5년 |
-| **Init System** | systemd | systemd |
-| **Security Module** | SELinux | AppArmor |
-| **Firewall** | firewalld | ufw |
-| **Commercial Support** | Red Hat 공식 지원 | Canonical (Ubuntu) |
+| **패키지 관리자** | `yum` / `dnf` | `apt` |
+| **패키지 형식** | RPM | DEB |
+| **릴리스 주기** | RHEL: 3년, Fedora: 6개월 | Debian: 2년, Ubuntu LTS: 2년 |
+| **지원 기간** | RHEL: 10년 | Ubuntu LTS: 5년 |
+| **Init 시스템** | systemd | systemd |
+| **보안 모듈** | SELinux | AppArmor |
+| **방화벽** | firewalld | ufw |
+| **상업적 지원** | Red Hat 공식 지원 | Canonical (Ubuntu) |
 
 ### 패키지 관리 명령어 비교
 
-| 작업 | Debian (APT) | Red Hat (YUM/DNF) |
-|------|-------------|-------------------|
-| **패키지 설치** | `sudo apt install nginx` | `sudo dnf install nginx` |
-| **패키지 제거** | `sudo apt remove nginx` | `sudo dnf remove nginx` |
-| **패키지 검색** | `apt search nginx` | `dnf search nginx` |
-| **시스템 업데이트** | `sudo apt update && sudo apt upgrade` | `sudo dnf upgrade` |
-| **캐시 정리** | `sudo apt clean` | `sudo dnf clean all` |
+| 작업 | Red Hat (YUM/DNF) | Debian (APT) |
+|------|-------------------|-------------|
+| **패키지 설치** | `sudo dnf install nginx` | `sudo apt install nginx` |
+| **패키지 제거** | `sudo dnf remove nginx` | `sudo apt remove nginx` |
+| **패키지 검색** | `dnf search nginx` | `apt search nginx` |
+| **시스템 업데이트** | `sudo dnf upgrade` | `sudo apt update && sudo apt upgrade` |
+| **캐시 정리** | `sudo dnf clean all` | `sudo apt clean` |
 
 ---
 

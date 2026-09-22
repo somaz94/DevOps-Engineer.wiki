@@ -71,7 +71,7 @@ DevOps 엔지니어를 위한 Linux 핵심 개념 정리. 상세 내용은 각 �
 
 ### Q1-Q2: 기본 개념 & 배포판 비교
 
-Linux의 Monolithic Kernel 구조와 User Space/Kernel Space 분리 개념, RedHat 계열(RHEL·CentOS·Fedora)과 Debian 계열(Ubuntu·Debian)의 패키지 관리·서비스 관리·디렉터리 구조 차이를 정리한다.
+Linux의 Monolithic Kernel 구조와 Microkernel 비교, User Space/Kernel Space 분리 개념, RedHat 계열(RHEL·CentOS·Fedora)과 Debian 계열(Ubuntu·Debian)의 패키지 관리·서비스 관리·디렉터리 구조 차이를 정리한다.
 
 → [상세 보기](KR_Linux_Basics)
 
@@ -87,7 +87,7 @@ Linux의 Monolithic Kernel 구조와 User Space/Kernel Space 분리 개념, RedH
 
 ### Q7-Q8: 커널 관리 & 파라미터 튜닝
 
-Linux Kernel 버전 관리와 보안 설정, sysctl을 이용한 커널 파라미터 튜닝(네트워크 성능·보안·메모리·파일시스템·Kubernetes/Docker 환경 최적화)을 실무 예제와 함께 정리한다.
+Kernel 모듈 관리(lsmod·modprobe)와 SELinux/AppArmor 보안 설정, sysctl을 이용한 커널 파라미터 튜닝(네트워크 성능·보안·메모리·파일시스템·Kubernetes/Docker 환경 최적화)을 실무 예제와 함께 정리한다.
 
 → [상세 보기](KR_Linux_Kernel)
 

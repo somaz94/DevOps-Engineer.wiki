@@ -1,5 +1,80 @@
 # 리눅스 커널 관리 & 파라미터 튜닝 (Q7-Q8)
 
+## Q7: Linux Kernel 관리 및 보안
+
+**질문**: Linux Kernel 모듈 관리 방법과 SELinux/AppArmor의 차이점을 설명하세요.
+
+**답변**:
+
+### 1. Kernel 모듈 관리
+
+```bash
+# 로드된 모듈 확인
+lsmod
+lsmod | grep e1000
+
+# 모듈 정보
+modinfo e1000e
+modinfo -p e1000e  # 파라미터
+
+# 모듈 로드
+sudo modprobe e1000e
+sudo insmod /path/to/module.ko
+
+# 모듈 언로드
+sudo modprobe -r e1000e
+sudo rmmod e1000e
+
+# 부팅 시 자동 로드 (Debian 계열: /etc/modules, Red Hat 계열: /etc/modules-load.d/*.conf)
+echo "e1000e" | sudo tee -a /etc/modules
+
+# 모듈 블랙리스트
+echo "blacklist nouveau" | sudo tee /etc/modprobe.d/blacklist-nouveau.conf
+```
+
+### 2. SELinux vs AppArmor
+
+**SELinux (Red Hat 계열):**
+
+```bash
+# 상태 확인
+getenforce
+sestatus
+
+# 모드 변경
+sudo setenforce 0  # Permissive
+sudo setenforce 1  # Enforcing
+
+# 영구 설정
+sudo vi /etc/selinux/config
+SELINUX=enforcing
+
+# 컨텍스트 확인
+ls -Z /var/www/html
+ps -eZ | grep httpd
+
+# 컨텍스트 변경
+sudo chcon -t httpd_sys_content_t /var/www/html/index.html
+sudo restorecon -Rv /var/www/html
+```
+
+**AppArmor (Debian/Ubuntu 계열):**
+
+```bash
+# 상태 확인
+sudo aa-status
+
+# 프로파일 모드
+sudo aa-enforce /etc/apparmor.d/usr.sbin.nginx    # Enforce
+sudo aa-complain /etc/apparmor.d/usr.sbin.nginx   # Complain
+
+# 프로파일 비활성화
+sudo ln -s /etc/apparmor.d/usr.sbin.nginx /etc/apparmor.d/disable/
+sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.nginx
+```
+
+---
+
 ## Q8: 리눅스 커널 파라미터 튜닝
 
 **질문**: 리눅스에서 자주 사용하는 커널 파라미터(sysctl)를 설명하고, 네트워크 성능 최적화와 시스템 안정성 향상을 위한 주요 설정값을 제시하세요.
@@ -803,14 +878,11 @@ sudo sysctl --system
 
 ---
 
-#### 참고 자료
+## 참고 자료
 
 - [What is Linux Kernel?](https://somaz.tistory.com/345)
 - Linux Documentation: https://www.kernel.org/doc/
 - RedHat Documentation: https://access.redhat.com/documentation
 - Ubuntu Server Guide: https://ubuntu.com/server/docs
 - sysctl Documentation: https://www.kernel.org/doc/Documentation/sysctl/
-
-## 참고 자료
-
 - [← KR_리눅스.md로 돌아가기](KR_리눅스)
