@@ -1,6 +1,6 @@
 # Network: Packet Analysis & Troubleshooting (Q19-Q23)
 
-## Packet Analysis & Troubleshooting (No. 19-25)
+## Packet Analysis & Troubleshooting (No. 19-23)
 
 <br/>
 
@@ -135,7 +135,7 @@ sudo tcpdump -i eth0 -nn -X 'tcp port 80 and host example.com'
 0x5db8d822: Dest IP = 93.184.216.34
 0xd431: Source Port = 54321
 0x0050: Dest Port = 80
-0xa002: Flags = SYN, Window Size = 7210
+0xa002: Data Offset = 10 (40 bytes), Flags = SYN / 0x7210: Window Size = 29200
 ```
 
 **Wireshark Display Filters:**
@@ -204,8 +204,8 @@ Client → Router1 (MTU 1500) → Router2 (MTU 1400) → Server
    
 DF Flag = 0 (fragmentation allowed):
    Original: [IP Header | 1480 bytes data]
-   Fragment1: [IP Header | 1380 bytes | MF=1]
-   Fragment2: [IP Header | 100 bytes | MF=0]
+   Fragment1: [IP Header | 1376 bytes | MF=1]
+   Fragment2: [IP Header | 104 bytes | MF=0]
    
 DF Flag = 1 (fragmentation prohibited):
    Router2: sends ICMP "Fragmentation Needed"
@@ -220,7 +220,7 @@ DF Flag = 1 (fragmentation prohibited):
    → ICMP Type 3 Code 4 (Fragmentation Needed and DF set) response
    → Next-Hop MTU: 1400
    
-3. Client: adjusts MTU to 1400
+3. Client: updates its Path MTU to 1400
    → retransmits a 1400-byte packet
    
 4. Successfully passes all segments along the path
@@ -245,7 +245,7 @@ ping -M do -s 1400 8.8.8.8  # 성공
 ping -M do -s 1450 8.8.8.8  # 성공
 ping -M do -s 1470 8.8.8.8  # 실패
 ping -M do -s 1460 8.8.8.8  # 성공
-→ Path MTU = 1488 (1460 + 20 IP + 8 ICMP)
+→ Path MTU = 1488~1497 (1460~1469 + 20 IP + 8 ICMP); probe 1461~1469 to pin it down
 ```
 
 **PMTUD Black Hole Problem:**
@@ -536,10 +536,10 @@ sudo tcpdump -i eth0 -nn 'port 53'
 **Problem Diagnosis:**
 ```bash
 # DNS 서버 연결 테스트
-dig @8.8.8.8 example.com +trace
+dig @8.8.8.8 example.com
 
 # 방화벽 확인
-sudo iptables -L -n -v | grep -i dns
+sudo iptables -L -n -v | grep 'dpt:53'
 0     0 DROP       udp  --  *      *       0.0.0.0/0    8.8.8.8     udp dpt:53
 
 # 대체 DNS 테스트
@@ -602,7 +602,7 @@ tcp.analysis.out_of_order
 http.user_agent contains "bot"
 
 # SSL/TLS Handshake 실패
-ssl.alert_message.desc == 40  # Handshake Failure
+tls.alert_message.desc == 40  # Handshake Failure
 ```
 
 <br/>
@@ -657,7 +657,7 @@ Congestion Control:
 ```
 초기 상태:
 cwnd = 1 MSS (1460 bytes)
-ssthresh = 64 KB
+ssthresh = 64 MSS (93,440 bytes)
 RTT = 100ms
 
 Round 1 (Slow Start):
@@ -727,7 +727,7 @@ cwnd = C * (t - K)³ + Wmax
 sysctl -w net.ipv4.tcp_congestion_control=bbr
 ```
 
-**TCP Window Scaling (RFC 1323):**
+**TCP Window Scaling (RFC 1323, obsoleted by RFC 7323):**
 
 **Problem:**
 ```
@@ -1015,8 +1015,8 @@ tcpdump -i eth0 -B 16384 'port 80'
 # 드롭 패킷 확인
 tcpdump -i eth0 -vv 'port 80'
 ^C
-1000 packets captured
-950 packets received by filter
+950 packets captured
+1000 packets received by filter
 50 packets dropped by kernel  ← 버퍼 부족
 ```
 

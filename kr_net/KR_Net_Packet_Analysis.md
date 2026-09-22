@@ -1,6 +1,6 @@
 # 네트워크 패킷 분석 & 트러블슈팅 (Q19-Q23)
 
-## 패킷 분석 & 트러블슈팅 (19~25번)
+## 패킷 분석 & 트러블슈팅 (19~23번)
 
 <br/>
 
@@ -135,7 +135,7 @@ sudo tcpdump -i eth0 -nn -X 'tcp port 80 and host example.com'
 0x5db8d822: Dest IP = 93.184.216.34
 0xd431: Source Port = 54321
 0x0050: Dest Port = 80
-0xa002: Flags = SYN, Window Size = 7210
+0xa002: Data Offset = 10 (40 bytes), Flags = SYN / 0x7210: Window Size = 29200
 ```
 
 **Wireshark 디스플레이 필터:**
@@ -204,8 +204,8 @@ Client → Router1 (MTU 1500) → Router2 (MTU 1400) → Server
    
 DF Flag = 0 (단편화 허용):
    Original: [IP Header | 1480 bytes data]
-   Fragment1: [IP Header | 1380 bytes | MF=1]
-   Fragment2: [IP Header | 100 bytes | MF=0]
+   Fragment1: [IP Header | 1376 bytes | MF=1]
+   Fragment2: [IP Header | 104 bytes | MF=0]
    
 DF Flag = 1 (단편화 금지):
    Router2: ICMP "Fragmentation Needed" 전송
@@ -220,7 +220,7 @@ DF Flag = 1 (단편화 금지):
    → ICMP Type 3 Code 4 (Fragmentation Needed and DF set) 응답
    → Next-Hop MTU: 1400
    
-3. Client: MTU를 1400으로 조정
+3. Client: Path MTU를 1400으로 갱신
    → 1400 bytes 패킷 재전송
    
 4. 경로상 모든 구간 통과 성공
@@ -245,7 +245,7 @@ ping -M do -s 1400 8.8.8.8  # 성공
 ping -M do -s 1450 8.8.8.8  # 성공
 ping -M do -s 1470 8.8.8.8  # 실패
 ping -M do -s 1460 8.8.8.8  # 성공
-→ Path MTU = 1488 (1460 + 20 IP + 8 ICMP)
+→ Path MTU = 1488~1497 (1460~1469 + 20 IP + 8 ICMP), 1461~1469 구간을 더 탐색해 확정
 ```
 
 **PMTUD Black Hole 문제:**
@@ -483,14 +483,14 @@ sudo tcpdump -i eth0 -nn 'tcp[tcpflags] == tcp-syn' | \
 
 **공격 확인:**
 ```bash
-# 반쯤 열린 연결 수 확인
+# 반개방(half-open) 연결(SYN_RECV) 수 확인
 netstat -an | grep SYN_RECV | wc -l
 12345  ← 비정상 (정상 < 100)
 
 # SYN Cookie 활성화 (임시 방어)
 sysctl -w net.ipv4.tcp_syncookies=1
 
-# 연결 타임아웃 단축
+# SYN-ACK 재전송 횟수 축소 (반개방 연결을 빨리 정리)
 sysctl -w net.ipv4.tcp_synack_retries=1
 
 # iptables Rate Limiting
@@ -536,10 +536,10 @@ sudo tcpdump -i eth0 -nn 'port 53'
 **문제 진단:**
 ```bash
 # DNS 서버 연결 테스트
-dig @8.8.8.8 example.com +trace
+dig @8.8.8.8 example.com
 
 # 방화벽 확인
-sudo iptables -L -n -v | grep -i dns
+sudo iptables -L -n -v | grep 'dpt:53'
 0     0 DROP       udp  --  *      *       0.0.0.0/0    8.8.8.8     udp dpt:53
 
 # 대체 DNS 테스트
@@ -577,7 +577,7 @@ tcpdump -i eth0 ether host aa:bb:cc:dd:ee:ff
 # VLAN 태그
 tcpdump -i eth0 'vlan and host 192.168.1.10'
 
-# 큰 패킷 (1400 bytes 이상)
+# 큰 패킷 (1400 bytes 초과)
 tcpdump -i eth0 'ip[2:2] > 1400'
 
 # ICMP Redirect
@@ -602,7 +602,7 @@ tcp.analysis.out_of_order
 http.user_agent contains "bot"
 
 # SSL/TLS Handshake 실패
-ssl.alert_message.desc == 40  # Handshake Failure
+tls.alert_message.desc == 40  # Handshake Failure
 ```
 
 <br/>
@@ -657,7 +657,7 @@ Congestion Control (혼잡 제어):
 ```
 초기 상태:
 cwnd = 1 MSS (1460 bytes)
-ssthresh = 64 KB
+ssthresh = 64 MSS (93,440 bytes)
 RTT = 100ms
 
 Round 1 (Slow Start):
@@ -696,13 +696,13 @@ Round 15:
 **1. Reno (Classic):**
 ```
 - Fast Retransmit: 3 Duplicate ACK → 즉시 재전송
-- Fast Recovery: cwnd를 절반으로 줄이고 Congestion Avoidance
+- Fast Recovery: cwnd를 절반으로 줄인 뒤 Congestion Avoidance로 전환
 - Timeout: cwnd = 1, Slow Start 재시작
 ```
 
 **2. Cubic (Linux 기본값):**
 ```
-- Window 증가가 Cubic 함수 따름
+- Window 증가가 Cubic(3차) 함수를 따름
 - Loss 발생 지점(Wmax)을 기억
 - Wmax 근처에서 신중하게 증가
 - 고속 네트워크(Long Fat Network)에 최적화
@@ -710,7 +710,7 @@ Round 15:
 K = cubic_root((Wmax - cwnd) / C)
 cwnd = C * (t - K)³ + Wmax
 
-장점: RTT가 길어도 빠른 대역폭 활용
+장점: RTT가 길어도 대역폭을 빠르게 채움
 ```
 
 **3. BBR (Bottleneck Bandwidth and RTT):**
@@ -720,14 +720,14 @@ cwnd = C * (t - K)³ + Wmax
 - 4가지 상태: Startup, Drain, ProbeBW, ProbeRTT
 
 장점:
-- 버퍼 블로트(Bufferbloat) 해결
+- 버퍼 블로트(Bufferbloat) 완화
 - Packet Loss 환경에서도 안정적
 - YouTube, Google Cloud 등에서 사용
 
 sysctl -w net.ipv4.tcp_congestion_control=bbr
 ```
 
-**TCP Window Scaling (RFC 1323):**
+**TCP Window Scaling (RFC 1323, 현행 RFC 7323):**
 
 **문제:**
 ```
@@ -745,7 +745,7 @@ TCP SYN 패킷에 포함:
 ┌────────────────────────────────┐
 │ Option Kind: 3 (Window Scale)  │
 │ Option Length: 3               │
-│ Shift Count: 7                 │  ← 2^7 = 128 배 확장
+│ Shift Count: 7                 │  ← 2^7 = 128배 확장
 └────────────────────────────────┘
 
 실제 Window Size = (TCP Header Window) << (Shift Count)
@@ -897,7 +897,7 @@ tcpdump 'not port 22'
 ```bash
 # SYN 패킷만
 tcpdump 'tcp[tcpflags] & tcp-syn != 0'
-tcpdump 'tcp[13] & 2 != 0'  # 동일 (13번째 바이트, bit 1)
+tcpdump 'tcp[13] & 2 != 0'  # 동일 (오프셋 13 바이트, bit 1)
 
 # SYN-ACK
 tcpdump 'tcp[tcpflags] & (tcp-syn|tcp-ack) == (tcp-syn|tcp-ack)'
@@ -950,7 +950,7 @@ tcpdump -A 'tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x47455420'
 tcpdump -A 'tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x504f5354'
                                             # "POST"
 
-# HTTP 응답 200
+# HTTP 응답 (상태 코드 무관, "HTTP" 문자열)
 tcpdump -A 'tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x48545450'
                                             # "HTTP"
 
@@ -1015,8 +1015,8 @@ tcpdump -i eth0 -B 16384 'port 80'
 # 드롭 패킷 확인
 tcpdump -i eth0 -vv 'port 80'
 ^C
-1000 packets captured
-950 packets received by filter
+950 packets captured
+1000 packets received by filter
 50 packets dropped by kernel  ← 버퍼 부족
 ```
 

@@ -66,7 +66,8 @@ Physical (1)       ┘──→  Network Interface Layer
 ```
 Client (CLOSED)                         Server (LISTEN)
     |                                       |
-    |--------- SYN (SEQ=100) -------------->| (SYN_SENT)
+    | (SYN_SENT)                            |
+    |--------- SYN (SEQ=100) -------------->|
     |                                       | (SYN_RECEIVED)
     |<-- SYN-ACK (SEQ=200, ACK=101) --------|
     | (ESTABLISHED)                         |
@@ -83,7 +84,8 @@ Client (CLOSED)                         Server (LISTEN)
 ```
 Client                                  Server
     |                                       |
-    |--------- FIN (SEQ=300) -------------->| (FIN_WAIT_1)
+    | (FIN_WAIT_1)                          |
+    |--------- FIN (SEQ=300) -------------->|
     |                                       | (CLOSE_WAIT)
     |<-------- ACK (ACK=301) ---------------|
     | (FIN_WAIT_2)                          |
@@ -105,7 +107,7 @@ Client                                  Server
 ```
 Client: shutdown(SHUT_WR) → 송신 종료, 수신 가능
 Server: 데이터 계속 전송 가능
-→ 양방향 독립적 종료 가능
+→ 양방향을 각각 독립적으로 종료 가능
 ```
 
 **비정상 종료 (RST):**
@@ -121,7 +123,7 @@ RST 플래그: 즉시 연결 종료 (4-Way 없음)
 
 ### Q8. BGP의 경로 선택 알고리즘과 AS-PATH 속성을 설명하세요.
 
-**BGP Path Selection Process (13단계):**
+**BGP Path Selection Process (12단계):**
 ```
 1. Weight (Cisco 전용, 높을수록 우선)
 2. Local Preference (AS 내부, 높을수록 우선)
@@ -140,7 +142,7 @@ RST 플래그: 즉시 연결 종료 (4-Way 없음)
 **AS-PATH 속성:**
 ```
 AS-PATH: 65001 65002 65003
-→ 패킷이 거쳐온 AS 번호 순서
+→ 경로 광고가 거쳐 온 AS 번호 목록 (가장 최근 AS가 맨 앞)
 
 목적:
 1. 루프 방지 (자신의 AS 번호가 있으면 거부)
@@ -152,7 +154,7 @@ AS-PATH: 65001 65002 65003
 ```
 Normal:     AS-PATH: 65001
 Prepended:  AS-PATH: 65001 65001 65001 (인위적으로 길게)
-→ 다른 경로 선호하도록 유도
+→ 다른 경로를 선호하도록 유도
 ```
 
 **BGP Communities:**
@@ -171,8 +173,8 @@ Secondary: AS-PATH 64512 64512 64512
 ```
 
 **BGP Hijacking 방지:**
-- **RPKI (Resource Public Key Infrastructure)**: AS와 IP 매핑 검증
-- **Route Origin Validation (ROV)**: 유효한 AS만 prefix 광고 가능
+- **RPKI (Resource Public Key Infrastructure)**: IP prefix와 origin AS의 매핑을 인증서(ROA)로 검증
+- **Route Origin Validation (ROV)**: ROA와 origin AS가 일치하지 않는 경로를 수신 측에서 거부
 
 <br/>
 
@@ -234,7 +236,7 @@ Secondary: AS-PATH 64512 64512 64512
 **Area 설계 모범 사례:**
 - Area당 라우터 50개 이하 권장
 - ABR은 최대 3개 Area에만 연결
-- Stub Area로 LSA 수 감소
+- Stub Area를 활용해 LSA 수를 줄임
 
 <br/>
 
@@ -314,7 +316,7 @@ Router: 외부 80 → 192.168.1.10:80
 
 **NAT 한계:**
 - End-to-End 원칙 위배
-- IPsec ESP 모드 문제 (NAT-T로 해결)
+- IPsec ESP의 NAT 통과 문제 (NAT-T로 해결)
 - FTP Active 모드 실패 (ALG로 해결)
 
 <br/>
@@ -360,7 +362,7 @@ arp -s 192.168.1.1 00:11:22:33:44:55
 # Windows
 arp -s 192.168.1.1 00-11-22-33-44-55
 ```
-- 장점: ARP Spoofing 완전 차단
+- 장점: 고정한 항목에 대해서는 ARP Spoofing 차단
 - 단점: 수동 관리 필요, MAC 변경 시 업데이트
 
 **2. DAI (Dynamic ARP Inspection):**
@@ -395,7 +397,7 @@ switchport port-security mac-address sticky
 ```
 
 **6. IPsec/VPN:**
-- 암호화로 ARP Spoofing 무력화
+- ARP Spoofing 자체는 막지 못하지만 도청 피해를 줄임
 - 공격자가 트래픽을 가로채도 복호화 불가
 
 <br/>
@@ -484,7 +486,7 @@ Hub & Spoke (VPN):
 Transit Gateway:
 - Attachment당 $0.05/hour * N개
 - 데이터 처리 $0.02/GB
-→ 10개 이상 VPC 연결 시 Transit Gateway가 경제적
+→ 시간당 요금이 같으므로 VPN 수와 데이터 처리량을 함께 따져 선택
 ```
 
 **마이그레이션 전략:**

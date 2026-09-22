@@ -79,9 +79,9 @@ Recursive DNS: 위조 응답 먼저 도착 → 캐시 오염
 ```
 
 **공격 조건:**
-- DNS Query ID 맞춰야 함 (16-bit, 65536 가지)
-- Source Port 맞춰야 함 (랜덤화로 방어)
-- TTL 만료 전 공격 성공 필요
+- DNS Query ID를 맞춰야 함 (16-bit, 65,536가지)
+- Source Port를 맞춰야 함 (랜덤화로 방어)
+- TTL이 남아 있으면 해당 이름은 재질의되지 않음 (Kaminsky는 무작위 서브도메인으로 이 제약을 우회)
 
 **방어 방법:**
 
@@ -117,7 +117,7 @@ example.com Zone
 - **NSEC/NSEC3**: 존재하지 않는 도메인 증명 (NXDOMAIN 검증)
 
 **DNSSEC 한계:**
-- 암호화 X, 무결성만 보장 (DoH/DoT로 암호화)
+- 암호화 X, 무결성·출처 인증만 보장 (DoH/DoT로 암호화)
 - 배포 복잡도 높음
 - Zone Walking 가능 (NSEC3로 완화)
 
@@ -217,7 +217,7 @@ www.example.com  A  1.2.3.6 (Unhealthy) → 제외
 **실무 설정 예시 (Route 53):**
 ```
 1. GeoDNS: 대륙별 리전 분리
-2. Latency-Based: 리전 내 최적 AZ 선택
+2. Latency-Based: 사용자에게 지연이 가장 낮은 리전 선택
 3. Weighted: Blue-Green 배포 (90:10 → 50:50 → 0:100)
 4. Failover: DR(Disaster Recovery) 사이트 자동 전환
 ```
@@ -234,7 +234,7 @@ upstream backend {
     server backend1.example.com:8080;
     server backend2.example.com:8080;
     
-    keepalive 32;  # 최대 32개 연결 유지
+    keepalive 32;  # 워커당 유휴 연결 최대 32개 유지
     keepalive_requests 100;  # 연결당 100개 요청 처리
     keepalive_timeout 60s;  # 60초 유휴 시 종료
 }
@@ -460,7 +460,7 @@ Closed:
 Open:
   즉시 실패 응답 (Fail Fast)
   업스트림 호출 차단
-  타임아웃까지 대기
+  재시도 타이머가 끝날 때까지 대기
 
 Half-Open:
   일부 요청만 허용
@@ -485,7 +485,7 @@ spec:
         http2MaxRequests: 100
         maxRequestsPerConnection: 1
     outlierDetection:  # Circuit Breaker
-      consecutiveErrors: 5  # 5번 연속 실패 시
+      consecutive5xxErrors: 5  # 5번 연속 5xx 실패 시
       interval: 30s  # 30초 간격으로 체크
       baseEjectionTime: 30s  # 30초 동안 제외
       maxEjectionPercent: 50  # 최대 50% Pod만 제외
@@ -571,7 +571,7 @@ Kiali Dashboard:
 ```
 IPsec은 OSI 3계층(네트워크 계층)에서 작동
 → IP 패킷 레벨에서 암호화
-→ 상위 계층(TCP/UDP 등) 모든 프로토콜 투명하게 지원
+→ 상위 계층(TCP/UDP 등)의 모든 프로토콜을 투명하게 지원
 ```
 
 **아키텍처:**
@@ -621,7 +621,7 @@ Tunnel Mode (터널 모드):
 - **설정 복잡도 높음**: Phase 1/2 협상, 암호화 스위트 매칭 필요
 - **NAT Traversal 문제**: NAT 환경에서 ESP 패킷 처리 어려움 (NAT-T로 해결)
 - **클라이언트 소프트웨어 필요**: 원격 사용자용 IPsec 클라이언트 설치 필수
-- **방화벽 친화적이지 않음**: UDP 500, 4500 포트 및 ESP(Protocol 50) 허용 필요
+- **방화벽 통과가 까다로움**: UDP 500, 4500 포트 및 ESP(Protocol 50) 허용 필요
 
 **SSL/TLS VPN (Remote Access):**
 
