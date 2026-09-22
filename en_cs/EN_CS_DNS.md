@@ -46,7 +46,7 @@ Client ←──⑤ 93.184.216.34──────── Recursive DNS
 
 ### Iterative Query
 
-Client queries each DNS server directly in sequence. Rarely used in practice.
+The querier asks Root → TLD → Authoritative DNS directly in turn. Clients rarely do this themselves, but it is exactly what the Recursive DNS does on every cache miss (steps ②–④ above).
 
 <br/>
 

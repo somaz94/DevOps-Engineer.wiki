@@ -50,7 +50,7 @@ HTTP Request / Response
 브라우저는 HTML을 바이트 → 문자 → 토큰 → 노드 → DOM 순서로 변환한다.
 
 **파서 블로킹 주의:**
-- `<link rel="stylesheet">` 발견 시 → CSS 파싱 완료까지 DOM 생성 일시 중지 (Render Blocking)
+- `<link rel="stylesheet">` 발견 시 → DOM 파싱은 계속되지만 CSSOM 완성까지 렌더링과 이후 스크립트 실행이 차단됨 (Render Blocking)
 - `<script>` 발견 시 → 스크립트 실행 완료까지 DOM 생성 완전 중지 (Parser Blocking)
 - 해결: `<script defer>` (DOM 완성 후 실행) / `<script async>` (비동기 다운로드)
 
@@ -80,7 +80,7 @@ HTTP Request / Response
 Render Tree 각 노드의 화면상 정확한 위치와 크기를 계산한다.
 
 - Position, Dimensions, Overflow, Font Metrics 등 계산
-- DOM Read → Write → Read 반복 시 Layout Thrashing 발생 → 배치 처리로 해결
+- DOM Read → Write → Read 반복 시 Layout Thrashing 발생 → Read와 Write를 모아 일괄 처리하여 해결
 
 ### Paint
 
@@ -104,7 +104,7 @@ Layout 결과를 실제 픽셀로 변환 (래스터화).
 |------|------|------|
 | CSS Render Blocking | `<link>` 태그 | `media` 속성으로 조건부 로딩, Critical CSS 인라인 |
 | JS Parser Blocking | `<script>` 태그 | `defer` / `async` 속성 사용 |
-| Layout Thrashing | Read-Write 반복 | 배치로 Read 후 일괄 Write |
+| Layout Thrashing | Read-Write 반복 | Read를 먼저 모아 수행한 뒤 Write를 일괄 처리 |
 | 불필요한 Reflow | 잦은 DOM 조작 | DocumentFragment 사용 |
 
 <br/>

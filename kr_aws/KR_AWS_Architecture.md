@@ -58,14 +58,14 @@ flowchart TB
 
 > 그래서 **NAT Gateway는 Public Zone에 산다.** 사설 서브넷의 트래픽을 대신 인터넷으로 내보내는 역할이라, 자신은 IGW로 나가는 경로가 있는 Public Subnet에 위치해야 한다. 반대로 그 NAT를 사용하는 EC2·RDS는 Private Zone에 둔다.
 
-**Public Zone에는 무엇이 위치하는가** — 기준은 **"인터넷에서 직접 도달해야 하거나, 사설 자원을 대신 인터넷으로 내보내는 역할"** 이면 Public Zone이다.
+**Public Zone에는 무엇이 위치하는가** — **"인터넷에서 직접 도달해야 하거나, 사설 자원을 대신 인터넷으로 내보내는 역할"** 이면 Public Zone에 둔다.
 
 - **Internet-facing ALB / NLB**: 외부 사용자의 요청을 가장 먼저 받는 진입점. 공인 IP로 노출되어야 하므로 Public에 둔다. 단, 실제 백엔드(EC2/EKS)는 Private에 두고 ALB만 앞단에 노출한다.
 - **NAT Gateway**: 사설 서브넷의 아웃바운드를 대신 처리한다. 자신이 IGW로 나가는 경로를 가져야 하므로 Public에 위치한다.
 - **Bastion / Jump Host**: 운영자가 SSH로 접속한 뒤 사설 자원으로 들어가기 위한 점프 호스트. 외부에서 접속 가능해야 하므로 Public에 둔다.
 - **(선택) 프록시 / VPN 엔드포인트 등**: 외부와 직접 핸드셰이크가 필요한 게이트웨이성 리소스.
 
-**Private Zone에는 무엇이 위치하는가** — 기준은 **"인터넷에서 직접 도달될 필요가 없는 실제 데이터·연산"** 이면 Private Zone이다.
+**Private Zone에는 무엇이 위치하는가** — **"인터넷에서 직접 도달할 필요가 없는 실제 데이터·연산"** 이면 Private Zone에 둔다.
 
 - **EC2 / EKS Worker Node**: 애플리케이션 워크로드. 외부 요청은 ALB를 통해서만 받고, 직접 노출하지 않는다.
 - **RDS / Aurora**: 데이터베이스. 공인 IP로 절대 노출하지 않는 대표적 Private 리소스.
@@ -200,7 +200,7 @@ flowchart TB
 **설계 포인트**
 
 - **Subnet · NAT Gateway는 AZ 종속** → 각 AZ에 Public/Private 서브넷과 NAT Gateway를 각각 배치해 단일 AZ 장애에 대비한다.
-- **ALB는 다중 AZ 서브넷에 등록**하면 자동으로 교차 AZ 부하 분산이 이루어진다.
+- **ALB는 다중 AZ 서브넷에 등록**하면 교차 AZ 부하 분산이 자동으로 적용된다.
 - **RDS는 Multi-AZ**로 Primary/Standby를 서로 다른 AZ에 두어 자동 장애 조치(Failover)를 구성한다.
 - **IGW는 리전 단위 고가용성**이라 AZ별 중복 배치가 필요 없다.
 - **CloudFront · Route 53은 Global 서비스**라 특정 리전·AZ 장애와 무관하게 동작한다.

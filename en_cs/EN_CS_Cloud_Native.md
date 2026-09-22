@@ -35,7 +35,7 @@ User → Route 53 (DNS) → ALB / EKS Ingress → EKS Pod (App Server)
 | **Application** | Amazon EKS + ELB | Route requests to Pods; handle business logic |
 | **Data** | Amazon RDS/Aurora, ElastiCache | DB and Redis on private network |
 
-- DB and Redis accessed via PrivateLink or VPC Peering — not exposed to internet
+- DB and Redis sit in private subnets and are reached inside the VPC — VPC Peering or PrivateLink only when they live in another VPC; not exposed to the internet
 - EKS Pods connect securely through VPC networking
 
 <br/>
@@ -81,7 +81,7 @@ Tasks run independently — program continues without waiting.
 | Characteristic | Description |
 |----------------|-------------|
 | **Non-blocking** | Tasks start and complete independently |
-| **Concurrent Execution** | Multiple tasks processed in parallel |
+| **Concurrent Execution** | Multiple tasks in progress at once (parallelism is a separate concept) |
 | **Complexity** | Risk of race conditions and deadlocks |
 | **Use Cases** | API requests, file uploads, long-running I/O |
 

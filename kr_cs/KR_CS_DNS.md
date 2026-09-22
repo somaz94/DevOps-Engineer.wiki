@@ -1,6 +1,6 @@
 # Q3: DNS의 동작 원리
 
-**질문**: DNS가 도메인 이름을 IP 주소로 변환하는 전체 과정을 Recursive Query와 Iterative Query 방식으로 구분하여 설명하세요. 주요 DNS 레코드 타입의 실무 활용 사례도 설명하세요.
+**질문**: DNS가 도메인 이름을 IP 주소로 변환하는 전체 과정을 Recursive Query와 Iterative Query 방식으로 구분하여 설명하세요. 주요 DNS 레코드 타입의 실무 활용 사례도 함께 답하세요.
 
 <br/>
 
@@ -9,7 +9,7 @@
 | 용어 | 설명 |
 |------|------|
 | **DNS** | 도메인 이름을 IP 주소로 변환하는 분산 계층 시스템 |
-| **Root DNS** | 최상위 DNS 서버 (전 세계 13개 클러스터) |
+| **Root DNS** | 최상위 DNS 서버 (13개 루트 서버 식별자 A~M, Anycast로 전 세계에 분산) |
 | **TLD DNS** | .com, .net, .kr 등 최상위 도메인 관리 서버 |
 | **Authoritative DNS** | 도메인의 실제 IP 주소를 보유한 권한 서버 |
 | **Recursive DNS** | 클라이언트 대신 전체 조회를 수행하고 캐시를 보유하는 서버 |
@@ -46,7 +46,7 @@ Root DNS (.)
 
 ### Iterative Query (반복 질의)
 
-클라이언트가 각 DNS 서버에 직접 순차적으로 질의. 실무에서는 거의 사용하지 않음.
+질의하는 쪽이 Root → TLD → Authoritative DNS에 차례로 직접 질의. 클라이언트가 직접 쓰는 경우는 드물지만, 위 도식의 ②~④처럼 Recursive DNS가 캐시 미스 때마다 사용하는 방식이다.
 
 <br/>
 
@@ -76,7 +76,7 @@ Root DNS (.)
 
 ### CNAME 주의사항
 
-- 루트 도메인(`example.com`)에는 CNAME 사용 불가 (다른 레코드와 충돌)
+- apex 도메인(`example.com`)에는 CNAME 사용 불가 (다른 레코드와 충돌)
 - 서브도메인(`www.example.com`)에만 사용 가능
 
 <br/>
@@ -88,7 +88,7 @@ Root DNS (.)
 | **GeoDNS** | 사용자 위치에 따라 다른 IP 반환 (AWS Route 53 Geolocation) |
 | **Weighted Routing** | 가중치 기반 트래픽 분배 (Canary 배포) |
 | **Failover Routing** | Health Check 실패 시 Secondary로 자동 전환 |
-| **DNSSEC** | DNS 응답에 전자 서명으로 스푸핑 방지 |
+| **DNSSEC** | DNS 응답에 전자 서명을 붙여 스푸핑 방지 |
 
 <br/>
 

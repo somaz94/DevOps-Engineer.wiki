@@ -88,7 +88,8 @@ mysql-0.mysql-headless.default.svc.cluster.local → 10.244.1.10
 |----------|----------|
 | **RollingUpdate** (default) | Sequential update in reverse order (2 → 1 → 0) |
 | **OnDelete** | No auto-update; new version applied only when Pod is manually deleted |
-| **Parallel** | All Pods created/deleted simultaneously (when order doesn't matter) |
+
+> To create/delete all Pods at once without ordering, use the separate field `podManagementPolicy: Parallel` (default `OrderedReady`), not an update strategy.
 
 <br/>
 

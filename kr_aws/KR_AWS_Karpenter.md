@@ -40,7 +40,7 @@
 
 ### Q4. 스팟 인스턴스 중단에 어떻게 대응하나?
 
-> AWS가 스팟 회수 ~2분 전 보내는 경고를 **SQS + EventBridge**로 받아 미리 graceful drain.
+> AWS가 스팟 회수 약 2분 전 보내는 경고를 **SQS + EventBridge**로 받아 미리 graceful drain.
 
 - `aws_sqs_queue "Karpenter-<cluster>"` 를 컨트롤러가 폴링. 큐 정책은 `events/sqs.amazonaws.com`에 SendMessage 허용, non-TLS(`aws:SecureTransport=false`) 거부.
 - EventBridge 규칙 5종 → 큐: Spot Interruption Warning / Rebalance Recommendation / Instance State-change / AWS Health Event / Capacity Reservation Interruption.
@@ -75,8 +75,8 @@
 | 돌던 파드 | 절대 안 건드림 | 가끔 재배치(중단 이벤트) |
 | 잉여 노드 | 영구 잔존 가능 | 적극 회수 |
 
-- `WhenEmpty`는 소극적(우연히 빈 노드만 치움), `WhenEmptyOrUnderutilized`는 적극적(불필요 노드를 합쳐 없앰) → "최적 노드 유지"의 정답.
-- 단점인 "가끔 재배치"는 `consolidateAfter: 5m`(저활용 5분 지속 시에만 통합)으로 churn 억제. 라이브 워크로드는 `replica 2 + PDB minAvailable:1` 조합으로 무중단 보장.
+- `WhenEmpty`는 소극적(우연히 빈 노드만 치움), `WhenEmptyOrUnderutilized`는 적극적(불필요 노드를 합쳐 없앰) → "최적 노드 유지"에 권장되는 선택.
+- 단점인 "가끔 재배치"는 `consolidateAfter: 5m`(저활용 5분 지속 시에만 통합)으로 churn 억제. 라이브 워크로드는 `replica 2 + PDB minAvailable:1` 조합으로 중단을 최소화.
 
 ---
 

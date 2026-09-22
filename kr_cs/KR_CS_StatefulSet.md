@@ -1,6 +1,6 @@
-# Q6: StatefulSet과 Stateless 애플리케이션
+# Q6: Stateful 애플리케이션(StatefulSet)과 Stateless 애플리케이션
 
-**질문**: StatefulSet과 Stateless 애플리케이션의 차이를 설명하고, Kubernetes에서 각각의 배포 방법과 스케일링 전략을 설명하세요. Persistent Volume, Headless Service, Pod Identity의 역할을 중심으로 설명하세요.
+**질문**: Stateful 애플리케이션(StatefulSet)과 Stateless 애플리케이션의 차이, 그리고 Kubernetes에서 각각의 배포 방법과 스케일링 전략을 설명하세요. Persistent Volume, Headless Service, 안정적인 Pod 식별자의 역할을 중심으로 답하세요.
 
 <br/>
 
@@ -8,7 +8,7 @@
 
 | 용어 | 설명 |
 |------|------|
-| **StatefulSet** | 상태를 가진 애플리케이션을 관리하는 K8s 오브젝트 |
+| **StatefulSet** | 상태를 가진 애플리케이션을 관리하는 Kubernetes 오브젝트 |
 | **Stateless Application** | 내부 상태를 유지하지 않고 각 요청을 독립 처리하는 애플리케이션 |
 | **Headless Service** | ClusterIP가 None인 서비스 — Pod IP를 직접 반환 |
 | **Ordinal Index** | StatefulSet Pod의 순서 번호 (pod-0, pod-1, pod-2) |
@@ -167,7 +167,8 @@ kubectl patch pvc mysql-data-mysql-0 \
 |------|------|
 | **RollingUpdate** (기본) | 역순으로 순차 업데이트 (mysql-2 → mysql-1 → mysql-0) |
 | **OnDelete** | 자동 업데이트 없음, Pod 수동 삭제 시 새 버전으로 재생성 |
-| **Parallel** | 모든 Pod 동시 생성/삭제 (순서 보장 불필요한 경우) |
+
+> 모든 Pod를 순서 없이 동시에 생성·삭제하려면 업데이트 전략이 아니라 별도 필드인 `podManagementPolicy: Parallel`을 쓴다(기본값 `OrderedReady`).
 
 <br/>
 

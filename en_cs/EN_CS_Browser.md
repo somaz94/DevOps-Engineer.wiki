@@ -50,7 +50,7 @@ HTTP Request / Response
 The browser converts HTML in order: Bytes → Characters → Tokens → Nodes → DOM.
 
 **Parser Blocking:**
-- `<link rel="stylesheet">` → pauses DOM construction until CSS is parsed (Render Blocking)
+- `<link rel="stylesheet">` → DOM parsing continues, but rendering and subsequent script execution are blocked until the CSSOM is ready (Render Blocking)
 - `<script>` → fully stops DOM construction until script executes (Parser Blocking)
 - Fix: `<script defer>` (runs after DOM) / `<script async>` (downloads asynchronously)
 

@@ -76,7 +76,7 @@ Introduced by Robert C. Martin ("Uncle Bob"). Keeps business logic independent o
 | **Scalability** | Add intermediary layers | Microservices, container nodes |
 | **Example Technologies** | Apache + WebLogic + Oracle | Node.js, Spring Boot, Django |
 
-> Modern frameworks like Spring Boot (Tomcat), Django (Gunicorn), and Node.js embed the application server, removing the need for separate WAS layers.
+> Modern frameworks like Spring Boot (embedded Tomcat) and Node.js (built-in HTTP server) embed the application server, removing the need for a separate WAS. Django does not embed one and is deployed behind a lightweight WSGI server such as Gunicorn.
 
 <br/>
 

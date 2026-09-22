@@ -1,6 +1,6 @@
 # Q2: 마이크로서비스 아키텍처 (MSA)
 
-**질문**: MSA가 무엇인지 설명하고, 모놀리식 아키텍처와 비교하여 장단점을 설명하세요. 특히 느슨한 결합, 서비스 간 통신, 데이터 관리 전략을 중심으로 설명하세요.
+**질문**: MSA가 무엇인지 설명하고, 모놀리식 아키텍처와 비교하여 장단점을 설명하세요. 특히 느슨한 결합, 서비스 간 통신, 데이터 관리 전략을 중심으로 답하세요.
 
 <br/>
 
@@ -12,7 +12,7 @@
 | **Loosely Coupled** | 서비스 간 의존성을 최소화한 느슨한 결합 구조 |
 | **API Gateway** | 클라이언트 요청을 각 서비스로 라우팅하는 단일 진입점 |
 | **Service Discovery** | 서비스 인스턴스의 위치를 동적으로 찾는 메커니즘 |
-| **Circuit Breaker** | 장애 서비스로의 요청을 차단하여 전파를 방지하는 패턴 |
+| **Circuit Breaker** | 장애가 난 서비스로 가는 요청을 차단해 장애 전파를 막는 패턴 |
 | **Saga Pattern** | 분산 트랜잭션을 이벤트 기반으로 처리하는 패턴 |
 | **Polyglot Persistence** | 서비스별로 최적의 DB 기술을 선택하는 전략 |
 
@@ -56,8 +56,8 @@ Monolithic:                        Microservices:
 
 ### 비동기 통신 (Asynchronous)
 
-- **Message Queue** (Kafka, RabbitMQ): 서비스 간 완전한 디커플링, 장애 격리
-- 단점: 메시지 순서/중복 처리 복잡, Eventual Consistency
+- **Message Queue** (Kafka, RabbitMQ): 서비스 간 결합도를 낮추고 장애를 격리
+- 단점: 메시지 순서/중복 처리 복잡, 최종 일관성(Eventual Consistency)
 
 <br/>
 

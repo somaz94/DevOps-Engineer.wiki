@@ -14,7 +14,7 @@
 | **IPC** | Inter-Process Communication — 프로세스 간 통신 메커니즘 |
 | **Context Switching** | CPU가 실행 중인 프로세스/스레드를 전환하는 작업 |
 | **Race Condition** | 여러 스레드가 공유 자원에 동시 접근하여 결과가 불확정적인 상태 |
-| **Deadlock** | 두 스레드가 서로의 락을 기다리며 무한 대기하는 상태 |
+| **Deadlock** | 둘 이상의 스레드가 서로의 락을 기다리며 무한 대기하는 상태 |
 | **Mutex** | 상호 배제 락 — 한 번에 하나의 스레드만 Critical Section 진입 허용 |
 
 <br/>

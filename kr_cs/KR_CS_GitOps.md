@@ -1,6 +1,6 @@
 # Q7: GitOps 개념과 ArgoCD 활용
 
-**질문**: GitOps의 핵심 원칙과 동작 방식을 설명하고, ArgoCD를 사용한 Kubernetes 배포 자동화 과정을 설명하세요. Declarative 방식과 Reconciliation Loop의 역할을 중심으로 설명하세요.
+**질문**: GitOps의 핵심 원칙과 동작 방식을 설명하고, ArgoCD를 사용한 Kubernetes 배포 자동화 과정을 설명하세요. Declarative 방식과 Reconciliation Loop의 역할을 중심으로 답하세요.
 
 <br/>
 
@@ -8,14 +8,14 @@
 
 | 용어 | 설명 |
 |------|------|
-| **GitOps** | Git을 단일 진실 공급원으로 사용하는 운영 방식 |
+| **GitOps** | Git을 단일 진실 공급원(SSOT)으로 사용하는 운영 방식 |
 | **Declarative** | 시스템의 원하는 상태를 선언하는 방식 (What) |
 | **Imperative** | 시스템에 수행할 명령을 지시하는 방식 (How) |
 | **Reconciliation** | 선언된 상태와 실제 상태를 일치시키는 프로세스 |
 | **ArgoCD** | Kubernetes용 GitOps CD 도구 |
 | **Flux** | CNCF Graduated GitOps 도구 |
 | **Sync** | Git 상태와 클러스터 상태를 동기화하는 작업 |
-| **Self-heal** | 수동 변경을 감지하여 Git 상태로 자동 복구 |
+| **Self-healing** | 수동 변경을 감지하여 Git 상태로 자동 복구 |
 
 <br/>
 
@@ -24,7 +24,7 @@
 | 원칙 | 설명 |
 |------|------|
 | **Declarative** | 시스템의 원하는 상태를 선언적으로 정의 |
-| **Versioned & Immutable** | Git을 통한 모든 변경 이력 추적 및 롤백 가능 |
+| **Versioned & Immutable** | 모든 변경 이력이 Git에 남아 추적·롤백 가능 |
 | **Pulled Automatically** | Git 저장소를 지속적으로 모니터링하여 변경 감지 시 자동 배포 |
 | **Continuously Reconciled** | 실제 상태와 선언 상태 비교 후 자동 수정 |
 
@@ -137,10 +137,10 @@ my-app/
 | 특징 | ArgoCD | Flux |
 |------|--------|------|
 | **UI** | 강력한 Web UI 제공 | CLI 중심 |
-| **Sync 방식** | Pull (기본 3분) | Push + Pull |
+| **Sync 방식** | Pull (기본 3분) | Pull (Webhook Receiver로 즉시 트리거 가능) |
 | **Helm 지원** | Native 지원 | Helm Controller |
 | **Image 자동 업데이트** | Image Updater (별도) | 내장 (Image Automation) |
-| **CNCF 상태** | Incubating | Graduated |
+| **CNCF 상태** | Graduated | Graduated |
 
 <br/>
 
@@ -150,7 +150,7 @@ my-app/
 |------|------|
 | **보안** | Kubernetes 직접 접근 불필요, Git 권한으로만 통제 |
 | **신뢰성** | 선언적 상태 일관성 보장, Self-healing, 쉬운 롤백 |
-| **가시성** | Web UI 전체 상태 확인, Diff 미리보기, Health 모니터링 |
+| **가시성** | Web UI로 전체 상태 확인, Diff 미리보기, Health 모니터링 |
 | **협업** | Git 기반 코드 리뷰, PR로 배포 승인, 변경 이력 자동 추적 |
 
 <br/>

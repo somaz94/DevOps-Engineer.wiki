@@ -120,10 +120,10 @@ git revert HEAD && git push origin main
 | Feature | ArgoCD | Flux |
 |---------|--------|------|
 | **UI** | Rich Web UI | CLI-focused |
-| **Sync Method** | Pull (every 3min default) | Push + Pull |
+| **Sync Method** | Pull (every 3min default) | Pull (Webhook Receiver can trigger immediately) |
 | **Helm Support** | Native | Helm Controller |
 | **Image Auto-update** | Image Updater (separate) | Built-in (Image Automation) |
-| **CNCF Status** | Incubating | Graduated |
+| **CNCF Status** | Graduated | Graduated |
 
 <br/>
 

@@ -9,7 +9,7 @@
 | 용어 | 설명 |
 |------|------|
 | **VPC** | Virtual Private Cloud — 클라우드의 격리된 가상 네트워크 |
-| **PrivateLink** | 인터넷 없이 AWS 서비스에 프라이빗 연결하는 서비스 |
+| **PrivateLink** | 인터넷을 거치지 않고 AWS 서비스에 사설 연결하는 기능 |
 | **VPC Peering** | VPC 간 직접 연결 |
 | **Private Access** | 인터넷 없이 GCP 내부에서 연결하는 방식 |
 | **Synchronous** | 작업을 순차적으로 처리 — 앞 작업 완료 후 다음 진행 |
@@ -35,8 +35,8 @@
 | **Application** | Amazon EKS + ELB | Pod로 요청 라우팅, 비즈니스 로직 처리 |
 | **Data** | Amazon RDS/Aurora, ElastiCache | 프라이빗 네트워크의 DB와 Redis |
 
-- DB와 Redis는 PrivateLink 또는 VPC Peering을 통해 접근 — 인터넷 미노출
-- EKS Pod는 VPC 네트워킹을 통해 안전하게 연결
+- DB와 Redis는 프라이빗 서브넷에 두고 VPC 내부에서만 접근 — 다른 VPC에 있으면 VPC Peering이나 PrivateLink로 연결, 인터넷 미노출
+- EKS Pod는 VPC 내부 네트워크로 DB·Redis에 연결
 
 <br/>
 
@@ -76,12 +76,12 @@
 
 ### 비동기 처리 (Asynchronous)
 
-작업이 독립적으로 실행 — 완료를 기다리지 않고 프로그램 계속 진행.
+작업이 독립적으로 실행 — 완료를 기다리지 않고 프로그램이 계속 진행된다.
 
 | 특성 | 설명 |
 |------|------|
 | **Non-blocking** | 작업이 독립적으로 시작·완료 |
-| **동시 실행** | 여러 작업이 병렬로 처리 |
+| **동시 실행** | 여러 작업이 동시에 진행 (병렬 실행은 별개 개념) |
 | **복잡성** | Race Condition, Deadlock 위험 존재 |
 | **활용 사례** | API 요청, 파일 업로드, 장시간 I/O |
 

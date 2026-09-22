@@ -1,6 +1,6 @@
 # AWS IAM & Assume Role
 
-> How to obtain temporary credentials via STS `sts:AssumeRole` to access cross-account and same-account resources, and how it differs from OIDC/SAML-based `sts:AssumeRoleWithWebIdentity`, written as interview Q&A.
+> How to obtain temporary credentials via STS `sts:AssumeRole` to access cross-account and same-account resources, and how it differs from OIDC-based `sts:AssumeRoleWithWebIdentity`, written as interview Q&A.
 
 ---
 
@@ -59,7 +59,7 @@ Alternatively, you can specify a specific role in Account A:
 ```
 
 - Attach EKS permissions to the role in Account B:
-  - Attach the required EKS policies, such as `AmazonEKSClusterPolicy` or custom permissions, to the role to manage EKS resources.
+  - Attach the EKS permissions needed to reach the cluster (e.g. a custom policy including `eks:DescribeCluster`). `AmazonEKSClusterPolicy` is for the EKS cluster service role and does not fit this use.
 
 #### Step 2: Create an IAM Policy in Account A
 
@@ -107,17 +107,17 @@ aws eks --region us-west-2 update-kubeconfig --name eks-cluster \
   --role-arn arn:aws:iam::111122223333:role/EKSAdminRole
 ```
 
-- This lets you use kubectl from Account A to manage the EKS cluster in Account B.
+- This lets you use kubectl from Account A to manage the EKS cluster in Account B. The role still needs an access entry (or an `aws-auth` mapping) in Account B's cluster before kubectl is allowed.
 
 ---
 
 ### Q1-3. What's the Difference Between `sts:AssumeRole` and `sts:AssumeRoleWithWebIdentity`?
 
-> One-line answer: **`AssumeRole` uses AWS IAM credentials for cross-account access within AWS; `AssumeRoleWithWebIdentity` uses an OIDC/SAML federated token to authenticate external identities like GitHub Actions or Kubernetes SAs without long-term keys.**
+> One-line answer: **`AssumeRole` uses AWS IAM credentials for cross-account access within AWS; `AssumeRoleWithWebIdentity` uses an OIDC federated token to authenticate external identities like GitHub Actions or Kubernetes SAs without long-term keys.**
 
-`sts:AssumeRoleWithWebIdentity` is used to temporarily acquire a role based on a federated identity from an external provider (OIDC or SAML) such as Google, GitHub Actions, AWS Cognito, or an OIDC-compatible identity provider.
+`sts:AssumeRoleWithWebIdentity` is used to temporarily acquire a role based on a federated identity from an external provider (OIDC) such as Google, GitHub Actions, AWS Cognito, or an OIDC-compatible identity provider. SAML assertions use the separate `sts:AssumeRoleWithSAML` API.
 
-- **Authentication method**: Requires an OIDC token or SAML assertion instead of AWS IAM credentials.
+- **Authentication method**: Requires an OIDC token instead of AWS IAM credentials.
 - **Key use cases**: CI/CD systems such as GitHub Actions, Kubernetes service accounts, AWS Cognito, or external identity providers.
 - Enables secure, short-term access to AWS resources without long-term IAM credentials.
 - An OIDC provider issues an OIDC token to a user or service, which is included in the `AssumeRoleWithWebIdentity` API call to access AWS resources.
@@ -125,7 +125,7 @@ aws eks --region us-west-2 update-kubeconfig --name eks-cluster \
 
 | Features                      | `sts:AssumeRole`                          | `sts:AssumeRoleWithWebIdentity`                 |
 |-------------------------------|-------------------------------------------|-------------------------------------------------|
-| **Authentication Method**     | AWS IAM Credentials (Access Key and Secret Key) | OIDC token or SAML assertion                   |
+| **Authentication Method**     | AWS IAM Credentials (Access Key and Secret Key) | OIDC token                   |
 | **Use Case**                  | Cross-account access within AWS           | Integrated access from external providers       |
 | **Supported ID Types**        | AWS IAM entities (users, groups, roles)   | Federated ID (e.g., Google, GitHub, Cognito)    |
 | **CI/CD Integration**         | Rarely used                               | Frequently used in GitHub Actions, Kubernetes, etc. |
