@@ -732,11 +732,11 @@ sysctl -w net.ipv4.tcp_congestion_control=bbr
 **Problem:**
 ```
 TCP Window Size field: 16 bits → max 65,535 bytes
-High-speed network (1 Gbps, RTT 100ms):
-- BDP (Bandwidth-Delay Product) = 1Gbps * 100ms = 12.5 MB
+High-speed network (10 Gbps, RTT 100ms):
+- BDP (Bandwidth-Delay Product) = 10Gbps * 100ms = 125 MB
 - The default Window Size caps throughput
   Throughput = Window Size / RTT = 65KB / 0.1s = 650 KB/s
-  → only ~5 Mbps used on a 1 Gbps link
+  → only ~5 Mbps used on a 10 Gbps link
 ```
 
 **Solution: Window Scale Option**
@@ -752,6 +752,7 @@ Actual Window Size = (TCP Header Window) << (Shift Count)
 e.g.: Header Window = 65,535
     Shift Count = 7
     Actual Window = 65,535 * 128 = 8,388,480 bytes (8 MB)
+    → filling a 125 MB BDP needs Shift Count >= 11 (65,535 * 2^11 ≈ 128 MB)
 ```
 
 **Checking Window Scaling:**
@@ -772,12 +773,12 @@ tcp.window_size_scalefactor
 **Practical Settings (Linux):**
 ```bash
 # TCP receive buffer size
-sysctl -w net.ipv4.tcp_rmem='4096 87380 6291456'
-            # min   default   max (6 MB)
+sysctl -w net.ipv4.tcp_rmem='4096 87380 134217728'
+            # min   default   max (128 MB, >= BDP 125 MB)
 
 # TCP send buffer size
-sysctl -w net.ipv4.tcp_wmem='4096 16384 4194304'
-            # min   default   max (4 MB)
+sysctl -w net.ipv4.tcp_wmem='4096 16384 134217728'
+            # min   default   max (128 MB, >= BDP 125 MB)
 
 # Enable Window Scaling (default 1)
 sysctl -w net.ipv4.tcp_window_scaling=1
@@ -790,7 +791,7 @@ sysctl -w net.ipv4.tcp_timestamps=1
 
 # Throughput calculation
 # BDP = Bandwidth * RTT
-# 1 Gbps * 100ms = 125 MB/s * 0.1s = 12.5 MB
+# 10 Gbps * 100ms = 1.25 GB/s * 0.1s = 125 MB
 # Window Size >= BDP
 ```
 

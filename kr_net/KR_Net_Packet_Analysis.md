@@ -750,6 +750,7 @@ TCP SYN 패킷에 포함:
 예: Header Window = 65,535
     Shift Count = 7
     Actual Window = 65,535 * 128 = 8,388,480 bytes (8 MB)
+    → BDP 125 MB를 채우려면 Shift Count 11 이상 필요 (65,535 * 2^11 ≈ 128 MB)
 ```
 
 **Window Scaling 확인:**
