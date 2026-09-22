@@ -9,7 +9,7 @@
 | Term | Description |
 |------|-------------|
 | **DNS** | Distributed hierarchical system that resolves domain names to IP addresses |
-| **Root DNS** | Top-level DNS servers (13 clusters worldwide) |
+| **Root DNS** | Top-level DNS servers (13 root server identities A–M, distributed worldwide via Anycast) |
 | **TLD DNS** | Manages top-level domains like .com, .net, .kr |
 | **Authoritative DNS** | Holds the actual IP address for a domain |
 | **Recursive DNS** | Performs the full lookup on behalf of the client; holds cache |
@@ -76,7 +76,7 @@ Cache hit = IP returned in 1 RTT.
 
 ### CNAME Restriction
 
-- Cannot use CNAME on root domain (`example.com`) — conflicts with other records
+- Cannot use CNAME on the apex domain (`example.com`) — conflicts with other records
 - Only valid on subdomains (`www.example.com`)
 
 <br/>

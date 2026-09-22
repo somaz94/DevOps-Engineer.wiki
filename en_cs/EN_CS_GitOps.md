@@ -15,7 +15,7 @@
 | **ArgoCD** | Kubernetes-native GitOps CD tool |
 | **Flux** | CNCF Graduated GitOps tool |
 | **Sync** | Applying Git state to the cluster |
-| **Self-heal** | Auto-restoring Git state when manual changes are detected |
+| **Self-healing** | Auto-restoring Git state when manual changes are detected |
 
 <br/>
 

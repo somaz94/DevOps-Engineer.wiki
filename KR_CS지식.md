@@ -130,7 +130,7 @@
 
 ---
 
-### Q6: StatefulSet과 Stateless 애플리케이션
+### Q6: Stateful 애플리케이션(StatefulSet)과 Stateless 애플리케이션
 
 Stateless는 Deployment로 관리하며 Pod가 상호 교환 가능하다. Stateful은 StatefulSet으로 관리하며 Pod마다 고유 ID(mysql-0, mysql-1)와 전용 PVC를 보유한다. Headless Service(`clusterIP: None`)로 Pod IP를 직접 반환하여 Master/Slave 구분이 가능하고, Pod 재시작 후에도 DNS 이름이 유지된다.
 

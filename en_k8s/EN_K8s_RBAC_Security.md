@@ -96,7 +96,7 @@ roleRef:
 
 Kubernetes secrets are utilized to securely store sensitive data like passwords, API keys, tokens, or certificates within a Kubernetes cluster. They aid in isolating sensitive information from application code and configuration files. Secrets can be mounted as files or environment variables for use by pods and containers in your cluster.
 
-The resources that can be stored as Kubernetes Secrets include:
+Kubernetes Secret types:
 
 - Opaque Secrets
 - Service account token Secrets
@@ -104,7 +104,7 @@ The resources that can be stored as Kubernetes Secrets include:
 - Basic authentication Secret
 - SSH authentication secrets
 - TLS secrets
-- External Secrets
+- External Secrets (not a built-in type; created by External Secrets Operator syncing from an external store)
 
 #### Reference
 
@@ -312,7 +312,7 @@ IRSA is a mechanism that lets a Pod use an IAM Role when accessing AWS resources
 
 Advantages: finer-grained permission control than a Node IAM Role, per-Pod permission separation, and stronger security.
 
-It can be automated with eksctl or Terraform, and is essential for S3, DynamoDB, and RDS access.
+It can be automated with eksctl or Terraform, and is mainly used to scope S3, DynamoDB, and RDS permissions per Pod.
 
 
 ### Q39. What is the strategy for integrating container security scanning with Admission Controllers?

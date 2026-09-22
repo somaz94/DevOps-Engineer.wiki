@@ -483,14 +483,14 @@ sudo tcpdump -i eth0 -nn 'tcp[tcpflags] == tcp-syn' | \
 
 **Attack Confirmation:**
 ```bash
-# 반쯤 열린 연결 수 확인
+# Count half-open (SYN_RECV) connections
 netstat -an | grep SYN_RECV | wc -l
 12345  ← 비정상 (정상 < 100)
 
 # SYN Cookie 활성화 (임시 방어)
 sysctl -w net.ipv4.tcp_syncookies=1
 
-# 연결 타임아웃 단축
+# Fewer SYN-ACK retries (clears half-open connections faster)
 sysctl -w net.ipv4.tcp_synack_retries=1
 
 # iptables Rate Limiting
@@ -577,7 +577,7 @@ tcpdump -i eth0 ether host aa:bb:cc:dd:ee:ff
 # VLAN 태그
 tcpdump -i eth0 'vlan and host 192.168.1.10'
 
-# 큰 패킷 (1400 bytes 이상)
+# Large packets (over 1400 bytes)
 tcpdump -i eth0 'ip[2:2] > 1400'
 
 # ICMP Redirect
@@ -696,13 +696,13 @@ Round 15:
 **1. Reno (Classic):**
 ```
 - Fast Retransmit: 3 Duplicate ACK → 즉시 재전송
-- Fast Recovery: cwnd를 절반으로 줄이고 Congestion Avoidance
+- Fast Recovery: halve cwnd, then switch to Congestion Avoidance
 - Timeout: cwnd = 1, Slow Start 재시작
 ```
 
 **2. Cubic (Linux default):**
 ```
-- Window 증가가 Cubic 함수 따름
+- Window growth follows a cubic function
 - Loss 발생 지점(Wmax)을 기억
 - Wmax 근처에서 신중하게 증가
 - 고속 네트워크(Long Fat Network)에 최적화
@@ -897,7 +897,7 @@ tcpdump 'not port 22'
 ```bash
 # SYN 패킷만
 tcpdump 'tcp[tcpflags] & tcp-syn != 0'
-tcpdump 'tcp[13] & 2 != 0'  # 동일 (13번째 바이트, bit 1)
+tcpdump 'tcp[13] & 2 != 0'  # same (byte offset 13, bit 1)
 
 # SYN-ACK
 tcpdump 'tcp[tcpflags] & (tcp-syn|tcp-ack) == (tcp-syn|tcp-ack)'
@@ -950,7 +950,7 @@ tcpdump -A 'tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x47455420'
 tcpdump -A 'tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x504f5354'
                                             # "POST"
 
-# HTTP 응답 200
+# HTTP response (any status code, matches "HTTP")
 tcpdump -A 'tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x48545450'
                                             # "HTTP"
 

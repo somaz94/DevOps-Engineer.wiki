@@ -14,7 +14,7 @@
 | **IPC** | Inter-Process Communication — mechanisms for processes to communicate |
 | **Context Switching** | CPU switching between running processes or threads |
 | **Race Condition** | Non-deterministic result when threads concurrently access shared data |
-| **Deadlock** | Two threads waiting on each other's lock indefinitely |
+| **Deadlock** | Two or more threads waiting on each other's lock indefinitely |
 | **Mutex** | Mutual exclusion lock — only one thread enters the critical section at a time |
 
 <br/>

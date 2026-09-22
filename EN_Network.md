@@ -12,7 +12,7 @@ A summary of networking concepts for DevOps engineers. Click each link for full 
 - **HTTPS**: Encrypted HTTP using SSL/TLS
 - **TLS (Transport Layer Security)**: Successor to SSL — stronger encryption
 - **HTTP Methods**: GET(read), POST(create), PUT(full update), PATCH(partial update), DELETE(remove)
-- **Idempotent**: Same request sent multiple times yields the same result (GET, PUT, DELETE)
+- **Idempotency**: Same request sent multiple times yields the same result (GET, PUT, DELETE)
 - **HTTP Status Codes**: 2xx(success), 3xx(redirect), 4xx(client error), 5xx(server error)
 - **IPsec VPN**: Encrypts entire IP packets at OSI Layer 3
 - **SSL/TLS VPN**: Encrypts application data at OSI Layer 5-6 (web-based)

@@ -118,7 +118,7 @@ data:
 **4. Deploy NodeLocal DNSCache:**
 
 ```bash
-# Installs a DNS cache on each node, converting UDP to eBPF
+# Per-node DNS cache; upstream queries go over TCP to avoid conntrack
 kubectl apply -f https://k8s.io/examples/admin/dns/nodelocaldns.yaml
 ```
 
