@@ -1,156 +1,760 @@
-# Network: DNS & Security
+# Network DNS & Security (Q13-Q18)
 
-### 7. What is DNS?
+<br/>
 
-DNS (Domain Name System) is a system used on the internet to convert host names (domain names) into actual IP addresses.
+### Q13. How Does DNS Resolution Work, and How Do Recursive and Iterative Queries Differ?
 
-#### Root DNS Server
+**Full DNS resolution flow:**
+```
+1. Client: "What is the IP address of www.example.com?"
+   ↓
+2. Check the local DNS cache (/etc/hosts, browser cache)
+   ↓ (cache miss)
+3. Recursive DNS server (ISP DNS, 8.8.8.8)
+   ↓
+4. Root DNS server → "The .com TLD DNS server is at 192.5.6.30"
+   ↓
+5. TLD DNS server → "The authoritative DNS for example.com is ns1.example.com"
+   ↓
+6. Authoritative DNS → "www.example.com is 93.184.216.34"
+   ↓
+7. Cache the response (valid for the TTL)
+   ↓
+8. Client: TCP connection (93.184.216.34:80)
+```
 
-The Root DNS Server is one of the most crucial DNS servers on the internet. These servers are distributed globally and act as the top-level DNS servers for all domain names on the internet, forming the foundation of the entire DNS system.
+**Recursive Query:**
+```
+Client → Recursive DNS: "Tell me the address of www.example.com"
+Recursive DNS: "Got it, I'll look everything up and give you the final answer"
 
-They manage root domain names, which are the highest-level domain names used on the internet. Root domain names are denoted by a period (.) and, for example, the root domain name for `www.aaa.com` is `.com`.
+Recursive DNS → Root
+Recursive DNS → TLD
+Recursive DNS → Authoritative
+Recursive DNS → Client: "It's 93.184.216.34!"
+```
+- The client sends only one request
+- The recursive DNS server does all the work
+- ISP DNS and public DNS (8.8.8.8, 1.1.1.1) work this way
 
-Root DNS Servers know the IP addresses of TLD DNS Servers. So, when a user queries a domain name like `www.aaa.com`, it first asks the Root DNS Server for the location of that domain's TLD DNS Server. The Root DNS Server then returns the IP address of the TLD DNS Server, and the user's DNS query is forwarded to that TLD DNS Server.
+**Iterative Query:**
+```
+Client → Root DNS: "What is the address of www.example.com?"
+Root DNS → Client: "Don't know, ask the .com TLD at 192.5.6.30"
 
-In essence, the Root DNS Server is the starting point for all DNS servers on the internet and plays a crucial role in the entire DNS system. These servers are distributed worldwide and managed by ICANN (Internet Corporation for Assigned Names and Numbers).
+Client → TLD DNS: "What is the address of www.example.com?"
+TLD DNS → Client: "Don't know, ask ns1.example.com (203.0.113.1)"
 
-#### TLD DNS Server (Top-Level Domain)
+Client → Authoritative DNS: "What is the address of www.example.com?"
+Authoritative DNS → Client: "It's 93.184.216.34!"
+```
+- The client sends several requests
+- Each DNS server only returns a referral
+- Used by the recursive DNS server when it queries Root/TLD
 
-TLD DNS Servers manage the top-level domain names (TLDs) used on the internet, like `.com, .org, .edu`. They process DNS queries for each domain name.
+**In practice:**
+```
+End User → Recursive DNS: Recursive Query
+Recursive DNS → Root/TLD/Authoritative: Iterative Query
+```
 
-These servers manage the IP addresses and other DNS record information for each TLD. For instance, the TLD DNS Server for `.com` domain names processes all DNS queries for `.com` domains. The primary purpose of these queries is to find the IP address associated with a domain name.
+<br/>
 
-TLD DNS Servers also collaborate with domain name registrars to update information about domain names under their TLD. They receive DNS queries from Root DNS Servers, which know their IP addresses and forward queries for domain names under their management. Thus, TLD DNS Servers play a vital role in processing DNS queries for all domain names on the internet. They are distributed globally and managed by domain name registrars and ICANN.
+### Q14. How Does DNS Cache Poisoning Work, and How Does DNSSEC Prevent It?
 
-#### Second-Level DNS Server (Authoritative DNS Server)
+**DNS Cache Poisoning (Kaminsky Attack):**
+```
+Normal flow:
+Client → Recursive DNS: "What is bank.com?"
+Recursive DNS → Authoritative DNS
+Authoritative DNS → Recursive DNS: "1.2.3.4"
 
-Second-Level DNS is a critical component of DNS, providing IP address information for specific domain names.
+Attack flow:
+Attacker: floods the recursive DNS with queries (xyz123.bank.com)
+Attacker: sends forged responses (bank.com → Attacker IP)
+Recursive DNS: the forged response arrives first → cache poisoned
+→ Every user is sent to the attacker's site (phishing)
+```
 
-Typically, these servers refer to the nameservers of domain/hosting companies and serve as the ultimate responders for information about a domain. For example, if there is a DNS server that knows the IP address for `aaa.com`, it acts as a Second-Level DNS Server.
+**Attack conditions:**
+- The DNS Query ID must match (16-bit, 65,536 possibilities)
+- The source port must match (defended by randomization)
+- While the TTL is still valid, that name is not re-queried (Kaminsky bypasses this with random subdomains)
 
-#### DNS Records
+**Defenses:**
 
-DNS records are data entries used in the Domain Name System (DNS) to map domain names to their associated IP addresses. They contain information related to domain names and are used by servers performing DNS queries.
+**1. Source Port Randomization:**
+```
+Before: fixed port 53
+After: random port (10000~65535)
+→ Much harder to predict (16-bit * 16-bit = 2^32)
+```
 
-There are various types of DNS records. Here are some common examples:
+**2. DNSSEC (DNS Security Extensions):**
 
-- **A Record**: Maps a domain name to an IP address.
-- **CNAME Record**: Maps a domain name to another domain name.
-- **MX Record**: Specifies the priority of mail servers associated with a domain name.
-- **NS Record**: Identifies the authoritative DNS servers for a domain name.
-- **TXT Record**: Contains text information associated with a domain name.
-- **SPF Record**: Used to verify email sending authority to prevent spam.
-- **SRV Record**: Identifies the location of specific services provided by a DNS server.
-- **AAAA Record**: Maps a domain name to an IPv6 address.
-- **SOA Record**: Provides basic settings for a domain name.
-- **PTR Record**: Maps an IP address back to a domain name, used primarily in reverse DNS queries, especially for email servers.
+**How DNSSEC works:**
+```
+Zone Signing:
+example.com Zone
+  ├─ RRSIG (Resource Record Signature)
+  ├─ DNSKEY (Public Key)
+  └─ DS (Delegation Signer) → registered with the parent TLD
 
----
+Validation:
+1. Client: "Request the www.example.com A record + RRSIG"
+2. Authoritative DNS: returns the A record + RRSIG
+3. Client: verifies the RRSIG with the DNSKEY
+4. Confirms the DNSKEY is trustworthy via the DS record
+5. Chain of trust: Root → TLD → example.com
+```
 
-### 8. Service Mesh vs API Gateway
+**DNSSEC record types:**
+- **RRSIG**: Digital signature (signed with the zone's private key)
+- **DNSKEY**: Public key
+- **DS (Delegation Signer)**: Hash of the child zone's DNSKEY (stored in the parent zone)
+- **NSEC/NSEC3**: Proof that a domain does not exist (NXDOMAIN validation)
 
-#### Service Mesh
+**DNSSEC limitations:**
+- No encryption; it only guarantees integrity and origin authentication (use DoH/DoT for encryption)
+- Complex to deploy
+- Zone walking is possible (mitigated by NSEC3)
 
-Service Mesh is an infrastructure layer for managing communication between services in distributed applications. In a microservices architecture, an application is composed of several small services that communicate with each other to form a cohesive application. Since this inter-service communication happens over a network, an infrastructure to manage it is necessary.
+**3. DNS over HTTPS (DoH) / DNS over TLS (DoT):**
+```
+DoH: encrypts DNS queries over HTTPS (port 443)
+DoT: encrypts DNS queries over TLS (port 853)
+→ Prevents DNS sniffing by the ISP
+```
 
-Service Mesh abstracts and manages the communication between these services, essentially aiding in managing the network infrastructure for inter-service communication. It offers functionalities like distributed tracing, security, logging, and load balancing, which help in handling communication between services safely and efficiently.
+<br/>
 
-Implementation of Service Mesh often uses the sidecar pattern, deploying a sidecar container on each service instance and managing communication through it. This container typically consists of a proxy or agent provided by the Service Mesh solution. Popular Service Mesh solutions in Kubernetes environments include Istio and Linkerd.
+### Q15. What Are the DNS Load Balancing Techniques, and How Does GeoDNS Work?
 
-##### Key Features of Service Mesh
+**DNS Round Robin:**
+```
+DNS Query: www.example.com
 
-- **Distributed Tracing**: Facilitates rapid response to issues by tracking and analyzing communication between services.
-- **Security**: Enhances security through traffic encryption, authentication, authorization, and access control.
-- **Logging**: Logs details of inter-service communication for troubleshooting.
-- **Load Balancing**: Distributes traffic among multiple service instances, ensuring stable service delivery.
+Response:
+www.example.com  300  IN  A  1.2.3.4
+www.example.com  300  IN  A  1.2.3.5
+www.example.com  300  IN  A  1.2.3.6
 
-Major Service Mesh solutions include Istio, Linkerd, and Consul, which simplify the implementation and operation of a Service Mesh.
+→ The client picks the first IP (the order rotates)
+```
 
-#### API Gateway
+**Pros:**
+- Simple to implement
+- No extra cost
 
-API Gateway serves as a single point of entry in a microservices architecture, exposing multiple backend services as one API. When clients send HTTP requests to the API Gateway, it invokes internal services, processes the results, and returns them to the clients.
+**Cons:**
+- No health checks (failed servers are still returned)
+- Client-side caching skews the distribution
+- Traffic cannot be shifted until the TTL expires
 
-##### Main Features of API Gateway
+**Weighted Round Robin (AWS Route 53):**
+```
+www.example.com  A  1.2.3.4  Weight=70
+www.example.com  A  1.2.3.5  Weight=30
 
-- **Authentication and Authorization**: Verifies client requests and performs user authentication and authorization checks, ensuring secure API access.
-- **Load Balancing**: Distributes requests across multiple services, improving service availability and load distribution.
-- **Caching**: Utilizes cache for repetitive requests, reducing the load on backend services.
-- **Logging and Monitoring**: Records and monitors client requests and service responses, enabling quick response to issues.
-- **API Management**: Manages APIs and their versions, allowing deployment of new API versions or removal of old ones.
+→ Traffic split 70:30
+→ Enables Blue-Green and Canary deployments
+```
 
-API Gateway is an essential component in microservices architecture, offering various functionalities and flexibility for efficient application management and operation.
+**GeoDNS (Geo-Location Routing):**
+```
+Query from Korea:
+www.example.com → Seoul Region (ap-northeast-2)
 
-#### Differences between Service Mesh and API Gateway
+Query from USA:
+www.example.com → Virginia Region (us-east-1)
 
-**API Gateway** and **Service Mesh** are both tools for managing communication in distributed applications but differ in their purpose and methods of implementation.
+Query from Europe:
+www.example.com → Ireland Region (eu-west-1)
+```
 
-**API Gateway** acts as a server that mediates communication between clients and backend services. Clients send requests to the backend services via the **API Gateway**, which performs necessary authentication, authorization, and logging before forwarding these requests. **API Gateway** provides a unified entry point, simplifying client-to-backend communication and enhancing security and monitoring.
+**How it works:**
+```
+1. The DNS server looks up the client IP in a GeoIP database
+2. Extracts the country/continent
+3. Returns the IP of the nearest region
+4. Lower latency + regulatory compliance (GDPR)
+```
 
-Conversely, **Service Mesh** manages communication between services within distributed applications. Each service instance has a sidecar container to facilitate inter-service communication. **Service Mesh** offers functionalities like distributed tracing, security, logging, and load balancing to ensure safe and efficient communication between services.
+**Latency-Based Routing (AWS Route 53):**
+```
+Measures actual network latency
+→ Returns the endpoint with the lowest latency
 
-Thus, **API Gateway** mediates communication between clients and backend services, managing and protecting externally accessed services. In contrast, **Service Mesh** handles communication within distributed applications, safeguarding and stabilizing the operation of these applications.
+us-east-1: 150ms
+ap-northeast-2: 50ms
+→ Returns the Seoul IP (more accurate than GeoDNS)
+```
 
----
-### 12. IPsec vs SSL/TLS
+**Failover Routing:**
+```
+Primary: Health Check OK → return Primary IP
+Primary: Health Check Failed → return Secondary IP
 
-**IPsec (Internet Protocol Security)** and **SSL (Secure Socket Layer)** along with its successor, TLS (Transport Layer Security), are protocols used for securing network communications. Both provide data integrity, confidentiality, and authentication over the Internet, but they operate at different layers of the network stack.
+Health Check:
+- HTTP/HTTPS endpoint status check (200 OK)
+- TCP connection check
+- String matching (response body validation)
+- CloudWatch Alarm integration
+```
 
-#### IPsec
+**Multi-Value Answer:**
+```
+Returns up to 8 IPs that passed the health check
+www.example.com  A  1.2.3.4 (Healthy)
+www.example.com  A  1.2.3.5 (Healthy)
+www.example.com  A  1.2.3.6 (Unhealthy) → excluded
 
-- **Function**: Suite of protocols for securing Internet Protocol (IP) communications by authenticating and encrypting each IP packet of a communication session.
-- **Layer**: Operates at the network layer, capable of securing all traffic that passes through it.
-- **Modes**: Includes transport mode (encrypts only the payload of each packet) and tunnel mode (encrypts the entire packet).
-- **Use Cases**: Particularly useful for setting up Virtual Private Networks (VPNs) across untrusted networks like the internet.
+→ On retry, the client picks another IP
+```
 
-#### SSL/TLS
+**Real-world configuration example (Route 53):**
+```
+1. GeoDNS: separate regions per continent
+2. Latency-Based: pick the region with the lowest latency for each user
+3. Weighted: Blue-Green deployment (90:10 → 50:50 → 0:100)
+4. Failover: automatic switchover to the DR (Disaster Recovery) site
+```
 
-- **Function**: Protocols for securing connections between networked computers, widely used for secure communication over the internet.
-- **Layer**: Operates at the session layer, securing specific applications that are designed to utilize SSL/TLS.
-- **Features**: Uses encryption algorithms to encrypt data before transmission and uses certificates for authentication.
-- **Use Cases**: Commonly used to secure credit card transactions, data transfers, and logins on websites.
+<br/>
 
-#### Differences
+### Q16. How Do You Optimize Reverse Proxy Performance, and What Caching Strategies Apply?
 
-- **Operational Layer**:
-  - IPsec operates at the network layer.
-  - SSL/TLS operates at the session layer.
-- **Certificate Management**:
-  - SSL/TLS typically uses a hierarchy of trusted certificate authorities for endpoint authentication.
-  - IPsec can use certificates but often uses pre-shared keys or network-level authentication.
-- **Setup and Flexibility**:
-  - SSL/TLS is generally easier to set up per application.
-  - IPsec requires more comprehensive setup as it integrates into the network infrastructure.
-- **Usage Scenarios**:
-  - IPsec is favored for VPNs that secure all network traffic.
-  - SSL/TLS is preferred for securing specific applications, particularly for web security over HTTPS.
+**Nginx reverse proxy optimization:**
 
-| Feature          | IPsec                         | SSL/TLS                             |
-| ---------------- | ----------------------------- | ----------------------------------- |
-| Layer            | Network (IP layer)            | Session (Application)               |
-| Security         | Encrypts entire packet        | Encrypts session data               |
-| Usage            | VPNs, site-to-site            | Web browsers, specific applications |
-| Authentication   | Certificates, pre-shared keys | Certificates, often from a CA       |
-| Configuration    | Complex, network-level        | Simpler, application-specific       |
-| Encryption Modes | Transport and Tunnel          | Secure channel per session          |
+**1. Connection Pooling (Upstream Keepalive):**
+```nginx
+upstream backend {
+    server backend1.example.com:8080;
+    server backend2.example.com:8080;
+    
+    keepalive 32;  # keep up to 32 idle connections per worker
+    keepalive_requests 100;  # serve 100 requests per connection
+    keepalive_timeout 60s;  # close after 60s idle
+}
 
-#### IPsec VPN vs SSL/TLS VPN
+server {
+    location / {
+        proxy_pass http://backend;
+        proxy_http_version 1.1;  # HTTP/1.1 required
+        proxy_set_header Connection "";  # clear the Connection header
+    }
+}
+```
+→ Removes TCP handshake overhead (skips the 3-way handshake)
 
-| Characteristics       | IPsec VPN                                                                                                                         | SSL/TLS VPN                                                                                                          |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Definition**        | Protocol suite that protects Internet protocol communications by encrypting and authenticating all IP packets (TCP/UDP supported) | Protocol that encrypts and protects the connection, encrypting only the data portion (TCP/UDP supported)             |
-| **Encryption**        | Works at the network layer, encrypting all traffic at the IP level and is ideal for full network encryption                       | Operates at the session layer and encrypts at the application level to secure specific applications or services      |
-| **Protocol**          | IP                                                                                                                                | TCP                                                                                                                  |
-| **Tier**              | Works at the network layer of the OSI model (3 Layer)                                                                             | Works at the session layer of the OSI model (6 Layer)                                                                |
-| **Ease of Use**       | More complex to set up and manage. Works at network level and requires more comprehensive configuration                           | Easy to use and implement through your browser for standard secure web browsing                                      |
-| **Certification**     | Can use certificates, pre-shared keys, or other forms of network-level authentication                                             | Primarily uses certificates and keys managed by a trusted certification authority                                    |
-| **Distribution**      | Best for full network access, site-to-site VPNs, or entire subnets requiring secure access                                        | Ideal for remote access to individual applications or services via the Internet                                      |
-| **Flexibility**       | Provides strong security features with less flexibility in client settings                                                        | More flexible for web-based access and can be used without installing client software using Web SSL VPN              |
-| **Typical Use Cases** | Preferred for securing site-to-site connections, often used in corporate environments                                             | Commonly used to secure connections to web applications, SaaS products, and other web-based resources                |
-| **Security**          | Offers strong security at the cost of complexity, covering all data transmitted over the network                                  | Provides good security and is easy to set up and manage over an Internet connection, especially for temporary access |
-| **Features**          | Requires 2 server devices, requires software installation, can be used as if connected directly to a private network              | Requires 1 server device, uses only a web browser, connects through SSL portal                                       |
+**2. HTTP/2 to HTTP/1.1 Conversion:**
+```nginx
+server {
+    listen 443 ssl http2;  # clients use HTTP/2
+    
+    location / {
+        proxy_pass http://backend;  # backend uses HTTP/1.1
+        proxy_http_version 1.1;
+    }
+}
+```
+→ Clients get multiplexing benefits while the backend stays compatible
 
----
+**3. Gzip Compression:**
+```nginx
+gzip on;
+gzip_vary on;
+gzip_min_length 1024;  # compress only responses of 1KB or more
+gzip_comp_level 6;  # compression level (1~9, higher uses more CPU)
+gzip_types text/plain text/css application/json application/javascript;
+gzip_proxied any;  # compress proxied responses too
+```
+→ 70~80% bandwidth savings (text-based content)
 
-## Reference
+**4. Caching strategies:**
+
+**Static Content Caching:**
+```nginx
+proxy_cache_path /var/cache/nginx 
+    levels=1:2 
+    keys_zone=static_cache:10m 
+    max_size=1g 
+    inactive=60m;
+
+server {
+    location ~* \.(jpg|jpeg|png|gif|css|js)$ {
+        proxy_cache static_cache;
+        proxy_cache_valid 200 1h;
+        proxy_cache_valid 404 1m;
+        proxy_cache_key $scheme$proxy_host$request_uri;
+        add_header X-Cache-Status $upstream_cache_status;
+    }
+}
+```
+
+**Cache Bypass:**
+```nginx
+location / {
+    proxy_cache static_cache;
+    proxy_cache_bypass $http_pragma $http_authorization;
+    proxy_no_cache $cookie_nocache;
+    
+    # admins bypass the cache
+    if ($http_user_agent ~* "AdminBot") {
+        set $bypass 1;
+    }
+    proxy_cache_bypass $bypass;
+}
+```
+
+**Microcaching (Dynamic Content):**
+```nginx
+location / {
+    proxy_cache dynamic_cache;
+    proxy_cache_valid 200 1s;  # cache for only 1 second
+    proxy_cache_lock on;  # on concurrent requests, forward only one upstream
+    proxy_cache_lock_timeout 5s;
+    proxy_cache_use_stale updating;  # serve stale cache while refreshing
+}
+```
+→ Prevents the thundering herd problem (a burst of concurrent requests)
+
+**5. Advanced load balancing:**
+
+**Least Connections:**
+```nginx
+upstream backend {
+    least_conn;  # pick the server with the fewest connections
+    server backend1.example.com;
+    server backend2.example.com;
+}
+```
+
+**IP Hash (Session Affinity):**
+```nginx
+upstream backend {
+    ip_hash;  # hash on the client IP
+    server backend1.example.com;
+    server backend2.example.com;
+}
+```
+
+**Health Check (Nginx Plus):**
+```nginx
+upstream backend {
+    server backend1.example.com;
+    server backend2.example.com;
+    
+    health_check interval=5s fails=3 passes=2;
+    # check every 5s, remove after 3 failures, restore after 2 successes
+}
+```
+
+**6. Rate Limiting:**
+```nginx
+limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/s;
+
+location /api/ {
+    limit_req zone=api_limit burst=20 nodelay;
+    # 10 requests per second, burst of up to 20 allowed
+    
+    error_page 429 /rate_limit.html;
+}
+```
+
+**7. SSL Termination:**
+```nginx
+server {
+    listen 443 ssl http2;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 10m;
+    ssl_stapling on;
+    ssl_stapling_verify on;
+    
+    location / {
+        proxy_pass http://backend;  # backend uses HTTP
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+```
+→ SSL offloading reduces backend CPU load
+
+<br/>
+
+### Q17. How Does Service Mesh Traffic Management Work, and What Is the Circuit Breaker Pattern?
+
+**Istio Traffic Management:**
+
+**1. Virtual Service (routing rules):**
+```yaml
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: reviews
+spec:
+  hosts:
+  - reviews
+  http:
+  - match:
+    - headers:
+        end-user:
+          exact: jason
+    route:
+    - destination:
+        host: reviews
+        subset: v2  # user jason goes to v2
+  - route:
+    - destination:
+        host: reviews
+        subset: v1
+      weight: 90  # 90% → v1
+    - destination:
+        host: reviews
+        subset: v2
+      weight: 10  # 10% → v2 (Canary)
+```
+
+**2. Destination Rule (subset definitions):**
+```yaml
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: reviews
+spec:
+  host: reviews
+  trafficPolicy:
+    connectionPool:
+      tcp:
+        maxConnections: 100
+      http:
+        http1MaxPendingRequests: 50
+        http2MaxRequests: 100
+        maxRequestsPerConnection: 2
+    loadBalancer:
+      consistentHash:
+        httpCookie:
+          name: user
+          ttl: 0s  # Session Affinity
+  subsets:
+  - name: v1
+    labels:
+      version: v1
+  - name: v2
+    labels:
+      version: v2
+```
+
+**3. Circuit Breaker pattern:**
+
+**How it works:**
+```
+Closed (healthy) → Open (failure detected) → Half-Open (recovery attempt) → Closed
+
+Closed:
+  Requests handled normally
+  Error rate monitored
+
+Open:
+  Immediate failure response (Fail Fast)
+  Upstream calls blocked
+  Waits until the retry timer expires
+
+Half-Open:
+  Only some requests allowed
+  On success, switches to Closed
+  On failure, goes back to Open
+```
+
+**Istio Circuit Breaker configuration:**
+```yaml
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: reviews-cb
+spec:
+  host: reviews
+  trafficPolicy:
+    connectionPool:
+      tcp:
+        maxConnections: 100
+      http:
+        http1MaxPendingRequests: 1
+        http2MaxRequests: 100
+        maxRequestsPerConnection: 1
+    outlierDetection:  # Circuit Breaker
+      consecutive5xxErrors: 5  # after 5 consecutive 5xx failures
+      interval: 30s  # check every 30 seconds
+      baseEjectionTime: 30s  # eject for 30 seconds
+      maxEjectionPercent: 50  # eject at most 50% of Pods
+      minHealthPercent: 25  # keep at least 25% of Pods
+```
+
+**4. Retry & Timeout:**
+```yaml
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: ratings
+spec:
+  hosts:
+  - ratings
+  http:
+  - route:
+    - destination:
+        host: ratings
+    timeout: 5s  # overall timeout
+    retries:
+      attempts: 3  # up to 3 retries
+      perTryTimeout: 2s  # 2 seconds per attempt
+      retryOn: 5xx,reset,connect-failure,refused-stream
+```
+
+**5. Fault Injection (chaos engineering):**
+```yaml
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: ratings
+spec:
+  hosts:
+  - ratings
+  http:
+  - fault:
+      delay:
+        percentage:
+          value: 10  # for 10% of requests
+        fixedDelay: 5s  # inject a 5-second delay
+      abort:
+        percentage:
+          value: 10  # for 10% of requests
+        httpStatus: 500  # inject a 500 error
+    route:
+    - destination:
+        host: ratings
+```
+
+**6. mTLS (mutual TLS authentication):**
+```yaml
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: default
+spec:
+  mtls:
+    mode: STRICT  # enforce mTLS for all traffic
+```
+
+**Performance monitoring:**
+```
+Istio Metrics (Prometheus):
+- istio_requests_total: request count
+- istio_request_duration_milliseconds: latency
+- istio_request_bytes: request size
+- istio_response_bytes: response size
+
+Kiali Dashboard:
+- Service topology visualization
+- Traffic flow tracing
+- Circuit Breaker status monitoring
+```
+
+<br/>
+
+### Q18. How Do You Choose Between IPsec VPN and SSL/TLS VPN in Practice?
+
+**IPsec VPN (Site-to-Site):**
+
+**OSI layer:**
+```
+IPsec operates at OSI Layer 3 (the network layer)
+→ Encrypts at the IP packet level
+→ Transparently supports every upper-layer protocol (TCP/UDP, etc.)
+```
+
+**Architecture:**
+```
+On-Premise DC ← IPsec Tunnel → AWS VPC
+       ┌───────────┐            ┌───────────┐
+       │  Router   │──────────  VGW/TGW   │
+       │  (ASA)    │   IPsec    │  (AWS)    │
+       └───────────┘            └───────────┘
+         |                          |
+    Private Subnet            Private Subnet
+```
+
+**Configuration (AWS Site-to-Site VPN):**
+```
+1. Customer Gateway (CGW): on-premise public IP
+2. Virtual Private Gateway (VGW) or Transit Gateway
+3. Create the VPN Connection:
+   - IKEv2 (Internet Key Exchange)
+   - AES-256-GCM encryption
+   - SHA-256 hashing
+   - DH Group 14 or higher
+4. BGP routing (dynamic) or static routing
+5. Tunnel redundancy (HA)
+```
+
+**How IPsec works:**
+```
+Transport Mode:
+[IP Header | IPsec Header | Encrypted Payload]
+→ The IP header stays in plaintext; only the payload is encrypted
+→ Used for host-to-host communication
+
+Tunnel Mode:
+[New IP Header | IPsec Header | Encrypted [Original IP Header | Payload]]
+→ Encrypts the entire original IP packet, then encapsulates it in a new IP header
+→ Used for site-to-site VPNs (the most common case)
+```
+
+**Pros:**
+- **Network-level transparency**: Supports every protocol (TCP, UDP, ICMP, GRE, etc.)
+- **High performance**: Hardware acceleration available (ASA, Fortinet, etc.)
+- **Best for site-to-site**: Joins two networks as if they were one
+- **Routing integration**: Dynamic routing via BGP
+
+**Cons:**
+- **High configuration complexity**: Requires Phase 1/2 negotiation and matching cipher suites
+- **NAT traversal issues**: ESP packets are hard to handle behind NAT (solved by NAT-T)
+- **Client software required**: Remote users must install an IPsec client
+- **Harder to pass through firewalls**: UDP 500, 4500 and ESP (Protocol 50) must be allowed
+
+**SSL/TLS VPN (Remote Access):**
+
+**OSI layer:**
+```
+SSL/TLS operates at OSI Layers 5~6 (session ~ presentation layer)
+→ Encrypts application data
+→ TCP-based (uses port 443)
+→ Tunnels specific applications such as HTTP, RDP, SSH
+```
+
+**Architecture:**
+```
+Remote User (Laptop) ← SSL VPN → Corporate Network
+       ┌─────────┐                 ┌───────────┐
+       │ Browser │────HTTPS────────│ SSL VPN   │
+       │(443 Port)│                │ Gateway   │
+       └─────────┘                 └───────────┘
+                                        |
+                                   Internal Apps
+```
+
+**How SSL VPN works:**
+```
+1. The client connects to the SSL VPN Gateway over HTTPS (443)
+2. TLS handshake (certificate validation, session key exchange)
+3. Two modes:
+
+Portal Mode (Web-Based):
+- Access with just a web browser
+- Applications rendered with HTML5/JavaScript
+- RDP and SSH web clients provided
+- Limited functionality (file transfer, specific apps only)
+
+Tunnel Mode (Full VPN):
+- Lightweight client installed (OpenVPN, Pulse Secure)
+- Creates a virtual network adapter (tun0)
+- Tunnels all traffic or uses split tunneling
+- Experience similar to IPsec
+```
+
+**Configuration (OpenVPN):**
+```
+1. Create the CA certificate
+2. Issue the server certificate
+3. Issue client certificates
+4. OpenVPN server configuration:
+   proto tcp        # use TCP (firewall-friendly)
+   port 443         # HTTPS port (443)
+   dev tun          # tunnel interface
+   cipher AES-256-CBC
+   auth SHA256
+   comp-lzo         # compression
+5. Distribute client profiles (.ovpn)
+```
+
+**Pros:**
+- **Web-based access**: Works with just a browser (Portal Mode)
+- **NAT/firewall-friendly**: Passes through almost any firewall on HTTPS (443)
+- **Fine-grained access control**: URL-based, per-application permissions
+- **Simple setup**: Good user experience, connects in a few clicks
+- **Zero Trust integration**: Easy to pair with an Identity-Aware Proxy
+
+**Cons:**
+- **Application-level limits**: Portal Mode supports only some protocols (UDP limited)
+- **Performance overhead**: TLS handshake + TCP encapsulation (the TCP-over-TCP problem)
+- **Tunnel Mode limits**: Lower throughput than IPsec (software encryption)
+
+**Layer-by-layer summary:**
+```
+OSI layer view:
+
+IPsec (Layer 3 - Network):
+┌─────────────────────────────────┐
+│ Application (7)                 │
+│ Presentation (6)                │
+│ Session (5)                     │
+│ Transport (4) - TCP/UDP         │ ← all encrypted
+│ Network (3) - IP [IPsec runs]   │ ← IP packet encrypted
+│ Data Link (2)                   │
+│ Physical (1)                    │
+└─────────────────────────────────┘
+
+SSL/TLS (Layer 5-6 - Session/Presentation):
+┌─────────────────────────────────┐
+│ Application (7) - HTTPS         │ ← application data encrypted
+│ Presentation (6) [TLS runs]     │ ← SSL/TLS encryption
+│ Session (5) [TLS runs]          │ ← session management
+│ Transport (4) - TCP             │ ← TCP in plaintext (headers only)
+│ Network (3) - IP                │ ← IP in plaintext
+│ Data Link (2)                   │
+│ Physical (1)                    │
+└─────────────────────────────────┘
+```
+
+**Practical selection criteria:**
+
+| Requirement                | IPsec VPN            | SSL/TLS VPN          |
+|----------------------------|----------------------|----------------------|
+| Site-to-Site connection    | ✅ Best              | ❌ Not recommended   |
+| Remote users (BYOD)        | ❌ Complex           | ✅ Best              |
+| All-protocol support       | ✅ Supported         | ⚠️ Limited           |
+| NAT/Firewall traversal     | ⚠️ Needs NAT-T       | ✅ Easy (443)        |
+| Performance (Throughput)   | ✅ High              | ⚠️ Medium            |
+| Configuration complexity   | ⚠️ High              | ✅ Low               |
+| Access control granularity | ⚠️ IP-based          | ✅ App-level         |
+| Cost                       | ⚠️ Requires hardware | ✅ Software          |
+
+**Hybrid approach:**
+```
+IPsec VPN: HQ ↔ AWS (Site-to-Site)
+SSL VPN:   remote workers → AWS (Remote Access)
+
+AWS Client VPN (Managed SSL VPN):
+- Based on OpenVPN
+- Active Directory integration
+- Auto scaling
+- CloudWatch monitoring
+```
+
+**AWS Direct Connect + VPN:**
+```
+Primary:   Direct Connect (dedicated line, not encrypted)
+Secondary: IPsec VPN over Internet (backup, encrypted)
+
+→ High performance + high availability + security
+```
+
+> **💡 Term Explanation**: 
+> - For detailed explanations of the terms used in the DNS and security questions (Q13-Q18) — DNS Recursive/Iterative Query, DNSSEC, GeoDNS, Reverse Proxy Caching, Circuit Breaker, IPsec/SSL VPN, etc. —
+> - refer to the **[Consolidated Key Terms > DNS](EN_Network#dns-domain-name-system)**, **[Proxy & Load Balancing](EN_Network#proxy--load-balancing)**, and **[Packet Analysis & Security](EN_Network#packet-analysis--security)** sections.
+
+<br/>
+
+
+## References
 
 - [← Back to EN_Network](EN_Network)
