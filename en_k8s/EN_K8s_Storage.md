@@ -61,6 +61,7 @@ graph TD
     - `ReadWriteOnce`: Mountable as read-write by a single node.
     - `ReadOnlyMany`: Mountable as read-only by multiple nodes.
     - `ReadWriteMany`: Mountable as read-write by multiple nodes.
+    - `ReadWriteOncePod`: Mountable as read-write by a single Pod across the whole cluster (GA in 1.29).
 
 #### Persistent Volume Claims (PVC)
 
@@ -74,9 +75,9 @@ graph TD
 - **persistentVolumeReclaimPolicy**:
   - This field in the PV specifies the action on the volume post-release from the claim.
   - Policies:
-    - **Retain**: Default policy to keep the volume and preserve data after release.
+    - **Retain**: Default policy for manually created PVs; keeps the volume and preserves data after release.
     - **Delete**: For dynamically provisioned PVs, deletes the volume from the underlying storage upon PVC deletion.
-    - **Recycle**: Not recommended for dynamic provisioning. Used to clear the volume data for new claims.
+    - **Recycle**: Deprecated. Used to scrub the volume data so it could be reused by a new claim.
 
 ##### PV and PVC Lifecycle
 
@@ -107,7 +108,7 @@ CSI supports various volume types:
 
 - **Block Storage**: Basic block-level storage, used mainly in performance-critical applications.
 - **File Storage**: Shared or dedicated file access, often in shared storage systems.
-- **Object Storage**: Stores each object separately, used mainly for unstructured data.
+- **Object Storage**: Stores each object separately, used mainly for unstructured data. Some CSI drivers (e.g., Mountpoint for Amazon S3) can mount it like a file system, but the standard for provisioning buckets is the separate COSI (Container Object Storage Interface).
 
 ##### Volume Types Available in Pods
 
