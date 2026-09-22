@@ -157,11 +157,11 @@ spec:
 
 - `alb.ingress.kubernetes.io/actions.${action-name}`
   - Provides a way to configure load balancer listener rules, such as for redirection actions.
-  - The `serviceName` in the annotation must match the `serviceName` in the Ingress rule, and the `servicePort` must always be set to `use-annotation`.
+  - The annotation name must match `service.name` in the Ingress rule, and `port.name` must be set to `use-annotation`.
 
 - `alb.ingress.kubernetes.io/conditions.${conditions-name}`
   - Provides a way to specify routing conditions beyond the host/path conditions in the Ingress.
-  - The `serviceName` in the annotation must match the `serviceName` in the Ingress rule, and the `servicePort` must always be set to `use-annotation`.
+  - The annotation name must match `service.name` in the Ingress rule, and `port.name` must be set to `use-annotation`.
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -287,7 +287,6 @@ spec:
   - Specify the security group to connect to the load balancer.
   - If there is no corresponding annotation, the controller automatically creates a security group, connects the security group to the load balancer, and allows `listen-ports` access to `inbound-cidrs` and `security-group-prefix-lists`.
   - Additionally, the Node/Pod security group is modified to allow inbound traffic in this security group.
-  - In other words, if you want to apply the security group you created to Pods and Nodes, you can use it.
   - Example: `alb.ingress.kubernetes.io/security-groups: sg-xxxx, nameOfSg1, nameOfSg2`
 
 - `alb.ingress.kubernetes.io/manage-backend-security-group-rules`
