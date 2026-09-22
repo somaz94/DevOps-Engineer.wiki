@@ -115,16 +115,16 @@ Window Size: Receive buffer size (Flow Control)
 
 **Actual Packet Analysis (tcpdump):**
 ```bash
-# HTTP GET 요청 캡처
+# Capture HTTP GET requests
 sudo tcpdump -i eth0 -nn -X 'tcp port 80 and host example.com'
 
-출력:
+Output:
 14:30:15.123456 IP 192.168.1.10.54321 > 93.184.216.34.80: Flags [S], seq 1234567890
         0x0000:  4500 003c 1c46 4000 4006 b1e6 c0a8 010a  E..<.F@.@.......
         0x0010:  5db8 d822 d431 0050 499d 162a 0000 0000  ]..".1.PI..*....
         0x0020:  a002 7210 e32d 0000 0204 05b4 0402 080a  ..r..-..........
         
-분석:
+Analysis:
 0x4500: Version=4, IHL=5, TOS=00
 0x003c: Total Length = 60 bytes
 0x1c46: Identification
@@ -145,17 +145,17 @@ tcp.flags.syn==1 && tcp.flags.ack==0    # SYN
 tcp.flags.syn==1 && tcp.flags.ack==1    # SYN-ACK
 tcp.flags.syn==0 && tcp.flags.ack==1 && tcp.seq==1  # ACK
 
-HTTP 요청:
+HTTP requests:
 http.request.method == "GET"
 http.response.code == 200
 
-재전송 패킷:
+Retransmitted packets:
 tcp.analysis.retransmission
 
-느린 응답:
+Slow responses:
 tcp.time_delta > 0.1
 
-패킷 손실:
+Packet loss:
 tcp.analysis.lost_segment
 ```
 
@@ -232,19 +232,19 @@ DF Flag = 1 (fragmentation prohibited):
 
 **PMTUD Practice:**
 ```bash
-# Ping으로 MTU 테스트
+# Test MTU with ping
 ping -M do -s 1472 8.8.8.8
-# -M do: DF 플래그 설정
-# -s 1472: 1472 bytes 데이터 (1500 - 20 IP - 8 ICMP)
+# -M do: set the DF flag
+# -s 1472: 1472 bytes of data (1500 - 20 IP - 8 ICMP)
 
-성공: 1472 bytes 전송 가능 → MTU 1500
-실패: ICMP "Frag needed" → MTU < 1500
+Success: 1472 bytes fit → MTU 1500
+Failure: ICMP "Frag needed" → MTU < 1500
 
-# Binary Search로 Path MTU 찾기
-ping -M do -s 1400 8.8.8.8  # 성공
-ping -M do -s 1450 8.8.8.8  # 성공
-ping -M do -s 1470 8.8.8.8  # 실패
-ping -M do -s 1460 8.8.8.8  # 성공
+# Find the Path MTU by binary search
+ping -M do -s 1400 8.8.8.8  # success
+ping -M do -s 1450 8.8.8.8  # success
+ping -M do -s 1470 8.8.8.8  # failure
+ping -M do -s 1460 8.8.8.8  # success
 → Path MTU = 1488~1497 (1460~1469 + 20 IP + 8 ICMP); probe 1461~1469 to pin it down
 ```
 
@@ -267,18 +267,18 @@ Result: connection fails or is extremely slow
 
 **1. TCP MSS Clamping (recommended):**
 ```bash
-# iptables로 MSS 강제 조정
+# Clamp MSS with iptables
 iptables -A FORWARD -p tcp --tcp-flags SYN,RST SYN \
          -j TCPMSS --set-mss 1360
 
-# Cisco 라우터
+# Cisco router
 interface GigabitEthernet0/0
  ip tcp adjust-mss 1360
 
-원리:
-SYN 패킷의 MSS 옵션을 강제로 낮춤
-→ 양쪽 모두 작은 세그먼트 사용
-→ 단편화 발생 안 함
+How it works:
+Forcibly lowers the MSS option in SYN packets
+→ both sides use smaller segments
+→ no fragmentation occurs
 ```
 
 **2. Manual MTU Adjustment:**
@@ -289,7 +289,7 @@ ip link set dev eth0 mtu 1400
 # Windows
 netsh interface ipv4 set subinterface "Ethernet" mtu=1400
 
-# 영구 설정 (Linux /etc/network/interfaces)
+# Persistent setting (Linux /etc/network/interfaces)
 auto eth0
 iface eth0 inet dhcp
     mtu 1400
@@ -320,13 +320,13 @@ TCP MSS:          1450 - 20 - 20 = 1410
 
 **Monitoring:**
 ```bash
-# 단편화된 패킷 확인
+# Check for fragmented packets
 tcpdump -i eth0 'ip[6:2] & 0x3fff != 0'
 
-# Path MTU 확인 (Linux)
+# Check Path MTU (Linux)
 ip route get 8.8.8.8 | grep mtu
 
-# TCP MSS 확인 (Wireshark)
+# Check TCP MSS (Wireshark)
 tcp.options.mss
 ```
 
@@ -340,38 +340,38 @@ tcp.options.mss
 
 **tcpdump Capture:**
 ```bash
-# 80 포트 HTTP 트래픽 캡처, 타임스탬프 마이크로초 단위
+# Capture HTTP traffic on port 80 with microsecond timestamps
 sudo tcpdump -i eth0 -nn -tttt -s 65535 'tcp port 80' -w slow-web.pcap
 
-# 실시간 분석 (타임스탬프 포함)
+# Live analysis (with timestamps)
 sudo tcpdump -i eth0 -nn -tttt 'host example.com and tcp port 80'
 
-출력:
+Output:
 2024-01-15 14:30:00.123456 IP 192.168.1.10.54321 > 93.184.216.34.80: Flags [S]
 2024-01-15 14:30:00.323456 IP 93.184.216.34.80 > 192.168.1.10.54321: Flags [S.]
-                           ↑ 200ms 지연 (SYN-ACK)
+                           ↑ 200ms delay (SYN-ACK)
 2024-01-15 14:30:00.323789 IP 192.168.1.10.54321 > 93.184.216.34.80: Flags [.]
 2024-01-15 14:30:00.324567 IP 192.168.1.10.54321 > 93.184.216.34.80: ... HTTP GET
 2024-01-15 14:30:05.123456 IP 93.184.216.34.80 > 192.168.1.10.54321: ... HTTP 200
-                           ↑ 4.8초 지연 (서버 응답)
+                           ↑ 4.8s delay (server response)
 ```
 
 **Wireshark Analysis:**
 ```
 1. Statistics → Conversations → TCP
-   → Duration 4.8초, Bytes 확인
+   → check Duration 4.8s and Bytes
 
 2. Statistics → I/O Graph
-   → 시간대별 트래픽 시각화
-   → 응답 대기 구간 확인
+   → visualize traffic over time
+   → spot the response wait periods
 
 3. Display Filter:
    tcp.time_delta > 1.0
-   → 1초 이상 지연 패킷만 필터링
+   → show only packets delayed 1s or more
 
 4. Expert Info (Analyze → Expert Information)
-   → "TCP Window Full" 경고 확인
-   → 서버 윈도우 크기 부족 (수신 버퍼 작음)
+   → check for "TCP Window Full" warnings
+   → server window too small (small receive buffer)
 ```
 
 **Cause:** Insufficient server TCP Window Size (16KB)
@@ -388,7 +388,7 @@ sysctl -w net.ipv4.tcp_rmem='4096 87380 6291456'
 
 **tcpdump Capture:**
 ```bash
-# RTP 트래픽 캡처 (일반적으로 UDP 10000-20000 포트)
+# Capture RTP traffic (typically UDP ports 10000-20000)
 sudo tcpdump -i eth0 -nn -s 65535 'udp portrange 10000-20000' -w voip.pcap
 
 # Packet loss (by RTP sequence number, requires tshark)
@@ -398,44 +398,44 @@ tshark -r voip.pcap -d udp.port==10000,rtp -q -z rtp,streams
 **Wireshark Analysis:**
 ```
 1. Telephony → RTP → RTP Streams
-   → Packet Loss: 3.5% (정상 < 1%)
-   → Jitter: 50ms (정상 < 30ms)
+   → Packet Loss: 3.5% (normal < 1%)
+   → Jitter: 50ms (normal < 30ms)
 
 2. Display Filter:
    rtp
-   → RTP Sequence Number 확인
-   → 증가 패턴에서 누락 탐지
+   → check RTP Sequence Numbers
+   → detect gaps in the increasing sequence
 
 3. I/O Graph:
    Y Axis: SUM(rtp.timestamp)
-   → 균일하지 않은 패턴 = Jitter
+   → uneven pattern = Jitter
 
 4. Expert Info:
-   → "Out-of-Order" 경고 다수
+   → many "Out-of-Order" warnings
 ```
 
 **Additional Root-Cause Analysis:**
 ```bash
-# 네트워크 인터페이스 에러 확인
+# Check network interface errors
 ethtool -S eth0 | grep -E 'err|drop|fifo'
-rx_dropped: 12345  ← 수신 버퍼 오버플로우
-tx_errors: 678     ← 송신 에러
+rx_dropped: 12345  ← receive buffer overflow
+tx_errors: 678     ← transmit errors
 
-# 인터페이스 통계
+# Interface statistics
 ip -s link show eth0
 RX errors 12345
 
-# 시스템 로그
+# System log
 dmesg | grep -i 'network\|eth0'
 [  123.456] eth0: RX buffer overflow
 ```
 
 **Solution:**
 ```bash
-# Ring Buffer 크기 증가
+# Increase Ring Buffer size
 ethtool -G eth0 rx 4096 tx 4096
 
-# QoS 설정 (VoIP 우선순위)
+# QoS setup (VoIP priority)
 tc qdisc add dev eth0 root handle 1: prio bands 3
 tc filter add dev eth0 protocol ip parent 1:0 prio 1 u32 \
    match ip dport 10000 0xffff flowid 1:1
@@ -452,12 +452,12 @@ tc filter add dev eth0 protocol ip parent 1:0 prio 1 u32 \
 # Capture SYN/FIN/RST packets (BPF cannot identify retransmissions → use Wireshark `tcp.analysis.retransmission`)
 sudo tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-fin|tcp-rst) != 0' -w flags.pcap
 
-# SYN Flood 감지
+# Detect SYN Flood
 sudo tcpdump -i eth0 -nn 'tcp[tcpflags] == tcp-syn' | \
   awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -nr | head
   
-출력:
-  5432 192.168.1.100  ← 비정상적으로 많은 SYN
+Output:
+  5432 192.168.1.100  ← abnormally many SYNs
    234 192.168.1.101
    123 192.168.1.102
 ```
@@ -465,29 +465,29 @@ sudo tcpdump -i eth0 -nn 'tcp[tcpflags] == tcp-syn' | \
 **Wireshark Expert Analysis:**
 ```
 1. Statistics → TCP StreamGraph → Time-Sequence (Stevens)
-   → 수평 라인 다수 = 재전송 대기
+   → many horizontal lines = waiting on retransmission
 
 2. Display Filter:
    tcp.analysis.retransmission
    tcp.analysis.fast_retransmission
    tcp.analysis.duplicate_ack
 
-3. 재전송 비율:
+3. Retransmission rate:
    Statistics → Protocol Hierarchy
-   → TCP Retransmission: 15% (정상 < 3%)
+   → TCP Retransmission: 15% (normal < 3%)
 
 4. Follow TCP Stream:
-   → 3-Way Handshake 후 RST
-   → SYN Flood 공격 의심
+   → RST after the 3-Way Handshake
+   → suspected SYN Flood attack
 ```
 
 **Attack Confirmation:**
 ```bash
 # Count half-open (SYN_RECV) connections
 netstat -an | grep SYN_RECV | wc -l
-12345  ← 비정상 (정상 < 100)
+12345  ← abnormal (normal < 100)
 
-# SYN Cookie 활성화 (임시 방어)
+# Enable SYN Cookies (temporary defense)
 sysctl -w net.ipv4.tcp_syncookies=1
 
 # Fewer SYN-ACK retries (clears half-open connections faster)
@@ -504,55 +504,55 @@ iptables -A INPUT -p tcp --syn -j DROP
 
 **tcpdump DNS Analysis:**
 ```bash
-# DNS 쿼리/응답 캡처
+# Capture DNS queries/responses
 sudo tcpdump -i eth0 -nn -s 65535 'udp port 53' -w dns-issue.pcap
 
-# 실시간 모니터링
+# Live monitoring
 sudo tcpdump -i eth0 -nn 'port 53'
 
-출력:
+Output:
 14:30:00.123 IP 192.168.1.10.54321 > 8.8.8.8.53: 12345+ A? example.com
 14:30:05.123 IP 192.168.1.10.54321 > 8.8.8.8.53: 12345+ A? example.com
-                                                 ↑ 5초 후 재시도
-(응답 없음)
+                                                 ↑ retry after 5s
+(no response)
 ```
 
 **Wireshark Analysis:**
 ```
 1. Display Filter:
    dns.flags.response == 0 && !dns.response_in
-   → 응답 없는 쿼리만 필터링
+   → show only unanswered queries
 
 2. Statistics → DNS
    → Query Rate: 100/s
    → Response Rate: 0/s
-   → 100% 손실
+   → 100% loss
 
 3. Follow UDP Stream:
-   → DNS 서버 방화벽 차단 확인
-   → ICMP "Port Unreachable" 수신
+   → confirm the firewall blocks the DNS server
+   → ICMP "Port Unreachable" received
 ```
 
 **Problem Diagnosis:**
 ```bash
-# DNS 서버 연결 테스트
+# Test DNS server connectivity
 dig @8.8.8.8 example.com
 
-# 방화벽 확인
+# Check the firewall
 sudo iptables -L -n -v | grep 'dpt:53'
 0     0 DROP       udp  --  *      *       0.0.0.0/0    8.8.8.8     udp dpt:53
 
-# 대체 DNS 테스트
-dig @1.1.1.1 example.com  # Cloudflare DNS 정상
+# Test an alternate DNS server
+dig @1.1.1.1 example.com  # Cloudflare DNS works
 ```
 
 **Solution:**
 ```bash
-# 방화벽 규칙 수정
+# Fix the firewall rules
 iptables -D OUTPUT -p udp --dport 53 -d 8.8.8.8 -j DROP
 iptables -A OUTPUT -p udp --dport 53 -j ACCEPT
 
-# /etc/resolv.conf 업데이트
+# Update /etc/resolv.conf
 nameserver 1.1.1.1
 nameserver 8.8.8.8
 ```
@@ -561,20 +561,20 @@ nameserver 8.8.8.8
 
 **Useful tcpdump Filters:**
 ```bash
-# HTTP 요청만
+# HTTP requests only
 tcpdump -i eth0 -A 'tcp port 80 and (tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x47455420)'
-                                    # GET 문자열 (0x47455420)
+                                    # "GET " string (0x47455420)
 
-# SYN 패킷만
+# SYN packets only
 tcpdump -i eth0 'tcp[tcpflags] & tcp-syn != 0'
 
-# RST 패킷만
+# RST packets only
 tcpdump -i eth0 'tcp[tcpflags] & tcp-rst != 0'
 
-# 특정 MAC 주소
+# Specific MAC address
 tcpdump -i eth0 ether host aa:bb:cc:dd:ee:ff
 
-# VLAN 태그
+# VLAN tag
 tcpdump -i eth0 'vlan and host 192.168.1.10'
 
 # Large packets (over 1400 bytes)
@@ -586,7 +586,7 @@ tcpdump -i eth0 'icmp[icmptype] == 5'
 
 **Advanced Wireshark Filters:**
 ```
-# TCP Window가 0인 패킷 (흐름 제어)
+# Packets with TCP Window 0 (flow control)
 tcp.window_size == 0
 
 # TCP Zero Window Probe
@@ -598,10 +598,10 @@ tcp.analysis.ack_rtt > 0.2
 # TCP Out-of-Order
 tcp.analysis.out_of_order
 
-# HTTP 특정 User-Agent
+# Specific HTTP User-Agent
 http.user_agent contains "bot"
 
-# SSL/TLS Handshake 실패
+# SSL/TLS Handshake failure
 tls.alert_message.desc == 40  # Handshake Failure
 ```
 
@@ -627,16 +627,16 @@ Congestion Control:
 ┌─────────────────────────────────────────────────────────┐
 │                    Slow Start                           │
 │  cwnd: 1 MSS → 2 → 4 → 8 → 16 ... (Exponential)        │
-│  매 ACK마다 cwnd += 1 MSS                               │
+│  cwnd += 1 MSS per ACK                                  │
 └────────────────┬────────────────────────────────────────┘
                  │ cwnd >= ssthresh (Slow Start Threshold)
                  ↓
 ┌─────────────────────────────────────────────────────────┐
 │              Congestion Avoidance                       │
-│  cwnd 증가: Linear (매 RTT마다 1 MSS)                  │
-│  매 ACK마다 cwnd += MSS * MSS / cwnd                    │
+│  cwnd growth: Linear (1 MSS per RTT)                    │
+│  cwnd += MSS * MSS / cwnd per ACK                       │
 └────────────────┬────────────────────────────────────────┘
-                 │ Packet Loss 감지
+                 │ Packet Loss detected
                  ↓
          ┌───────┴────────┐
          │                │
@@ -645,7 +645,7 @@ Congestion Control:
          ↓                ↓
 ┌─────────────┐  ┌──────────────────┐
 │ Fast        │  │ Slow Start       │
-│ Recovery    │  │ (처음부터 재시작)│
+│ Recovery    │  │ (restart at 1)   │
 │ ssthresh=   │  │ ssthresh=        │
 │  cwnd/2     │  │  cwnd/2          │
 │ cwnd=       │  │ cwnd= 1 MSS      │
@@ -655,74 +655,74 @@ Congestion Control:
 
 **Concrete Example:**
 ```
-초기 상태:
+Initial state:
 cwnd = 1 MSS (1460 bytes)
 ssthresh = 64 MSS (93,440 bytes)
 RTT = 100ms
 
 Round 1 (Slow Start):
-- 1 MSS 전송 → ACK 수신 → cwnd = 2 MSS
+- send 1 MSS → receive ACK → cwnd = 2 MSS
 
 Round 2:
-- 2 MSS 전송 → 2 ACK 수신 → cwnd = 4 MSS
+- send 2 MSS → receive 2 ACKs → cwnd = 4 MSS
 
 Round 3:
-- 4 MSS 전송 → 4 ACK 수신 → cwnd = 8 MSS
+- send 4 MSS → receive 4 ACKs → cwnd = 8 MSS
 
 ...
 
 Round 7:
 - cwnd = 64 MSS = 93,440 bytes
-- cwnd >= ssthresh → Congestion Avoidance 전환
+- cwnd >= ssthresh → switch to Congestion Avoidance
 
 Round 8 (Congestion Avoidance):
-- 64 MSS 전송 → 64 ACK 수신
+- send 64 MSS → receive 64 ACKs
 - cwnd += 64 * 1460 / 93440 = 1 MSS
 - cwnd = 65 MSS
 
 Round 9:
-- cwnd = 66 MSS (Linear 증가)
+- cwnd = 66 MSS (Linear growth)
 
 Round 15:
 - Packet Loss (3 Duplicate ACK)
-- Fast Retransmit 실행
+- Fast Retransmit triggered
 - ssthresh = cwnd / 2 = 36 MSS
 - cwnd = ssthresh + 3 = 39 MSS
-- Fast Recovery 진입
+- enter Fast Recovery
 ```
 
 **Major Congestion Control Algorithms:**
 
 **1. Reno (Classic):**
 ```
-- Fast Retransmit: 3 Duplicate ACK → 즉시 재전송
+- Fast Retransmit: 3 Duplicate ACK → retransmit immediately
 - Fast Recovery: halve cwnd, then switch to Congestion Avoidance
-- Timeout: cwnd = 1, Slow Start 재시작
+- Timeout: cwnd = 1, restart Slow Start
 ```
 
 **2. Cubic (Linux default):**
 ```
 - Window growth follows a cubic function
-- Loss 발생 지점(Wmax)을 기억
-- Wmax 근처에서 신중하게 증가
-- 고속 네트워크(Long Fat Network)에 최적화
+- Remembers the window at the last loss (Wmax)
+- Grows cautiously near Wmax
+- Optimized for high-speed networks (Long Fat Networks)
 
 K = cubic_root((Wmax - cwnd) / C)
 cwnd = C * (t - K)³ + Wmax
 
-장점: RTT가 길어도 빠른 대역폭 활용
+Advantage: uses bandwidth quickly even with long RTT
 ```
 
 **3. BBR (Bottleneck Bandwidth and RTT):**
 ```
-- Google 개발 (2016)
-- Loss 기반이 아닌 Bandwidth와 RTT 측정 기반
-- 4가지 상태: Startup, Drain, ProbeBW, ProbeRTT
+- Developed by Google (2016)
+- Based on measured Bandwidth and RTT, not on loss
+- 4 states: Startup, Drain, ProbeBW, ProbeRTT
 
-장점:
-- 버퍼 블로트(Bufferbloat) 해결
-- Packet Loss 환경에서도 안정적
-- YouTube, Google Cloud 등에서 사용
+Advantages:
+- Mitigates Bufferbloat
+- Stable even under Packet Loss
+- Used by YouTube, Google Cloud, and others
 
 sysctl -w net.ipv4.tcp_congestion_control=bbr
 ```
@@ -731,64 +731,64 @@ sysctl -w net.ipv4.tcp_congestion_control=bbr
 
 **Problem:**
 ```
-TCP Window Size 필드: 16 bits → 최대 65,535 bytes
-고속 네트워크 (1 Gbps, RTT 100ms):
+TCP Window Size field: 16 bits → max 65,535 bytes
+High-speed network (1 Gbps, RTT 100ms):
 - BDP (Bandwidth-Delay Product) = 1Gbps * 100ms = 12.5 MB
-- 기본 Window Size로는 처리량 제한
+- The default Window Size caps throughput
   Throughput = Window Size / RTT = 65KB / 0.1s = 650 KB/s
-  → 1 Gbps 회선에서 5 Mbps만 활용
+  → only ~5 Mbps used on a 1 Gbps link
 ```
 
 **Solution: Window Scale Option**
 ```
-TCP SYN 패킷에 포함:
+Carried in the TCP SYN packet:
 ┌────────────────────────────────┐
 │ Option Kind: 3 (Window Scale)  │
 │ Option Length: 3               │
-│ Shift Count: 7                 │  ← 2^7 = 128 배 확장
+│ Shift Count: 7                 │  ← 2^7 = 128x scaling
 └────────────────────────────────┘
 
-실제 Window Size = (TCP Header Window) << (Shift Count)
-예: Header Window = 65,535
+Actual Window Size = (TCP Header Window) << (Shift Count)
+e.g.: Header Window = 65,535
     Shift Count = 7
     Actual Window = 65,535 * 128 = 8,388,480 bytes (8 MB)
 ```
 
 **Checking Window Scaling:**
 ```bash
-# tcpdump로 SYN 패킷 확인
+# Inspect SYN packets with tcpdump
 sudo tcpdump -i eth0 -nn -vv 'tcp[tcpflags] & tcp-syn != 0'
 
-출력:
+Output:
 IP 192.168.1.10.54321 > 93.184.216.34.80: Flags [S], seq 123, win 65535,
   options [mss 1460,nop,wscale 7,nop,nop,TS val 123 ecr 0,sackOK,eol]
-                        ↑ wscale 7 = 128배 확장
+                        ↑ wscale 7 = 128x scaling
 
-# Wireshark 분석
+# Wireshark analysis
 tcp.options.wscale.shift
 tcp.window_size_scalefactor
 ```
 
 **Practical Settings (Linux):**
 ```bash
-# TCP 수신 버퍼 크기
+# TCP receive buffer size
 sysctl -w net.ipv4.tcp_rmem='4096 87380 6291456'
             # min   default   max (6 MB)
 
-# TCP 송신 버퍼 크기
+# TCP send buffer size
 sysctl -w net.ipv4.tcp_wmem='4096 16384 4194304'
             # min   default   max (4 MB)
 
-# Window Scaling 활성화 (기본값 1)
+# Enable Window Scaling (default 1)
 sysctl -w net.ipv4.tcp_window_scaling=1
 
-# SACK (Selective Acknowledgment) 활성화
+# SACK (Selective Acknowledgment) enable
 sysctl -w net.ipv4.tcp_sack=1
 
-# Timestamps 활성화 (RTT 측정)
+# Enable Timestamps (RTT measurement)
 sysctl -w net.ipv4.tcp_timestamps=1
 
-# 처리량 계산
+# Throughput calculation
 # BDP = Bandwidth * RTT
 # 1 Gbps * 100ms = 125 MB/s * 0.1s = 12.5 MB
 # Window Size >= BDP
@@ -796,18 +796,18 @@ sysctl -w net.ipv4.tcp_timestamps=1
 
 **Performance Measurement:**
 ```bash
-# iperf3로 처리량 테스트
+# Test throughput with iperf3
 iperf3 -c server.example.com -t 60 -P 4
 
-출력 (최적화 전):
+Output (before tuning):
 [  5]   0.00-60.00  sec  5.12 GBytes  734 Mbits/sec  receiver
-                                      ↑ Window Size 부족
+                                      ↑ Window Size too small
 
-# Window Scaling 후:
+# After Window Scaling:
 [  5]   0.00-60.00  sec  65.3 GBytes  9.35 Gbits/sec  receiver
-                                      ↑ 거의 전체 대역폭 활용
+                                      ↑ nearly full bandwidth used
 
-# cwnd 모니터링
+# Monitor cwnd
 ss -i | grep -i cwnd
 cubic wscale:7,7 rto:204 rtt:3.5/2 cwnd:10 send 33.1Mbps
       ↑ Window Scale  ↑ Congestion Window
@@ -816,23 +816,23 @@ cubic wscale:7,7 rto:204 rtt:3.5/2 cwnd:10 send 33.1Mbps
 **Diagnosing Performance Problems with Wireshark:**
 ```
 1. TCP Window Full:
-   → 수신자 윈도우 크기 부족
-   → 송신자가 대기해야 함
+   → receiver window too small
+   → sender has to wait
    tcp.analysis.window_full
 
 2. TCP Zero Window:
-   → 수신자 버퍼 가득 참
-   → 송신 중단
+   → receiver buffer full
+   → sending stops
    tcp.window_size == 0
 
 3. TCP Window Update:
-   → 수신자가 윈도우 확장 알림
+   → receiver announces a larger window
    tcp.analysis.window_update
 
-해결:
-- 수신 버퍼 크기 증가
-- Window Scaling 활성화
-- 애플리케이션 처리 속도 개선
+Fix:
+- Increase the receive buffer size
+- Enable Window Scaling
+- Speed up application processing
 ```
 
 <br/>
@@ -854,48 +854,48 @@ type: host, net, port, portrange
 
 **1. Communication Between Specific Hosts:**
 ```bash
-# 양방향
+# Both directions
 tcpdump host 192.168.1.10
 
-# 출발지만
+# Source only
 tcpdump src host 192.168.1.10
 
-# 목적지만
+# Destination only
 tcpdump dst host 192.168.1.10
 
-# 두 호스트 간 통신
+# Traffic between two hosts
 tcpdump host 192.168.1.10 and host 192.168.1.20
 ```
 
 **2. Network Range:**
 ```bash
-# 서브넷
+# Subnet
 tcpdump net 192.168.1.0/24
 tcpdump net 192.168.1.0 mask 255.255.255.0
 
-# 여러 서브넷
+# Multiple subnets
 tcpdump 'net 192.168.1.0/24 or net 10.0.0.0/8'
 ```
 
 **3. Port Filtering:**
 ```bash
-# 단일 포트
+# Single port
 tcpdump port 80
 tcpdump dst port 443
 
-# 포트 범위
+# Port range
 tcpdump portrange 10000-20000
 
-# 여러 포트
+# Multiple ports
 tcpdump 'port 80 or port 443 or port 8080'
 
-# 특정 포트 제외
+# Exclude a specific port
 tcpdump 'not port 22'
 ```
 
 **4. TCP Flag Filtering:**
 ```bash
-# SYN 패킷만
+# SYN packets only
 tcpdump 'tcp[tcpflags] & tcp-syn != 0'
 tcpdump 'tcp[13] & 2 != 0'  # same (byte offset 13, bit 1)
 
@@ -903,46 +903,46 @@ tcpdump 'tcp[13] & 2 != 0'  # same (byte offset 13, bit 1)
 tcpdump 'tcp[tcpflags] & (tcp-syn|tcp-ack) == (tcp-syn|tcp-ack)'
 tcpdump 'tcp[13] == 18'  # SYN(2) + ACK(16) = 18
 
-# FIN 패킷
+# FIN packets
 tcpdump 'tcp[tcpflags] & tcp-fin != 0'
 
-# RST 패킷
+# RST packets
 tcpdump 'tcp[tcpflags] & tcp-rst != 0'
 
-# PSH-ACK (데이터 전송)
+# PSH-ACK (data transfer)
 tcpdump 'tcp[tcpflags] & (tcp-push|tcp-ack) == (tcp-push|tcp-ack)'
 
-# ACK만 (SYN, FIN, RST 제외)
+# ACK only (no SYN, FIN, RST)
 tcpdump 'tcp[tcpflags] == tcp-ack'
 ```
 
 **5. IP Header Filtering:**
 ```bash
-# TTL 특정 값
+# Specific TTL value
 tcpdump 'ip[8] == 64'  # TTL = 64
 
-# TTL < 10 (의심스러운 패킷)
+# TTL < 10 (suspicious packets)
 tcpdump 'ip[8] < 10'
 
-# IP 옵션이 있는 패킷
-tcpdump 'ip[0] & 0x0f > 5'  # IHL > 5 (옵션 존재)
+# Packets with IP options
+tcpdump 'ip[0] & 0x0f > 5'  # IHL > 5 (options present)
 
-# DF (Don't Fragment) 플래그
+# DF (Don't Fragment) flag
 tcpdump 'ip[6] & 0x40 != 0'
 
-# MF (More Fragments) 플래그
+# MF (More Fragments) flag
 tcpdump 'ip[6] & 0x20 != 0'
 
-# 단편화된 패킷
+# Fragmented packets
 tcpdump 'ip[6:2] & 0x1fff != 0'
 
-# ToS/DSCP 값
+# ToS/DSCP value
 tcpdump 'ip[1] & 0xfc == 0xb8'  # EF (Expedited Forwarding)
 ```
 
 **6. Payload Search:**
 ```bash
-# HTTP GET 요청
+# HTTP GET requests
 tcpdump -A 'tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x47455420'
                                             # "GET " ASCII
 
@@ -954,26 +954,26 @@ tcpdump -A 'tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x504f5354'
 tcpdump -A 'tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x48545450'
                                             # "HTTP"
 
-# SSH 프로토콜 식별
+# Identify the SSH protocol
 tcpdump -A 'tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x5353482d'
                                             # "SSH-"
 ```
 
 **7. Compound Filters:**
 ```bash
-# 외부 → 내부 웹 트래픽 (포트 80, 443)
+# External → internal web traffic (ports 80, 443)
 tcpdump 'dst net 192.168.0.0/16 and (port 80 or port 443)'
 
-# SSH를 제외한 모든 트래픽
+# All traffic except SSH
 tcpdump 'not port 22'
 
-# 특정 호스트로의 DNS 쿼리
+# DNS queries from a specific host
 tcpdump 'src host 192.168.1.10 and dst port 53'
 
 # ICMP Echo Request/Reply
 tcpdump 'icmp[icmptype] == 8 or icmp[icmptype] == 0'
 
-# ARP 요청만
+# ARP requests only
 tcpdump 'arp[6:2] == 1'  # ARP opcode = 1 (request)
 ```
 
@@ -981,25 +981,25 @@ tcpdump 'arp[6:2] == 1'  # ARP opcode = 1 (request)
 
 **1. Capture Filter vs Display Filter:**
 ```bash
-# 좋음: Capture Filter (BPF, 커널 레벨)
+# Good: Capture Filter (BPF, kernel level)
 tcpdump -i eth0 'host 192.168.1.10'
-→ 불필요한 패킷은 캡처 안 함
-→ CPU/메모리 절약
+→ unneeded packets are never captured
+→ saves CPU/memory
 
-# 나쁨: 모든 패킷 캡처 후 필터링
+# Bad: capture everything, then filter
 tcpdump -i eth0 -w all.pcap
-wireshark all.pcap  # Display Filter 사용
-→ 디스크 I/O 과다
-→ 대용량 파일 생성
+wireshark all.pcap  # using a Display Filter
+→ excessive disk I/O
+→ huge capture files
 ```
 
 **2. Snapshot Length Optimization:**
 ```bash
-# 헤더만 필요한 경우 (기본값 262144)
+# Headers only (default 262144)
 tcpdump -i eth0 -s 96 'tcp'
-# Ethernet(14) + IP(20) + TCP(20) + 옵션(42) = 96 bytes
+# Ethernet(14) + IP(20) + TCP(20) + Options(42) = 96 bytes
 
-# 전체 패킷 (페이로드 분석 필요)
+# Full packets (payload analysis needed)
 tcpdump -i eth0 -s 65535 'port 80'
 
 # No snaplen limit (0 = full packet, same as the 262144 default)
@@ -1008,45 +1008,45 @@ tcpdump -i eth0 -s 0 'tcp'
 
 **3. Buffer Size Adjustment:**
 ```bash
-# 기본 버퍼: 2 MB
+# Default buffer: 2 MB
 tcpdump -i eth0 -B 16384 'port 80'
-# 16 MB 버퍼 (고속 네트워크)
+# 16 MB buffer (high-speed network)
 
-# 드롭 패킷 확인
+# Check dropped packets
 tcpdump -i eth0 -vv 'port 80'
 ^C
 950 packets captured
 1000 packets received by filter
-50 packets dropped by kernel  ← 버퍼 부족
+50 packets dropped by kernel  ← buffer too small
 ```
 
 **4. Using a Ring Buffer (File Rotation):**
 ```bash
-# 10MB 파일 5개 순환 (총 50MB)
+# Rotate 5 files of 10MB (50MB total)
 tcpdump -i eth0 -C 10 -W 5 -w capture.pcap 'port 80'
 # capture.pcap0, capture.pcap1, ..., capture.pcap4
 
-# 시간 기반 로테이션 (5분마다)
+# Time-based rotation (every 5 minutes)
 tcpdump -i eth0 -G 300 -w 'capture-%Y%m%d-%H%M%S.pcap'
 ```
 
 **5. Leveraging Multiple Cores:**
 ```bash
-# CPU Affinity 설정
+# Set CPU Affinity
 taskset -c 0 tcpdump -i eth0 -w cpu0.pcap 'port 80'
 taskset -c 1 tcpdump -i eth1 -w cpu1.pcap 'port 443'
 
-# PF_RING (고성능 패킷 캡처)
-tcpdump -i eth0@1 -w capture.pcap  # PF_RING 채널 1
+# PF_RING (high-performance packet capture)
+tcpdump -i eth0@1 -w capture.pcap  # PF_RING channel 1
 ```
 
 **6. Real-Time Analysis vs File Storage:**
 ```bash
-# 실시간 분석 (화면 출력)
+# Live analysis (printed to screen)
 tcpdump -i eth0 -l 'port 80' | grep "GET"
-# -l: Line Buffered (즉시 출력)
+# -l: Line Buffered (immediate output)
 
-# 파일 저장 후 분석 (권장)
+# Save to file, then analyze (recommended)
 tcpdump -i eth0 -w capture.pcap 'port 80'
 wireshark capture.pcap
 ```
@@ -1062,7 +1062,7 @@ tshark -r capture.pcap -Y 'frame.number % 10 == 0' -w sampled.pcap
 
 **Web Traffic Analysis:**
 ```bash
-# HTTP 헤더만 (첫 1024 bytes)
+# HTTP headers only (first 1024 bytes)
 tcpdump -i eth0 -s 1024 -A 'tcp port 80 and (
   (tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x47455420) or
   (tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x48545450)
@@ -1076,7 +1076,7 @@ tcpdump -i eth0 '(tcp[((tcp[12:1] & 0xf0) >> 2)] = 0x16) and
 
 **Security Analysis:**
 ```bash
-# Port Scan 감지 (SYN만 많은 경우)
+# Detect Port Scans (many bare SYNs)
 tcpdump -i eth0 'tcp[tcpflags] == tcp-syn and src net 192.168.1.0/24'
 
 # SYN Flood
@@ -1090,12 +1090,12 @@ tcpdump -i eth0 'udp port 53 and ip[2:2] > 512'
 
 **Performance Testing:**
 ```bash
-# 고속 네트워크 (10 Gbps)
-# 일반 tcpdump: ~1 Gbps 처리 가능
+# High-speed network (10 Gbps)
+# plain tcpdump: handles ~1 Gbps
 # PF_RING: ~10 Gbps
 # DPDK: ~40 Gbps
 
-# tcpdump 성능 측정
+# Measure tcpdump performance
 time tcpdump -i eth0 -c 100000 -w /dev/null 'tcp'
 
 real    0m2.345s
