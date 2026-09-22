@@ -1,5 +1,80 @@
 # Linux Kernel Management & Parameter Tuning (Q7-Q8)
 
+## Q7: Linux Kernel Management and Security
+
+**Question**: Explain how to manage Linux kernel modules and the differences between SELinux and AppArmor.
+
+**Answer**:
+
+### 1. Kernel Module Management
+
+```bash
+# List loaded modules
+lsmod
+lsmod | grep e1000
+
+# Module information
+modinfo e1000e
+modinfo -p e1000e  # parameters
+
+# Load a module
+sudo modprobe e1000e
+sudo insmod /path/to/module.ko
+
+# Unload a module
+sudo modprobe -r e1000e
+sudo rmmod e1000e
+
+# Load automatically at boot (Debian-based: /etc/modules, Red Hat-based: /etc/modules-load.d/*.conf)
+echo "e1000e" | sudo tee -a /etc/modules
+
+# Blacklist a module
+echo "blacklist nouveau" | sudo tee /etc/modprobe.d/blacklist-nouveau.conf
+```
+
+### 2. SELinux vs AppArmor
+
+**SELinux (Red Hat-based):**
+
+```bash
+# Check status
+getenforce
+sestatus
+
+# Change mode
+sudo setenforce 0  # Permissive
+sudo setenforce 1  # Enforcing
+
+# Persistent setting
+sudo vi /etc/selinux/config
+SELINUX=enforcing
+
+# Check contexts
+ls -Z /var/www/html
+ps -eZ | grep httpd
+
+# Change contexts
+sudo chcon -t httpd_sys_content_t /var/www/html/index.html
+sudo restorecon -Rv /var/www/html
+```
+
+**AppArmor (Debian/Ubuntu-based):**
+
+```bash
+# Check status
+sudo aa-status
+
+# Profile mode
+sudo aa-enforce /etc/apparmor.d/usr.sbin.nginx    # Enforce
+sudo aa-complain /etc/apparmor.d/usr.sbin.nginx   # Complain
+
+# Disable a profile
+sudo ln -s /etc/apparmor.d/usr.sbin.nginx /etc/apparmor.d/disable/
+sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.nginx
+```
+
+---
+
 ## Q8: Linux Kernel Parameter Tuning
 
 **Question**: Explain the kernel parameters (sysctl) commonly used in Linux, and present the key settings for network performance optimization and improved system stability.

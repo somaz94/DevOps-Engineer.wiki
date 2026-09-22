@@ -23,6 +23,7 @@ A summary of Linux concepts for DevOps engineers. Click each link for full detai
 - **XFS**: High-performance filesystem optimized for large files
 - **inode**: Data structure storing file metadata (permissions, owner, size, timestamps)
 - **fstab**: Auto-mount configuration at boot (/etc/fstab)
+- **Page Cache**: Kernel cache that keeps file contents read from disk in memory
 
 ### Package Management
 
@@ -36,6 +37,7 @@ A summary of Linux concepts for DevOps engineers. Click each link for full detai
 - **Daemon**: Process running in the background (sshd, httpd)
 - **Zombie / Orphan**: Process that exited but parent hasn't collected / process whose parent exited first
 - **Nice Value**: Process scheduling priority (-20 to 19, lower = higher priority)
+- **Copy-on-Write**: Defers copying until someone actually writes, then copies only then
 
 ### Users & Permissions
 
@@ -61,30 +63,31 @@ A summary of Linux concepts for DevOps engineers. Click each link for full detai
 - **ip / ss**: Network interface and routing tool (iproute2) / socket statistics (replaces netstat)
 - **nmcli**: NetworkManager CLI tool
 - **/etc/hosts / /etc/resolv.conf**: Static hostname mapping / DNS configuration
+- **conntrack**: Kernel table that records the state of every connection passing through (basis for NAT and stateful firewalls)
 
 <br/>
 
 ## Q&A List
 
-### Q1-Q3: Linux Basics & Distribution Comparison
+### Q1-Q2: Basic Concepts & Distribution Comparison
 
-Covers what Linux is and its key components, differences between Red Hat-based (RHEL, CentOS, Fedora) and Debian-based (Ubuntu, Debian) distributions in terms of package management, service management, and directory structure.
+Covers the Linux monolithic kernel architecture compared with a microkernel, the separation of user space and kernel space, and how Red Hat-based (RHEL, CentOS, Fedora) and Debian-based (Ubuntu, Debian) distributions differ in package management, service management, and directory structure.
 
 → [Details](EN_Linux_Basics)
 
 ---
 
-### Q4-Q6: System Administration
+### Q3-Q6: System Administration
 
-Covers Linux system management commands, essential CLI tools (ls, grep, awk, sed, find), user management with /etc/skel, and key configuration files for managing users and services.
+Covers file permissions (chmod, chown, umask) and user management (/etc/passwd, /etc/shadow, /etc/skel), systemd service management (systemctl, units, targets), network commands (ip, ss, nmcli), and process monitoring (ps, top, htop, kill, nice), with a focus on day-to-day practice.
 
 → [Details](EN_Linux_Admin)
 
 ---
 
-### Q7: Linux Kernel
+### Q7-Q8: Kernel Management & Parameter Tuning
 
-Covers the Linux kernel architecture, kernel modules, kernel updates and version management, and key kernel-related concepts for system engineers.
+Covers kernel module management (lsmod, modprobe), SELinux/AppArmor security settings, and kernel parameter tuning with sysctl (network performance, security, memory, file systems, and Kubernetes/Docker environments), with practical examples.
 
 → [Details](EN_Linux_Kernel)
 
