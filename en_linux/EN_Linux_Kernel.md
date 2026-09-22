@@ -96,7 +96,7 @@ net.core.netdev_max_backlog = 100000
 # - Security: use together with tcp_syncookies
 net.ipv4.tcp_max_syn_backlog = 8192
 
-# ===== TIME_WAIT socket optimization =====
+# ===== TIME_WAIT / FIN-WAIT-2 socket optimization =====
 
 # net.ipv4.tcp_tw_reuse: reuse TIME_WAIT sockets for new connections
 # - Default: 0 (disabled)
@@ -108,7 +108,7 @@ net.ipv4.tcp_max_syn_backlog = 8192
 # - Check: ss -tan | grep TIME_WAIT | wc -l
 net.ipv4.tcp_tw_reuse = 1
 
-# net.ipv4.tcp_fin_timeout: how long to hold the FIN-WAIT-2 state
+# net.ipv4.tcp_fin_timeout: how long to hold the FIN-WAIT-2 state (TIME_WAIT is fixed at 60 seconds in the kernel and is not affected by this value)
 # - Default: 60 seconds
 # - Recommended: 30 seconds
 # - Description: the time to wait in the FIN-WAIT-2 state when closing a TCP connection
@@ -179,7 +179,7 @@ net.ipv6.conf.all.forwarding = 1
 # - Problem: a narrow range causes "Cannot assign requested address" errors
 # - Scenario: Reverse Proxy or API Gateway making many connections to backends
 # - Calculation: concurrent connections = (port range) / (TIME_WAIT time / connection duration)
-# - Example: 1000 requests per second, TIME_WAIT 30 seconds -> at least 30,000 ports needed
+# - Example: 500 requests per second, TIME_WAIT 60 seconds (fixed) -> at least 30,000 ports needed
 # - Check: ss -tan | awk '{print $4}' | grep -oP ':\d+$' | sort | uniq -c
 net.ipv4.ip_local_port_range = 10000 65535
 ```
@@ -289,7 +289,7 @@ net.ipv4.conf.all.log_martians = 1
 # ===== SYN/ACK retransmission =====
 
 # net.ipv4.tcp_synack_retries: number of SYN-ACK retransmissions
-# - Default: 5 times (about 180 seconds of waiting)
+# - Default: 5 times (about 63 seconds of waiting)
 # - Recommended: 2 times (about 7 seconds of waiting)
 # - Description: number of SYN-ACK retransmissions when the client does not send an ACK
 # - Effect: quickly reclaims resources during a SYN Flood attack
@@ -298,7 +298,7 @@ net.ipv4.tcp_synack_retries = 2
 
 # net.ipv4.tcp_syn_retries: number of SYN retransmissions (client side)
 # - Default: 6 times (about 127 seconds)
-# - Recommended: 3 times (about 7 seconds)
+# - Recommended: 3 times (about 15 seconds)
 # - Description: number of SYN packet retransmissions when connecting to an external server
 net.ipv4.tcp_syn_retries = 3
 ```
@@ -413,7 +413,7 @@ vm.overcommit_ratio = 50
 vm.panic_on_oom = 0
 
 # vm.oom_kill_allocating_task: terminate the process requesting memory when OOM occurs
-# - Default: 0 (terminate the largest process)
+# - Default: 0 (terminate the process with the highest OOM score)
 # - Description:
 #   * 0: terminate the process with the highest OOM Score
 #   * 1: immediately terminate the process that requested memory
@@ -495,7 +495,7 @@ kernel.core_pattern = /var/crash/core.%e.%p.%h.%t
 # - Description:
 #   * whether iptables rules are applied when Pod-to-Pod communication packets pass through the Linux bridge
 #   * Kubernetes Service (kube-proxy) implements load balancing with iptables
-# - Problem: Service Discovery does not work when disabled
+# - Problem: when disabled, Service traffic crossing the bridge bypasses kube-proxy iptables rules
 # - Required scenarios:
 #   * all Kubernetes nodes (master + worker)
 #   * Docker Swarm
@@ -589,7 +589,7 @@ fs.file-max = 2097152
 # - Default: 8192 (very small!)
 # - Recommended: 524288
 # - Description: detects file changes (kubectl logs -f, ConfigMap auto-reload)
-# - Problem: exceeding it causes "too many open files" or "no space left on device" (even though disk is plentiful)
+# - Problem: exceeding it causes "no space left on device" (even though disk is plentiful); "too many open files" means max_user_instances was exceeded
 # - Use cases:
 #   * kubectl logs -f (real-time logs)
 #   * Prometheus file watching
@@ -776,8 +776,8 @@ cat /proc/sys/vm/swappiness
 sudo sysctl --system
 
 # Configuration file locations
-/etc/sysctl.conf                # traditional location
-/etc/sysctl.d/*.conf            # applied with priority (recommended)
+/etc/sysctl.conf                # traditional location (read last by sysctl --system, so it wins)
+/etc/sysctl.d/*.conf            # recommended location (overrides same-named files in /run and /usr/lib)
 /run/sysctl.d/*.conf            # runtime settings
 /usr/lib/sysctl.d/*.conf        # system defaults
 ```

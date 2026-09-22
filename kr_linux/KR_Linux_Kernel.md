@@ -96,7 +96,7 @@ net.core.netdev_max_backlog = 100000
 # - 보안: tcp_syncookies와 함께 사용
 net.ipv4.tcp_max_syn_backlog = 8192
 
-# ===== TIME_WAIT 소켓 최적화 =====
+# ===== TIME_WAIT / FIN-WAIT-2 소켓 최적화 =====
 
 # net.ipv4.tcp_tw_reuse: TIME_WAIT 소켓을 새 연결에 재사용
 # - 기본값: 0 (비활성화)
@@ -108,7 +108,7 @@ net.ipv4.tcp_max_syn_backlog = 8192
 # - 확인: ss -tan | grep TIME_WAIT | wc -l
 net.ipv4.tcp_tw_reuse = 1
 
-# net.ipv4.tcp_fin_timeout: FIN-WAIT-2 상태 유지 시간
+# net.ipv4.tcp_fin_timeout: FIN-WAIT-2 상태 유지 시간 (TIME_WAIT는 커널에 60초로 고정, 이 값과 무관)
 # - 기본값: 60초
 # - 권장값: 30초
 # - 설명: TCP 연결 종료 시 FIN-WAIT-2 상태에서 대기하는 시간
@@ -179,7 +179,7 @@ net.ipv6.conf.all.forwarding = 1
 # - 문제: 범위가 좁으면 "Cannot assign requested address" 에러
 # - 시나리오: Reverse Proxy, API Gateway가 백엔드로 대량 연결
 # - 계산: 동시 연결 수 = (포트 범위) / (TIME_WAIT 시간 / 연결 지속 시간)
-# - 예시: 1초당 1000개 요청, TIME_WAIT 30초 → 최소 30,000 포트 필요
+# - 예시: 1초당 500개 요청, TIME_WAIT 60초(고정) → 최소 30,000 포트 필요
 # - 확인: ss -tan | awk '{print $4}' | grep -oP ':\d+$' | sort | uniq -c
 net.ipv4.ip_local_port_range = 10000 65535
 ```
@@ -289,7 +289,7 @@ net.ipv4.conf.all.log_martians = 1
 # ===== SYN/ACK 재전송 =====
 
 # net.ipv4.tcp_synack_retries: SYN-ACK 재전송 횟수
-# - 기본값: 5회 (약 180초 대기)
+# - 기본값: 5회 (약 63초 대기)
 # - 권장값: 2회 (약 7초 대기)
 # - 설명: 클라이언트가 ACK를 보내지 않을 때 SYN-ACK 재전송 횟수
 # - 효과: SYN Flood 공격 시 리소스 빠르게 회수
@@ -298,7 +298,7 @@ net.ipv4.tcp_synack_retries = 2
 
 # net.ipv4.tcp_syn_retries: SYN 재전송 횟수 (클라이언트 측)
 # - 기본값: 6회 (약 127초)
-# - 권장값: 3회 (약 7초)
+# - 권장값: 3회 (약 15초)
 # - 설명: 외부 서버로 연결 시 SYN 패킷 재전송 횟수
 net.ipv4.tcp_syn_retries = 3
 ```
@@ -413,7 +413,7 @@ vm.overcommit_ratio = 50
 vm.panic_on_oom = 0
 
 # vm.oom_kill_allocating_task: OOM 발생 시 메모리 요청한 프로세스 종료
-# - 기본값: 0 (가장 큰 프로세스 종료)
+# - 기본값: 0 (OOM Score가 가장 높은 프로세스 종료)
 # - 설명:
 #   * 0: OOM Score가 가장 높은 프로세스 종료
 #   * 1: 메모리를 요청한 프로세스 즉시 종료
@@ -484,7 +484,7 @@ kernel.core_pattern = /var/crash/core.%e.%p.%h.%t
 
 ---
 
-### 6. 쿠버네티스/Docker 환경 최적화
+### 6. Kubernetes/Docker 환경 최적화
 
 ```bash
 # ===== 브릿지 네트워크 설정 (필수!) =====
@@ -495,7 +495,7 @@ kernel.core_pattern = /var/crash/core.%e.%p.%h.%t
 # - 설명:
 #   * Pod 간 통신 패킷이 Linux 브릿지를 통과할 때 iptables 규칙 적용 여부
 #   * 쿠버네티스 Service (kube-proxy)가 iptables로 로드 밸런싱 구현
-# - 문제: 비활성화 시 Service Discovery 작동 안 함
+# - 문제: 비활성화 시 브릿지를 지나는 Service 트래픽이 kube-proxy iptables 규칙을 우회
 # - 필수 시나리오:
 #   * 쿠버네티스 모든 노드 (마스터 + 워커)
 #   * Docker Swarm
@@ -589,7 +589,7 @@ fs.file-max = 2097152
 # - 기본값: 8192 (매우 작음!)
 # - 권장값: 524288
 # - 설명: 파일 변경 감지 (kubectl logs -f, ConfigMap 자동 리로드)
-# - 문제: 초과 시 "too many open files" 또는 "no space left on device" (디스크는 충분한데도)
+# - 문제: 초과 시 "no space left on device" (디스크는 충분한데도), "too many open files"는 max_user_instances 초과
 # - 사용 사례:
 #   * kubectl logs -f (실시간 로그)
 #   * Prometheus 파일 감시
@@ -636,7 +636,7 @@ net.ipv4.conf.all.rp_filter = 2
 net.ipv4.conf.default.rp_filter = 2
 ```
 
-**쿠버네티스 노드 적용 예시:**
+**Kubernetes 노드 적용 예시:**
 
 ```bash
 # /etc/sysctl.d/99-kubernetes.conf
@@ -746,7 +746,7 @@ fs.file-max = 2097152
 vm.nr_hugepages = 5120
 ```
 
-**쿠버네티스 워커 노드:**
+**Kubernetes 워커 노드:**
 
 ```bash
 # /etc/sysctl.d/99-kubernetes.conf
@@ -776,8 +776,8 @@ cat /proc/sys/vm/swappiness
 sudo sysctl --system
 
 # 설정 파일 위치
-/etc/sysctl.conf                # 전통적 위치
-/etc/sysctl.d/*.conf            # 우선 적용 (권장)
+/etc/sysctl.conf                # 전통적 위치 (sysctl --system이 마지막에 읽어 우선 적용)
+/etc/sysctl.d/*.conf            # 권장 위치 (같은 이름이면 /run, /usr/lib보다 우선)
 /run/sysctl.d/*.conf            # 런타임 설정
 /usr/lib/sysctl.d/*.conf        # 시스템 기본값
 ```
@@ -792,12 +792,12 @@ sudo sysctl --system
 | `net.core.somaxconn` | 128 | 65535 | 고성능 웹 서버 |
 | `net.ipv4.tcp_tw_reuse` | 0 | 1 | TIME_WAIT 재사용 |
 | `fs.file-max` | 수십만 | 2097152 | 파일 디스크립터 |
-| `net.ipv4.ip_forward` | 0 | 1 | 라우터/쿠버네티스 |
-| `net.netfilter.nf_conntrack_max` | 65536 | 1048576 | 쿠버네티스 |
+| `net.ipv4.ip_forward` | 0 | 1 | 라우터/Kubernetes |
+| `net.netfilter.nf_conntrack_max` | 65536 | 1048576 | Kubernetes |
 | `fs.inotify.max_user_watches` | 8192 | 524288 | IDE/빌드 툴 |
 
 **주의사항:**
-- 변경 전 반드시 백업 필요
+- 변경 전 현재 값을 백업
 - 프로덕션 환경은 테스트 후 적용
 - 시스템 재부팅 시에도 유지되는지 확인 (`/etc/sysctl.conf` 또는 `/etc/sysctl.d/`)
 

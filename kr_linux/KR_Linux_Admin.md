@@ -11,17 +11,17 @@
 ```bash
 ls -l /etc/hosts
 -rw-r--r-- 1 root root 220 Nov 6 10:00 /etc/hosts
-│││││││││  │ │    │    │   │          └─ 파일명
-│││││││││  │ │    │    │   └─ 수정 시간
-│││││││││  │ │    │    └─ 파일 크기
-│││││││││  │ │    └─ 그룹
-│││││││││  │ └─ 소유자
-│││││││││  └─ 링크 수
-│││││││└─ 기타 사용자 권한 (r--)
-││││││└─ 그룹 권한 (r--)
-│││└─ 소유자 권한 (rw-)
-││└─ 특수 권한 (setuid, setgid, sticky bit)
-│└─ 파일 타입 (- = 일반 파일, d = 디렉터리, l = 심볼릭 링크)
+│└┬┘└┬┘└┬┘ │ │    │    │   │          └─ 파일명
+│ │  │  │  │ │    │    │   └─ 수정 시간
+│ │  │  │  │ │    │    └─ 파일 크기
+│ │  │  │  │ │    └─ 그룹
+│ │  │  │  │ └─ 소유자
+│ │  │  │  └─ 링크 수
+│ │  │  └─ 기타 사용자 권한 (r--)
+│ │  └─ 그룹 권한 (r--)
+│ └─ 소유자 권한 (rw-)
+└─ 파일 타입 (- = 일반 파일, d = 디렉터리, l = 심볼릭 링크)
+# 특수 권한(setuid, setgid, sticky bit)은 별도 자리 없이 x 자리에 s/t로 표시 (예: -rwsr-xr-x)
 ```
 
 ### chmod (권한 변경)
@@ -95,13 +95,13 @@ sudo useradd -m newuser
 
 ### systemd 기본 개념
 
-systemd는 최신 Linux 배포판의 **init 시스템 및 서비스 매니저**입니다.
+systemd는 최신 Linux 배포판의 **init 시스템이자 서비스 매니저**다.
 
 **주요 Unit 타입:**
 - **Service**: 데몬 프로세스 (.service)
 - **Socket**: IPC 소켓 (.socket)
-- **Target**: 여러 Unit 그룹 (.target)
-- **Mount**: 파일시스템 마운트 (.mount)
+- **Target**: 여러 Unit을 묶는 그룹 (.target)
+- **Mount**: 파일 시스템 마운트 (.mount)
 - **Timer**: 크론 작업 대체 (.timer)
 
 ### systemctl 명령어
@@ -111,7 +111,7 @@ systemd는 최신 Linux 배포판의 **init 시스템 및 서비스 매니저**�
 sudo systemctl start nginx
 sudo systemctl stop nginx
 sudo systemctl restart nginx
-sudo systemctl reload nginx    # 설정만 재로드
+sudo systemctl reload nginx    # 설정만 리로드
 
 # 부팅 시 자동 시작 설정
 sudo systemctl enable nginx
@@ -133,7 +133,7 @@ systemctl list-unit-files --type=service
 # /etc/systemd/system/myapp.service
 [Unit]
 Description=My Application
-After=network.target
+After=network-online.target
 Wants=network-online.target
 
 [Service]
@@ -341,7 +341,7 @@ sudo insmod /path/to/module.ko
 sudo modprobe -r e1000e
 sudo rmmod e1000e
 
-# 부팅 시 자동 로드
+# 부팅 시 자동 로드 (Debian 계열: /etc/modules, Red Hat 계열: /etc/modules-load.d/*.conf)
 echo "e1000e" | sudo tee -a /etc/modules
 
 # 모듈 블랙리스트
