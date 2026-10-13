@@ -11,7 +11,7 @@ Pod가 효율적으로 실행될 만큼 리소스를 확보하면서도, 낭비�
 #### Kubernetes Autoscaler
 
 일반적으로 stateless 서버는 HPA를 사용하는 것이 적합하다.
-VPA는 리소스를 변경할 때 대개 Pod를 다시 만들어야 하고(in-place resize는 1.33 beta), 하나의 노드가 가질 수 있는 리소스(CPU, 메모리)에는 한계가 있기 때문이다.
+VPA가 리소스를 바꾸려면 Pod를 다시 만들어야 할 때가 있고, 하나의 노드가 가질 수 있는 리소스(CPU, 메모리)에는 한계가 있기 때문이다. Pod를 다시 만들지 않고 리소스를 바꾸는 in-place resize는 Kubernetes 1.35에 stable이 되었고 VPA도 `InPlaceOrRecreate` 모드로 이를 쓰지만, 제자리에서 바꿀 수 없는 변경이면 여전히 Pod를 다시 만든다.
 
 - **HPA(Horizontal Pod Autoscaler)**: CPU 사용률 또는 메트릭을 기반으로 `Replication Controller, Deployment, ReplicaSet, StatefulSet`의 Pod 수를 자동으로 조정한다. 메트릭을 주기적으로 확인하고 관찰된 메트릭 값이 설정된 목표에서 벗어나는 경우 Replica 수를 조정한다. Scale out 하는 오토스케일러이다.
 - **VPA(Vertical Pod Autoscaler)**: Pod의 CPU·메모리 requests를 자동으로 조정해 리소스 효율성을 높인다. 과거 리소스 사용량을 기반으로 컨테이너의 값을 업데이트하여 각 파드가 효과적으로 실행하기에 충분한 리소스만 갖도록 한다. 변경 사항을 권장하거나 이러한 변경 사항을 자동으로 적용하도록 구성할 수 있다. Scale up 하는 오토스케일러이다.
@@ -30,7 +30,7 @@ VPA는 리소스를 변경할 때 대개 Pod를 다시 만들어야 하고(in-pl
 
 #### Reference
 
-- [Kubernetes Autoscaling & Karpenter](https://somaz.tistory.com/235)
+- [Cluster Autoscaler vs Karpenter: ASG 위에서 도느냐, ASG를 대체하느냐](https://somaz.tistory.com/530)
 
 ---
 

@@ -8,7 +8,7 @@ Kubernetes Auto Scaling refers to the ability of a Kubernetes cluster to automat
 
 #### Kubernetes Autoscaler
 
-In general, it is appropriate for stateless servers to use HPA. This is because VPA usually has to recreate the pod when changing resources (in-place resize is beta in 1.33), and there is a limit to the resources (CPU, memory) that one node can have.
+In general, it is appropriate for stateless servers to use HPA. This is because VPA may have to recreate the pod to change its resources, and there is a limit to the resources (CPU, memory) that one node can have. In-place resize, which changes a pod's resources without recreating it, became stable in Kubernetes 1.35, and VPA uses it in the `InPlaceOrRecreate` mode, but it still recreates the pod when a change cannot be applied in place.
 
 - **HPA (Horizontal Pod Autoscaler)**: Automatically adjusts the number of pods in `Replication Controller, Deployment, ReplicaSet, StatefulSet` based on CPU utilization or metrics. Check the metrics periodically and adjust the number of replicas if the observed metric values deviate from the set target. It is an autoscaler that scales out.
 - **VPA (Vertical Pod Autoscaler)**: Automatically adjusts the CPU and memory reservation of Pods to ensure resource efficiency. Updates the container's values based on request resource usage history to ensure that each pod has only enough resources to run effectively. You can recommend changes or configure them to automatically apply these changes. It is an autoscaler that scales up.
@@ -23,7 +23,7 @@ Scale up (vertical scaling) and Scale out (horizontal scaling) are strategies us
 
 #### Reference
 
-- [Kubernetes Autoscaling & Karpenter](https://somaz.tistory.com/235)
+- [Cluster Autoscaler vs Karpenter: Running on ASGs or Replacing Them](https://somaz.tistory.com/530)
 
 ---
 
