@@ -30,7 +30,7 @@ DevOps 엔지니어를 위한 가상화 핵심 개념 정리. 상세 내용은 �
 - **네임스페이스**: PID·네트워크·마운트 등을 컨테이너별로 격리
 - **Docker-in-Docker (DinD)**: CI 러너 컨테이너 안에서 별도 Docker 데몬(dockerd)을 띄워 이미지를 빌드하는 방식 — `docker:dind` 사이드카를 privileged로 실행해야 dockerd가 cgroup을 마운트할 수 있음
 - **Kaniko**: Docker 데몬 없이(daemonless) userspace에서 Dockerfile을 실행해 이미지를 빌드하는 도구 — non-privileged로 동작해 CI/Kubernetes 친화적이며 레이어 캐시(`--cache`) 지원
-- **BuildKit**: Docker의 차세대 빌드 엔진(병렬 빌드·캐시 mount·멀티아치) — 드라이버: `docker`(내장), `docker-container`(로컬 컨테이너/DinD 위), `kubernetes`, `remote`
+- **BuildKit**: Docker Engine 23.0부터 Linux의 기본 빌드 엔진(병렬 빌드·캐시 mount·멀티아치) — 드라이버: `docker`(내장), `docker-container`(로컬 컨테이너/DinD 위), `kubernetes`, `remote`
 - **buildx**: BuildKit을 구동하는 Docker CLI 프론트엔드(`docker buildx`) — `binfmt`/QEMU로 amd64+arm64 멀티아치 manifest list 빌드
 
 <br/>
@@ -66,13 +66,13 @@ Docker의 동작 원리(cgroups·네임스페이스·OverlayFS), Dockerfile 문�
 
   단점: privileged는 호스트 커널 접근을 뜻해 보안상 영향 범위(blast radius)가 커지고, 중첩 오버헤드가 있으며, 데몬 캐시 관리가 까다롭다.
 - **Kaniko**: 데몬리스·**non-privileged**. 장점: 보안(privileged 불필요), Kubernetes 친화, 레이어 캐시. 단점: 멀티아치·고급 BuildKit 기능 제약, 일부 Dockerfile 명령의 호환성 문제.
-- **BuildKit + buildx**: 차세대 빌더. `docker-container` 드라이버는 (DinD 등) 로컬 컨테이너 위에서, `remote`/`kubernetes` 드라이버는 별도 BuildKit 파드에 연결한다. 멀티아치(binfmt)·병렬 빌드·캐시 mount에 강점이 있다.
+- **BuildKit + buildx**: Docker의 기본 빌더. `docker-container` 드라이버는 (DinD 등) 로컬 컨테이너 위에서, `remote`/`kubernetes` 드라이버는 별도 BuildKit 파드에 연결한다. 멀티아치(binfmt)·병렬 빌드·캐시 mount에 강점이 있다.
 
 | 빌더 | Docker 데몬 | privileged | 멀티아치 | 캐시 | CI·K8s 적합성 |
 |---|---|---|---|---|---|
 | DinD | 필요 (dockerd) | 필요 | 가능 (buildx) | 데몬 캐시 | 동작하나 privileged |
 | Kaniko | 불필요 | 불필요 | 제약 | 레이어 캐시 (`--cache`) | 우수 |
-| BuildKit (buildx) | 드라이버에 따라 다름 | dind 드라이버일 때만 | 가능 (binfmt) | 캐시 mount | 우수 (remote/k8s 드라이버) |
+| BuildKit (buildx) | 드라이버에 따라 다름 | 띄우는 방식에 따라 다름 (rootless 모드면 불필요) | 가능 (binfmt) | 캐시 mount | 우수 (remote/k8s 드라이버) |
 
 **실무 패턴**: 용도별로 나눠 쓰는 게 흔하다 — 애플리케이션 이미지는 **Kaniko**(non-privileged)로, amd64+arm64 멀티아치 공용 이미지는 **DinD + buildx(docker-container 드라이버)**로 빌드한다.
 

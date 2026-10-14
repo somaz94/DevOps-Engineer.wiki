@@ -30,7 +30,7 @@ A summary of virtualization concepts for DevOps engineers. Click each link for f
 - **Namespaces**: Isolates PID, network, mount, and other resources per container
 - **Docker-in-Docker (DinD)**: Running a separate Docker daemon (dockerd) inside a CI runner container to build images — the `docker:dind` sidecar must run privileged so dockerd can mount cgroups
 - **Kaniko**: Daemonless tool that builds images by executing a Dockerfile in userspace without a Docker daemon — runs non-privileged, making it CI/Kubernetes-friendly, with layer cache support (`--cache`)
-- **BuildKit**: Docker's next-generation build engine (parallel builds, cache mounts, multi-arch) — drivers: `docker` (built-in), `docker-container` (on a local container / dind), `kubernetes`, `remote`
+- **BuildKit**: Docker's default build engine on Linux since Engine 23.0 (parallel builds, cache mounts, multi-arch) — drivers: `docker` (built-in), `docker-container` (on a local container / dind), `kubernetes`, `remote`
 - **buildx**: The Docker CLI frontend that drives BuildKit (`docker buildx`) — builds amd64+arm64 multi-arch manifest lists via `binfmt`/QEMU
 
 <br/>
@@ -66,13 +66,13 @@ Covers how Docker works (cgroups, namespaces, OverlayFS), Dockerfile syntax and 
 
   Cons: privileged means host-kernel access (larger security blast radius), nested overhead, and fiddly daemon-cache management.
 - **Kaniko**: Daemonless and **non-privileged**. Pros: security (no privileged needed), Kubernetes-friendly, layer cache. Cons: limited multi-arch and advanced BuildKit features, plus compatibility gaps on some Dockerfile instructions.
-- **BuildKit + buildx**: The next-generation builder. The `docker-container` driver runs on a local container (e.g. dind); the `remote`/`kubernetes` drivers connect to a separate BuildKit pod. Strong at multi-arch (binfmt), parallel builds, and cache mounts.
+- **BuildKit + buildx**: Docker's default builder. The `docker-container` driver runs on a local container (e.g. dind); the `remote`/`kubernetes` drivers connect to a separate BuildKit pod. Strong at multi-arch (binfmt), parallel builds, and cache mounts.
 
 | Builder | Docker daemon | Privileged | Multi-arch | Cache | CI / K8s fit |
 |---|---|---|---|---|---|
 | DinD | Required (dockerd) | Required | Yes (via buildx) | Daemon cache | Works, but privileged |
 | Kaniko | Not needed | Not needed | Limited | Layer cache (`--cache`) | Strong |
-| BuildKit (buildx) | Depends on driver | Only with dind driver | Yes (binfmt) | Cache mount | Strong (remote/k8s driver) |
+| BuildKit (buildx) | Depends on driver | Depends on how BuildKit runs (not needed in rootless mode) | Yes (binfmt) | Cache mount | Strong (remote/k8s driver) |
 
 **Practical pattern**: It is common to split by purpose — build application images with **Kaniko** (non-privileged), and build amd64+arm64 multi-arch shared images with **dind + buildx (docker-container driver)**.
 
