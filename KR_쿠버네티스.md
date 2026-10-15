@@ -186,7 +186,7 @@ Pod Priority·Preemption, Topology Spread Constraints vs Pod Anti-Affinity, Tain
 
 ### Q: App-of-apps 패턴이란? 대규모 GitOps를 어떻게 안전하게 운영하나?
 
-- **App-of-apps 계층**: root → projects → appsets(ApplicationSet) → leaf Applications. sync-wave로 컨트롤플레인(project/appset)을 먼저, leaf를 나중에 부트스트랩한다.
+- **App-of-apps 계층**: root → projects → appsets(ApplicationSet) → leaf Applications. sync-wave로 컨트롤플레인(project/appset)을 먼저, leaf를 나중에 부트스트랩한다. 단, ArgoCD v1.8부터 Application kind에는 기본 health 판정이 없어 wave는 적용 순서만 정하고 앞 Application이 Healthy가 되기를 기다리지 않는다. 기다리게 하려면 argocd-cm에 Application health Lua 판정을 다시 넣는다.
 - **AppProject 최소권한(least-privilege)**: `clusterResourceWhitelist`/`namespaceResourceWhitelist`를 `*`(전체 허용) 대신 차트가 실제 렌더하는 리소스 kind만 명시한다. 클러스터 스코프는 `Namespace`·`PersistentVolume`만 허용하고 `ClusterRole`/`CRD`는 부여하지 않아 테넌트가 클러스터 스코프 리소스를 만들 수 없게 한다. CRD/ClusterRole/Webhook 설치가 필요한 인프라 전용 프로젝트만 `*/*`로 분리한다. 효과: 영향 범위(blast radius) 축소 + 신규 kind 추가 시 `disallowed-resource` sync 실패로 조기 검출.
 - **resource.exclusions**: 컨트롤플레인이 대량 생성하는 리소스(`Endpoints`/`EndpointSlice`/`coordination.k8s.io` Lease/Authz·Authn)를 ArgoCD 추적에서 제외 → 감시 이벤트 수·UI 혼잡·컨트롤러 부하를 줄인다.
 - **prune-cascade 안전장치**: 컨트롤플레인 레이어는 `prune: false + selfHeal: true`, leaf Application만 `prune: true`로 분리하여 app-of-apps에서 상위 레이어의 실수가 하위 리소스 대량 삭제로 번지는 것을 차단한다.

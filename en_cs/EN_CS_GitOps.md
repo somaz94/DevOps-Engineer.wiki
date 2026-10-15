@@ -41,7 +41,7 @@ GitOps (ArgoCD):
 Git Commit → CI Build → Container Registry
      ↓
 Git Manifest Repo ← ArgoCD polling → Kubernetes auto Sync
-Benefit: only Git access needed, Git = actual state at all times
+Benefit: only Git access needed, the cluster is kept converging on Git (with automated sync, selfHeal and prune on)
 ```
 
 <br/>
@@ -49,17 +49,20 @@ Benefit: only Git access needed, Git = actual state at all times
 ## How the Reconciliation Loop Works
 
 ```
-1. Observe  → Check Desired State in Git (replicas: 3)
+1. Observe  → Check Desired State in Git (spec.replicas: 3)
      ↓
-2. Diff     → Check Actual State in Kubernetes (Running: 2)
-             Desired ≠ Actual → Out of Sync
+2. Diff     → Compare with the live Object (someone ran kubectl scale to 2)
+             Desired ≠ Live → OutOfSync
      ↓
-3. Act      → Run kubectl apply, add 1 Pod
+3. Act      → Sync (automated sync + selfHeal): set spec.replicas back to 3
+             The ReplicaSet controller is what creates the extra Pod
      ↓
-4. Verify   → Re-check state (Running: 3) → Synced
+4. Verify   → Compare again → Synced, Healthy once the new Pod is up
      ↓
-     Repeat from step 1 (every 3 minutes by default)
+     Repeat from step 1 (120s + up to 60s jitter by default, 3 minutes at most)
 ```
+
+If a Pod dies and only two are running, the spec still matches Git, so the Application stays Synced; the ReplicaSet controller replaces the Pod (Health shows Progressing meanwhile).
 
 <br/>
 

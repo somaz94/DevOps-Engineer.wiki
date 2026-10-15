@@ -41,7 +41,7 @@ GitOps (ArgoCD):
 Git Commit → CI Build → Container Registry
      ↓
 Git Manifest 저장소 ← ArgoCD 폴링 → Kubernetes 자동 Sync
-장점: Git 권한만 필요, 항상 Git = 실제 상태
+장점: Git 권한만 필요, 클러스터를 Git 상태로 계속 맞춤(자동 sync·selfHeal·prune을 켰을 때)
 ```
 
 <br/>
@@ -49,17 +49,20 @@ Git Manifest 저장소 ← ArgoCD 폴링 → Kubernetes 자동 Sync
 ## Reconciliation Loop 동작 원리
 
 ```
-1. Observe  → Git에서 Desired State 확인 (replicas: 3)
+1. Observe  → Git에서 Desired State 확인 (spec.replicas: 3)
      ↓
-2. Diff     → Kubernetes에서 Actual State 확인 (Running: 2)
-             Desired ≠ Actual → Out of Sync
+2. Diff     → 클러스터의 live Object와 비교 (누가 kubectl scale로 spec.replicas: 2로 바꿈)
+             Desired ≠ Live → OutOfSync
      ↓
-3. Act      → kubectl apply 실행, Pod 1개 추가
+3. Act      → Sync(자동 sync + selfHeal일 때): spec.replicas를 3으로 되돌림
+             Pod를 실제로 1개 더 만드는 것은 ReplicaSet controller
      ↓
-4. Verify   → 상태 재확인 (Running: 3) → Synced
+4. Verify   → 다시 비교 → Synced, 새 Pod가 뜨면 Healthy
      ↓
-     다시 1번으로 반복 (기본 3분마다)
+     다시 1번으로 반복 (기본 120초 + 최대 60초 jitter, 최대 3분)
 ```
+
+Pod가 죽어 Running이 2가 된 경우는 spec이 Git과 같으므로 Synced 그대로이고, ReplicaSet controller가 Pod를 다시 만든다(그동안 Health가 잠시 Progressing).
 
 <br/>
 
