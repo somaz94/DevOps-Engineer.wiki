@@ -67,7 +67,7 @@ Essential IT terms for DevOps engineers. Click each link for full details.
 
 - **Blue-Green Deployment**: Maintain two environments (Blue/Green) and switch traffic at once
 - **Canary Deployment**: Deploy to a small slice of traffic first, then expand gradually
-- **Rolling Update**: Replace instances one at a time for zero-downtime deployment
+- **Rolling Update**: Replace instances in batches for zero-downtime deployment (Kubernetes Deployment default: maxSurge and maxUnavailable of 25% each)
 - **Feature Flag**: Decouple deploy from release — control exposure with a runtime toggle after deploying code
 - **GitOps**: Declarative deployment with Git as the single source of truth (ArgoCD, Flux)
 - **Progressive Delivery**: Metric-driven automated analysis with gradual rollout and auto-rollback

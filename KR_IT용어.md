@@ -70,7 +70,7 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 
 - **Blue-Green Deployment**: 두 환경(Blue/Green)을 두고 트래픽을 일괄 전환
 - **Canary Deployment**: 소수 트래픽에 먼저 배포 후 점진 확대
-- **Rolling Update**: 인스턴스를 하나씩 교체하며 무중단 배포
+- **Rolling Update**: 인스턴스를 몇 개씩 차례로 교체하며 무중단 배포 (Kubernetes Deployment 기본값: maxSurge·maxUnavailable 각 25%)
 - **Feature Flag (기능 플래그)**: 배포와 출시를 분리 — 코드 배포 후 런타임 토글로 기능 노출 제어
 - **GitOps**: Git을 단일 진실 공급원(SSOT)으로 삼는 선언적 배포 (ArgoCD, Flux)
 - **Progressive Delivery**: 메트릭 기반 자동 분석으로 점진 배포·자동 롤백

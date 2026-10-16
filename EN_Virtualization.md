@@ -28,8 +28,8 @@ A summary of virtualization concepts for DevOps engineers. Click each link for f
 - **Docker Hub**: Public registry for Docker images
 - **cgroups**: Limits CPU, memory, and I/O resources per process group
 - **Namespaces**: Isolates PID, network, mount, and other resources per container
-- **Docker-in-Docker (DinD)**: Running a separate Docker daemon (dockerd) inside a CI runner container to build images — the `docker:dind` sidecar must run privileged so dockerd can mount cgroups
-- **Kaniko**: Daemonless tool that builds images by executing a Dockerfile in userspace without a Docker daemon — runs non-privileged, making it CI/Kubernetes-friendly, with layer cache support (`--cache`)
+- **Docker-in-Docker (DinD)**: Running a separate Docker daemon (dockerd) inside a CI runner container to build images — the `docker:dind` sidecar must run privileged (dockerd needs host-level access such as mounting filesystems, configuring cgroups and reaching devices)
+- **Kaniko**: Daemonless tool that builds images by executing a Dockerfile in userspace without a Docker daemon — runs non-privileged, making it CI/Kubernetes-friendly, with layer cache support (`--cache`). The upstream project was archived on 2025-06-03; a Chainguard fork continues with security patches only and publishes no public images
 - **BuildKit**: Docker's default build engine on Linux since Engine 23.0 (parallel builds, cache mounts, multi-arch) — drivers: `docker` (built-in), `docker-container` (on a local container / dind), `kubernetes`, `remote`
 - **buildx**: The Docker CLI frontend that drives BuildKit (`docker buildx`) — builds amd64+arm64 multi-arch manifest lists via `binfmt`/QEMU
 
@@ -62,19 +62,18 @@ Covers how Docker works (cgroups, namespaces, OverlayFS), Dockerfile syntax and 
   - **Build-and-run in the same job**: the image you just built can be launched right away with `docker run` in the same job for integration / smoke tests (a daemonless builder cannot run images).
   - **Familiar workflow**: the same `docker build` commands and Dockerfile you use locally run unchanged in CI — low learning curve and local↔CI behavior parity.
   - **Isolated daemon per job**: each CI job gets its own dockerd sidecar, so the build environment is isolated and there is no daemon-state / cache contamination from other jobs.
-  - **Daemon layer cache**: dockerd's layer cache can be reused to speed up repeated builds (when a volume / cache volume is mounted).
 
-  Cons: privileged means host-kernel access (larger security blast radius), nested overhead, and fiddly daemon-cache management.
-- **Kaniko**: Daemonless and **non-privileged**. Pros: security (no privileged needed), Kubernetes-friendly, layer cache. Cons: limited multi-arch and advanced BuildKit features, plus compatibility gaps on some Dockerfile instructions.
+  Cons: privileged means host-kernel access (larger security blast radius), nested overhead, and no layer cache between jobs, since each job starts a fresh daemon — by default every layer of the image is downloaded on every build, so a registry image has to be named as the cache with `--cache-from`, and sharing one `/var/lib/docker` volume between several daemons is unsafe (the daemon assumes exclusive access to that directory).
+- **Kaniko**: Daemonless and **non-privileged**. Pros: security (no privileged needed), Kubernetes-friendly, layer cache. Cons: limited multi-arch and advanced BuildKit features, plus compatibility gaps on some Dockerfile instructions. The upstream project was also archived on 2025-06-03 and is no longer developed (a Chainguard fork carries security patches only, and the `gcr.io/kaniko-project/executor` image is no longer updated).
 - **BuildKit + buildx**: Docker's default builder. The `docker-container` driver runs on a local container (e.g. dind); the `remote`/`kubernetes` drivers connect to a separate BuildKit pod. Strong at multi-arch (binfmt), parallel builds, and cache mounts.
 
 | Builder | Docker daemon | Privileged | Multi-arch | Cache | CI / K8s fit |
 |---|---|---|---|---|---|
-| DinD | Required (dockerd) | Required | Yes (via buildx) | Daemon cache | Works, but privileged |
-| Kaniko | Not needed | Not needed | Limited | Layer cache (`--cache`) | Strong |
-| BuildKit (buildx) | Depends on driver | Depends on how BuildKit runs (not needed in rootless mode) | Yes (binfmt) | Cache mount | Strong (remote/k8s driver) |
+| DinD | Required (dockerd) | Required | Yes (via buildx) | Registry cache (`--cache-from`) | Works, but privileged |
+| Kaniko | Not needed | Not needed | Limited | Layer cache (`--cache`) | Strong (but upstream archived 2025-06) |
+| BuildKit (buildx) | Depends on driver | Depends on how BuildKit runs (rootless mode needs no privileged, but in a container it still needs seccomp/AppArmor relaxed plus `systempaths=unconfined` or `--oci-worker-no-process-sandbox`) | Yes (binfmt) | Cache mount | Strong (remote/k8s driver) |
 
-**Practical pattern**: It is common to split by purpose — build application images with **Kaniko** (non-privileged), and build amd64+arm64 multi-arch shared images with **dind + buildx (docker-container driver)**.
+**Practical pattern**: It is common to split by purpose — build application images with **Kaniko** (non-privileged), and build amd64+arm64 multi-arch shared images with **dind + buildx (docker-container driver)**. Since the upstream Kaniko project was archived on 2025-06-03, a new setup is better served by **BuildKit rootless** or **Buildah** on the non-privileged side — GitLab's docs now mark their Kaniko page as removed and list Buildah among the alternatives, while their BuildKit page presents BuildKit rootless as a replacement for Kaniko (checked 2026-10).
 
 <br/>
 
@@ -82,6 +81,8 @@ Covers how Docker works (cgroups, namespaces, OverlayFS), Dockerfile syntax and 
 
 - [Docker Official Docs](https://docs.docker.com/)
 - [Docker Compose Official Docs](https://docs.docker.com/compose/)
-- [Kaniko (GitHub)](https://github.com/GoogleContainerTools/kaniko)
+- [Kaniko (GitHub, archived 2025-06-03)](https://github.com/GoogleContainerTools/kaniko)
+- [Kaniko fork (Chainguard)](https://github.com/chainguard-dev/kaniko)
 - [Docker BuildKit Docs](https://docs.docker.com/build/buildkit/)
+- [BuildKit rootless mode](https://github.com/moby/buildkit/blob/master/docs/rootless.md)
 - [Docker buildx Docs](https://docs.docker.com/reference/cli/docker/buildx/)
