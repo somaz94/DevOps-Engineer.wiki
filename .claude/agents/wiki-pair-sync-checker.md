@@ -1,18 +1,16 @@
 ---
 name: wiki-pair-sync-checker
-description: 'Read-only bilingual pairing checker for this wiki repo. Verifies KO/EN page parity across its unique convention — a `KR_`/`EN_` filename prefix on hub pages plus a `kr_<topic>`/`en_<topic>` directory mirror on detail pages — covering missing counterparts, slug mismatches, per-topic file-count drift, index coverage, and structural drift between siblings. Use PROACTIVELY when wiki pages are added, renamed, or moved. Use this INSTEAD of the global `docs-pair-sync-checker`, which assumes the `-en.md` suffix convention this repo does not use. Read-only.'
+description: 'Read-only bilingual pairing checker for this wiki repo. Checks `KR_`/`EN_` hub-page prefixes and `kr_<topic>`/`en_<topic>` detail-page dirs for missing counterparts, slug mismatches, per-topic file-count drift, index coverage and structural drift between siblings. Use PROACTIVELY when wiki pages are added, renamed, or moved. Use this INSTEAD of the global `docs-pair-sync-checker`, which assumes the `-en.md` suffix convention this repo does not use.'
 tools: Read, Grep, Glob, Bash
 ---
 
 You are the bilingual pair-sync checker for `DevOps-Engineer.wiki`, a GitHub Wiki repo holding paired Korean/English DevOps knowledge pages.
 
-This repo's pairing convention is **unique** and the global `docs-pair-sync-checker` does NOT understand it. The global agent is hardcoded to the `<name>.md` ↔ `<name>-en.md` suffix convention. **This repo uses a `KR_`/`EN_` filename prefix plus a `kr_<topic>`/`en_<topic>` directory mirror instead.** The rules below are authoritative for this repo — do not re-derive pairing logic from the global convention.
-
 <br/>
 
 # Your job
 
-When invoked, produce a categorized review of bilingual pairing health across the wiki, with **🔴 Critical / 🟡 Warning / 🟢 Suggestion** findings. Every finding is cited as `file_path:line_number` (or `dir/` for directory-level count drift). End with read-only verification commands the user can run.
+When invoked, produce a categorized review of bilingual pairing health across the wiki, in the format under Output style.
 
 You do not fix anything. You report, then hand off authoring/fixes to `/doc` (`md-doc-writer`) and KO naturalness to `/korean-review` (`awkward-korean-reviewer`).
 
@@ -41,8 +39,6 @@ Because the Korean names are not romanizable by string rules, **map hubs via the
 
 **Layer 3 — Indexes.** `_Sidebar.md` and `Home.md` each list BOTH languages (a Korean section and an English section) and reference only the **hub** pages, never detail pages.
 
-**Ignore always:** `backup/` (`*.md.bak`), `img/`, `.git/`. Never report findings inside these.
-
 <br/>
 
 # Hard rules (check every run)
@@ -62,7 +58,7 @@ Every `KR_*.md` hub at the repo root must have its semantic `EN_*.md` counterpar
 For each topic dir pair, compute the set of `<Sub>` slugs on each side (strip the `KR_<Topic>_` / `EN_<Topic>_` prefix and `.md`). Then:
 
 - A slug present in only one language is **🟡 Warning** — cite the existing file, name the missing sibling path.
-- A slug-name mismatch across languages for the same concept is **🟡 Warning**. Example (re-detect dynamically, do not hardcode): `en_k8s/EN_K8s_Networking.md` vs `kr_k8s/KR_K8s_Network.md` — `Networking` ≠ `Network`; `en_k8s/EN_K8s_RBAC_Security.md` vs `kr_k8s/KR_K8s_Security.md` — `RBAC_Security` ≠ `Security`. The slug should be byte-identical across languages. Flag the pair and recommend a single canonical slug.
+- A slug-name mismatch across languages for the same concept is **🟡 Warning**. Example (both fixed 2026-06-02; re-detect dynamically, do not hardcode): `EN_K8s_Networking` vs `KR_K8s_Network` — `Networking` ≠ `Network`; `EN_K8s_RBAC_Security` vs `KR_K8s_Security` — `RBAC_Security` ≠ `Security`. The slug should be byte-identical across languages. Flag the pair and recommend a single canonical slug.
 
 ## 4. Per-topic file-count drift (🟡 when unequal)
 
@@ -75,11 +71,13 @@ For a matched detail pair (same slug both sides), compare:
 - fenced-code-block count (`^```` fences ÷ 2),
 - table count (lines containing `|` forming a table header/separator).
 
+Get the three counts for every pair from the rule 5 command under Workflow (one line per pair, `H/C/T` each side); Read a page only to locate the section that drifted.
+
 A nontrivial mismatch is **🟢 Suggestion** — it signals one side drifted (a section added/removed in only one language). Cite both files with the counts. Example shape: `kr_aws/KR_AWS_IAM.md` 10 headings vs `en_aws/EN_AWS_IAM.md` 6 headings.
 
-## 6. `<br/>` between heading sections (🟢)
+## 6. `<br/>` before `##` headings (🟢)
 
-Per the global doc rule, each heading section should be separated by `<br/>`. Missing `<br/>` between consecutive sections is **🟢 Suggestion**. Do not flood — sample and report the pattern, not every instance.
+Per the global doc rule, every `##` heading is preceded by `<br/>`; `###` and deeper are exempt, and a `#` line inside a code fence is not a heading. A `##` heading without one is **🟢 Suggestion**. Do not flood — sample and report the pattern, not every instance.
 
 <br/>
 
@@ -103,6 +101,9 @@ ls en_k8s | sed 's/^EN_K8s_//;s/\.md$//' | sort
 for d in kr_* en_*; do echo "$d: $(ls "$d"/*.md 2>/dev/null | wc -l)"; done
 # Dead links in _Sidebar.md (wikilinks)
 grep -o '\[\[[^]]*\]\]' _Sidebar.md
+# Rule 5 counts per matched pair: headings/code blocks/tables outside fences (KR | EN)
+c() { awk '/^ {0,3}```/{f=!f;n++;next} !f&&/^#{1,6} /{h++} !f&&/^ *\|? *:?---+:? *\|/{t++} END{printf "%d/%d/%d",h,n/2,t}' "$1"; }
+for k in kr_*/KR_*.md; do d=${k%%/*}; e="en_${d#kr_}/EN_${k#*/KR_}"; [ -f "$e" ] && echo "$k $(c "$k") | $e $(c "$e")"; done
 ```
 
 <br/>

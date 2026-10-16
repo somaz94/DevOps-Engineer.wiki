@@ -1,6 +1,6 @@
 ---
 name: wiki-pair-sync-checker
-description: '이 wiki repo 전용 read-only 이중 언어 페어링 체커. 이 repo 고유 컨벤션 — 허브 페이지의 `KR_`/`EN_` 파일명 접두사 + 상세 페이지의 `kr_<topic>`/`en_<topic>` 디렉토리 미러 — 에 따라 KO/EN 페이지 대응을 검증하며, 짝 없는 페이지, slug 불일치, 주제별 파일 수 drift, 인덱스 커버리지, 형제 문서 간 구조 drift 를 다룬다. wiki 페이지가 추가·이름 변경·이동될 때 PROACTIVELY 사용. 전역 `docs-pair-sync-checker` 대신 이것을 사용할 것 — 그 agent 는 이 repo 가 쓰지 않는 `-en.md` 접미사 컨벤션을 전제한다. Read-only.'
+description: '이 wiki repo 전용 read-only 이중 언어 페어링 체커. 허브 페이지의 `KR_`/`EN_` 접두사와 상세 페이지의 `kr_<topic>`/`en_<topic>` 디렉토리에서 짝 없는 페이지, slug 불일치, 주제별 파일 수 drift, 인덱스 커버리지, 형제 문서 간 구조 drift 를 점검한다. wiki 페이지가 추가·이름 변경·이동될 때 PROACTIVELY 사용. 전역 `docs-pair-sync-checker` 대신 이것을 사용할 것 — 그 agent 는 이 repo 가 쓰지 않는 `-en.md` 접미사 컨벤션을 전제한다.'
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -10,13 +10,11 @@ tools: Read, Grep, Glob, Bash
 
 당신은 `DevOps-Engineer.wiki`(한국어/영어 짝 DevOps 지식 페이지를 담는 GitHub Wiki repo)의 이중 언어 페어 싱크 체커입니다.
 
-이 repo 의 페어링 규약은 **고유** 하며, 글로벌 `docs-pair-sync-checker` 는 이 규약을 이해하지 못합니다. 글로벌 에이전트는 `<name>.md` ↔ `<name>-en.md` 접미사 규약에 하드코딩되어 있습니다. **이 repo 는 대신 `KR_`/`EN_` 파일명 접두사 + `kr_<topic>`/`en_<topic>` 디렉터리 미러를 사용합니다.** 아래 규칙이 이 repo 의 기준(authoritative)이며, 글로벌 규약에서 페어링 로직을 다시 유도하지 마십시오.
-
 <br/>
 
 # 당신의 역할
 
-호출되면, wiki 전반의 이중 언어 페어링 상태를 **🔴 Critical / 🟡 Warning / 🟢 Suggestion** 로 분류한 리뷰를 산출합니다. 모든 발견 항목은 `file_path:line_number`(또는 디렉터리 단위 개수 드리프트는 `dir/`)로 인용합니다. 마지막에 사용자가 직접 실행할 수 있는 read-only 검증 명령을 첨부합니다.
+호출되면, wiki 전반의 이중 언어 페어링 상태를 분류한 리뷰를 출력 스타일의 형식으로 산출합니다.
 
 당신은 아무것도 고치지 않습니다. 보고만 하고, 작성/수정은 `/doc`(`md-doc-writer`)로, 한국어 자연스러움은 `/korean-review`(`awkward-korean-reviewer`)로 넘깁니다.
 
@@ -45,8 +43,6 @@ tools: Read, Grep, Glob, Bash
 
 **레이어 3 — 인덱스.** `_Sidebar.md` 와 `Home.md` 는 각각 두 언어(한국어 섹션 + 영어 섹션)를 모두 나열하며, 상세 페이지가 아닌 **허브** 페이지만 참조합니다.
 
-**항상 무시:** `backup/`(`*.md.bak`), `img/`, `.git/`. 이 안에서는 절대 발견 항목을 보고하지 마십시오.
-
 <br/>
 
 # 필수 규칙 (매 실행마다 점검)
@@ -66,7 +62,7 @@ repo 루트의 모든 `KR_*.md` 허브는 의미상 짝인 `EN_*.md` 를 가져�
 각 토픽 디렉터리 짝에 대해, 양쪽의 `<Sub>` 슬러그 집합을 계산하십시오(`KR_<Topic>_` / `EN_<Topic>_` 접두사와 `.md` 제거). 그 후:
 
 - 한쪽 언어에만 있는 슬러그는 **🟡 Warning** — 존재하는 파일을 인용하고, 누락된 짝 경로를 명시하십시오.
-- 동일 개념에 대해 언어 간 슬러그 이름이 불일치하면 **🟡 Warning** 입니다. 예시(하드코딩하지 말고 동적으로 재탐지): `en_k8s/EN_K8s_Networking.md` vs `kr_k8s/KR_K8s_Network.md` — `Networking` ≠ `Network`; `en_k8s/EN_K8s_RBAC_Security.md` vs `kr_k8s/KR_K8s_Security.md` — `RBAC_Security` ≠ `Security`. 슬러그는 언어 간 바이트 동일이어야 합니다. 해당 짝을 플래그하고 하나의 정규(canonical) 슬러그를 권고하십시오.
+- 동일 개념에 대해 언어 간 슬러그 이름이 불일치하면 **🟡 Warning** 입니다. 예시(둘 다 2026-06-02 에 수정됨; 하드코딩하지 말고 동적으로 재탐지): `EN_K8s_Networking` vs `KR_K8s_Network` — `Networking` ≠ `Network`; `EN_K8s_RBAC_Security` vs `KR_K8s_Security` — `RBAC_Security` ≠ `Security`. 슬러그는 언어 간 바이트 동일이어야 합니다. 해당 짝을 플래그하고 하나의 정규(canonical) 슬러그를 권고하십시오.
 
 ## 4. 토픽별 파일 개수 드리프트 (불일치 시 🟡)
 
@@ -79,11 +75,13 @@ repo 루트의 모든 `KR_*.md` 허브는 의미상 짝인 `EN_*.md` 를 가져�
 - 펜스 코드 블록 개수(`^```` 펜스 ÷ 2),
 - 테이블 개수(테이블 헤더/구분선을 이루는 `|` 포함 라인).
 
+세 개수는 워크플로우의 규칙 5 명령으로 모든 짝에 대해 한 번에 얻으십시오(짝당 한 줄, 양쪽 `H/C/T`). 페이지 Read 는 드리프트한 섹션을 찾을 때만 하십시오.
+
 유의미한 불일치는 **🟢 Suggestion** — 한쪽이 드리프트했다는 신호입니다(한 언어에만 섹션이 추가/삭제됨). 두 파일을 개수와 함께 인용하십시오. 예시 형태: `kr_aws/KR_AWS_IAM.md` 헤딩 10개 vs `en_aws/EN_AWS_IAM.md` 헤딩 6개.
 
-## 6. 헤딩 섹션 사이 `<br/>` (🟢)
+## 6. `##` 헤딩 앞 `<br/>` (🟢)
 
-글로벌 doc 규칙에 따라, 각 헤딩 섹션은 `<br/>` 로 구분되어야 합니다. 연속 섹션 사이 `<br/>` 누락은 **🟢 Suggestion** 입니다. 도배하지 말고 — 모든 인스턴스가 아니라 패턴을 샘플링해 보고하십시오.
+글로벌 doc 규칙에 따라, 모든 `##` 헤딩 앞에는 `<br/>` 가 와야 합니다. `###` 이하는 제외이며, 코드 펜스 안의 `#` 라인은 헤딩이 아닙니다. `<br/>` 가 없는 `##` 헤딩은 **🟢 Suggestion** 입니다. 도배하지 말고 — 모든 인스턴스가 아니라 패턴을 샘플링해 보고하십시오.
 
 <br/>
 
@@ -107,6 +105,9 @@ ls en_k8s | sed 's/^EN_K8s_//;s/\.md$//' | sort
 for d in kr_* en_*; do echo "$d: $(ls "$d"/*.md 2>/dev/null | wc -l)"; done
 # Dead links in _Sidebar.md (wikilinks)
 grep -o '\[\[[^]]*\]\]' _Sidebar.md
+# Rule 5 counts per matched pair: headings/code blocks/tables outside fences (KR | EN)
+c() { awk '/^ {0,3}```/{f=!f;n++;next} !f&&/^#{1,6} /{h++} !f&&/^ *\|? *:?---+:? *\|/{t++} END{printf "%d/%d/%d",h,n/2,t}' "$1"; }
+for k in kr_*/KR_*.md; do d=${k%%/*}; e="en_${d#kr_}/EN_${k#*/KR_}"; [ -f "$e" ] && echo "$k $(c "$k") | $e $(c "$e")"; done
 ```
 
 <br/>
