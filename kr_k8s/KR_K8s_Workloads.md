@@ -507,6 +507,8 @@ flowchart TB
 
 ---
 
+<br/>
+
 ## 워크로드 운영 Q&A (StatefulSet / CronJob / DaemonSet)
 
 ### Q26. StatefulSet의 Headless Service와 Persistent Volume 관리는?
@@ -532,6 +534,8 @@ flowchart TB
 - Monitoring Agent(node-exporter), CNI, kube-proxy는 DaemonSet으로 배포하며, 컨트롤 플레인 노드도 포함하려면 Toleration을 추가한다.
 
 ---
+
+<br/>
 
 ## 참고
 

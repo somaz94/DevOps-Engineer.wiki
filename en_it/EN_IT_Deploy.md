@@ -261,6 +261,8 @@ By tying the thresholds of automated metric analysis to an **SLO (Service Level 
 
 ---
 
+<br/>
+
 ## Reference
 
 - [OpenGitOps Principles](https://opengitops.dev/)

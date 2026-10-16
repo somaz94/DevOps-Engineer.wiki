@@ -262,6 +262,8 @@ A Kubernetes Service Account is a credential used to authorize pods running with
 
 ---
 
+<br/>
+
 ## Advanced Security Q&A (Q36-Q40)
 
 ### Q36. What is the difference between Pod Security Standards (PSS) and the PSA enforce/audit/warn modes?
@@ -347,6 +349,8 @@ A Kubernetes Secret is stored in etcd in plaintext by default, so encryption is 
 Selection criteria: Sealed Secrets for GitOps environments, External Secrets Operator for multi-cluster/enterprise, etcd encryption for simple environments.
 
 ---
+
+<br/>
 
 ## Reference
 

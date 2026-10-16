@@ -193,6 +193,8 @@ Kubernetes 내에서 `kube-system` 네임스페이스에는 Kubernetes 클러스
 
 ---
 
+<br/>
+
 ## 핵심 개념 Q&A (Q1-Q10)
 
 ### Q1. Kubernetes의 주요 구성요소와 Pod 생성 전체 흐름을 설명하세요.
@@ -312,6 +314,8 @@ maxUnavailable은 업데이트 중 사용 불가한 Pod 비율이고, maxSurge�
 preStop 실행 시간도 terminationGracePeriodSeconds에 포함되므로, 전체 정리 시간을 고려하여 60초 이상으로 설정한다. sleep을 추가하여 Endpoint 업데이트 전파 시간을 확보한다.
 
 ---
+
+<br/>
 
 ## 참고
 

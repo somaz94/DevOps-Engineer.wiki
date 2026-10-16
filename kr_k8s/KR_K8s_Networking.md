@@ -427,6 +427,8 @@ ip -6 route show
 
 ---
 
+<br/>
+
 ## 네트워크 패킷 흐름 (외부 → 클러스터)
 
 ### 19. Kubernetes Network Packet Flow (외부 → 클러스터)
@@ -653,6 +655,8 @@ kubectl exec -it my-pod -- ip addr show
 - [CNI Plugin Overview](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/)
 
 ---
+
+<br/>
 
 ## 참고
 

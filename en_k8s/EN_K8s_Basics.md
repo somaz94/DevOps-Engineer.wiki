@@ -165,6 +165,8 @@ Within Kubernetes, the `kube-system` namespace contains several important system
 
 ---
 
+<br/>
+
 ## Core Concepts Q&A (Q1-Q10)
 
 ### Q1. Explain the main Kubernetes components and the full Pod creation flow.
@@ -284,6 +286,8 @@ Fast deploy: maxSurge=100%, maxUnavailable=0 (needs 2× resources, zero downtime
 Since the preStop execution time is also counted within terminationGracePeriodSeconds, set it to 60 seconds or more considering the total cleanup time. Add a sleep to allow time for Endpoint update propagation.
 
 ---
+
+<br/>
 
 ## Reference
 

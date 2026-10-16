@@ -1,5 +1,7 @@
 # Linux System Administration (Q3-Q6)
 
+<br/>
+
 ## Q3: Linux File Permissions and User Management
 
 **Question**: Explain the Linux file permission system (rwx), and describe the roles of chmod, chown, umask, /etc/passwd, /etc/shadow, and /etc/skel.
@@ -150,6 +152,8 @@ After this, the home directory exists, the bash shell is applied, and every file
 
 ---
 
+<br/>
+
 ## Q4: systemd Service Management
 
 **Question**: Explain the key concepts of systemd and how to manage services with it. Include how to write a unit file and the main commands.
@@ -229,6 +233,8 @@ journalctl -u myapp.service --since today
 ```
 
 ---
+
+<br/>
 
 ## Q5: Network Management Commands
 
@@ -332,6 +338,8 @@ nmap -p 22,80,443 192.168.1.1
 
 ---
 
+<br/>
+
 ## Q6: Process Management and Monitoring
 
 **Question**: Explain the Linux process management commands (ps, top, htop, kill) and how to adjust process priority.
@@ -431,6 +439,7 @@ sudo renice -n 10 -u username
 
 ---
 
+<br/>
 
 ## Reference
 

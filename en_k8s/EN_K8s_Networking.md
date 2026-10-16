@@ -475,6 +475,8 @@ ip -6 route show
 
 ---
 
+<br/>
+
 ## Network Packet Flow (External → Cluster)
 
 ### 19. Kubernetes Network Packet Flow (External → Cluster)
@@ -701,6 +703,8 @@ The full external → Pod flow is the [Packet Flow Stages](#packet-flow-stages) 
 - [CNI Plugin Overview](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/)
 
 ---
+
+<br/>
 
 ## Reference
 

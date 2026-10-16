@@ -148,6 +148,8 @@ spec:
 
 ---
 
+<br/>
+
 ## 인프라 운영 Q&A (Q22-Q25, Q29-Q30)
 
 ### Q22. etcd의 Compaction과 Defragmentation을 자동화하는 방법은?
@@ -220,6 +222,8 @@ Karpenter는 Pod 요구사항(CPU, 메모리, GPU)을 보고 최적의 인스턴
 - 대규모 클러스터에서 List 요청이 API 서버를 과부하시킬 수 있으므로, Informer의 resync period를 늘리고, Pagination을 사용한다.
 
 ---
+
+<br/>
 
 ## 실전 사례 Q&A (Q51-Q53)
 
@@ -450,6 +454,8 @@ strategy:
 - weight canary는 점진·분석 게이팅 배포용 도구 — 롤아웃을 천천히 흘려보며 관찰해야 할 때 쓰는 것이지, 단지 gap-free만 필요할 땐 아니다.
 
 ---
+
+<br/>
 
 ## 참고
 

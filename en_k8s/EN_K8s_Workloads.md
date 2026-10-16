@@ -510,6 +510,8 @@ flowchart TB
 
 ---
 
+<br/>
+
 ## Workload Operations Q&A (StatefulSet / CronJob / DaemonSet)
 
 ### Q26. How do you manage a StatefulSet's Headless Service and Persistent Volumes?
@@ -535,6 +537,8 @@ flowchart TB
 - Monitoring Agents (node-exporter), CNI, and kube-proxy are deployed as DaemonSets; to include control-plane nodes too, add a Toleration.
 
 ---
+
+<br/>
 
 ## Reference
 

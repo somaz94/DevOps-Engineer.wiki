@@ -297,6 +297,8 @@ Kubernetes 서비스 계정(ServiceAccount)은 클러스터에서 실행되는 P
 
 ---
 
+<br/>
+
 ## 심화 보안 Q&A (Q36-Q40)
 
 ### Q36. Pod Security Standards(PSS)와 PSA의 enforce/audit/warn 모드 차이는?
@@ -382,6 +384,8 @@ Kubernetes Secret은 기본적으로 etcd에 평문 저장되므로 암호화가
 선택 기준: GitOps 환경은 Sealed Secrets, 멀티 클러스터/엔터프라이즈는 External Secrets Operator, 간단한 환경은 etcd 암호화.
 
 ---
+
+<br/>
 
 ## 참고
 

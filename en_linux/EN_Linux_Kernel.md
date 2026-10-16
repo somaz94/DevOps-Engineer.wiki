@@ -1,5 +1,7 @@
 # Linux Kernel Management & Parameter Tuning (Q7-Q8)
 
+<br/>
+
 ## Q7: Linux Kernel Management and Security
 
 **Question**: Explain how to manage Linux kernel modules and the differences between SELinux and AppArmor.
@@ -74,6 +76,8 @@ sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.nginx
 ```
 
 ---
+
+<br/>
 
 ## Q8: Linux Kernel Parameter Tuning
 
@@ -878,6 +882,8 @@ sudo sysctl --system
 - Verify the settings persist across system reboots (`/etc/sysctl.conf` or `/etc/sysctl.d/`)
 
 ---
+
+<br/>
 
 ## References
 

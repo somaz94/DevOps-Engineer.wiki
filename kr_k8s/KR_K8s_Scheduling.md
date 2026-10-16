@@ -1,5 +1,7 @@
 # Kubernetes 고급 스케줄링 (Q46-Q50)
 
+<br/>
+
 ## 고급 스케줄링 (46~50번)
 
 <br/>
@@ -394,6 +396,8 @@ histogram_quantile(0.99, sum by (le) (rate(kubeproxy_sync_proxy_rules_duration_s
 <br/>
 
 ---
+
+<br/>
 
 ## 참고
 

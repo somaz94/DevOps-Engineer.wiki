@@ -174,6 +174,7 @@ This demonstrates the workflow in which a feature branch is created from the mas
 
 ---
 
+<br/>
 
 ## Reference
 

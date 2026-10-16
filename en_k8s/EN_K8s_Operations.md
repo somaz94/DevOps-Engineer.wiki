@@ -149,6 +149,8 @@ spec:
 
 ---
 
+<br/>
+
 ## Infrastructure Operations Q&A (Q22-Q25, Q29-Q30)
 
 ### Q22. How do you automate etcd Compaction and Defragmentation?
@@ -221,6 +223,8 @@ Karpenter looks at Pod requirements (CPU, memory, GPU) and immediately provision
 - In large clusters, List requests can overload the API server, so increase the Informer resync period and use pagination.
 
 ---
+
+<br/>
 
 ## Real-Case Q&A (Q51-Q53)
 
@@ -451,6 +455,8 @@ Nuance: a **restart** recreates pods in the same ReplicaSet (delete-then-recreat
 - Weight-based canary is a different tool for progressive, analysis-gated delivery — reach for it when you need to bleed a rollout in slowly, not when you just need it gap-free.
 
 ---
+
+<br/>
 
 ## Reference
 

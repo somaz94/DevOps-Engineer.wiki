@@ -234,6 +234,8 @@ Chaos engineering surfaces weaknesses **by experiment rather than by accident**,
 
 ---
 
+<br/>
+
 ## Reference
 
 - [Microsoft Cloud Design Patterns](https://learn.microsoft.com/azure/architecture/patterns/)

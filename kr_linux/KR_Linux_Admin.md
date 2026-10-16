@@ -1,5 +1,7 @@
 # 리눅스 시스템 관리 (Q3-Q6)
 
+<br/>
+
 ## Q3: Linux 파일 권한과 사용자 관리
 
 **질문**: Linux의 파일 권한 시스템(rwx)을 설명하고, chmod, chown, umask, /etc/passwd, /etc/shadow, /etc/skel의 역할을 설명하세요.
@@ -150,6 +152,8 @@ sudo usermod -s /bin/bash exampleuser
 
 ---
 
+<br/>
+
 ## Q4: systemd 서비스 관리
 
 **질문**: systemd의 주요 개념과 서비스 관리 방법을 설명하세요. Unit 파일 작성 방법과 주요 명령어를 포함하세요.
@@ -229,6 +233,8 @@ journalctl -u myapp.service --since today
 ```
 
 ---
+
+<br/>
 
 ## Q5: 네트워크 관리 명령어
 
@@ -332,6 +338,8 @@ nmap -p 22,80,443 192.168.1.1
 
 ---
 
+<br/>
+
 ## Q6: 프로세스 관리 및 모니터링
 
 **질문**: Linux의 프로세스 관리 명령어(ps, top, htop, kill)를 설명하고, 프로세스 우선순위 조정 방법을 설명하세요.
@@ -431,6 +439,7 @@ sudo renice -n 10 -u username
 
 ---
 
+<br/>
 
 ## 참고 자료
 

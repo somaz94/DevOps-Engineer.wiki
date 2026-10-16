@@ -238,6 +238,8 @@ A CNCF standard that unifies the collection of the three data types above (Logs/
 
 ---
 
+<br/>
+
 ## Reference
 
 - [Google SRE Book (free)](https://sre.google/sre-book/table-of-contents/)

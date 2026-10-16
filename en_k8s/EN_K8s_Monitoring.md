@@ -1,5 +1,7 @@
 # Kubernetes Monitoring & Observability
 
+<br/>
+
 ## Monitoring & Observability (Q41-Q45)
 
 <br/>
@@ -419,6 +421,8 @@ Manage dashboards, data sources, and alerts together with infrastructure.
 <br/>
 
 ---
+
+<br/>
 
 ## Reference
 

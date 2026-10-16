@@ -1,5 +1,7 @@
 # 리눅스 기본 개념 (Q1-Q2)
 
+<br/>
+
 ## Q1: Linux의 기본 개념과 Monolithic Kernel 구조를 설명하세요
 
 **질문**: Linux 운영체제의 기본 개념을 설명하고, Monolithic Kernel 아키텍처가 무엇인지 Microkernel과 비교하여 설명하세요. Linux Kernel의 5가지 주요 역할과 주요 구성요소를 포함해 주세요.
@@ -93,6 +95,8 @@ CPU는 Ring 0으로 전환해 커널의 시스템 호출 핸들러로 진입하�
 
 ---
 
+<br/>
+
 ## Q2: Red Hat 계열과 Debian 계열 배포판 비교
 
 **질문**: Red Hat 계열(RHEL, CentOS, Fedora)과 Debian 계열(Debian, Ubuntu) 배포판의 차이점을 패키지 관리자, 릴리스 정책, 상업적 지원 측면에서 비교 설명하세요.
@@ -160,6 +164,7 @@ Debian 12부터는 rsyslog가 기본 설치되지 않아 `/var/log/syslog` 대�
 
 ---
 
+<br/>
 
 ## 참고 자료
 

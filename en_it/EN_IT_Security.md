@@ -291,6 +291,8 @@ A list, published periodically by **OWASP (Open Worldwide Application Security P
 
 ---
 
+<br/>
+
 ## Reference
 
 - [NIST SP 800-207 Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)

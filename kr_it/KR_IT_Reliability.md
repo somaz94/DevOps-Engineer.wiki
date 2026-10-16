@@ -234,6 +234,8 @@ raise GiveUp
 
 ---
 
+<br/>
+
 ## 참고 자료
 
 - [Microsoft Cloud Design Patterns](https://learn.microsoft.com/azure/architecture/patterns/)

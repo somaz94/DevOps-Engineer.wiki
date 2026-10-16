@@ -1,5 +1,7 @@
 # Linux Basic Concepts (Q1-Q2)
 
+<br/>
+
 ## Q1: Explain the Basic Concepts of Linux and the Monolithic Kernel Architecture
 
 **Question**: Explain the basic concepts of the Linux operating system, and describe what a monolithic kernel architecture is by comparing it with a microkernel. Include the five main roles of the Linux kernel and its main components.
@@ -93,6 +95,8 @@ As shown above, Linux is a monolithic kernel whose drivers also run in kernel sp
 
 ---
 
+<br/>
+
 ## Q2: Comparing Red Hat-Based and Debian-Based Distributions
 
 **Question**: Compare Red Hat-based (RHEL, CentOS, Fedora) and Debian-based (Debian, Ubuntu) distributions in terms of package manager, release policy, and commercial support.
@@ -160,6 +164,7 @@ On older RHEL/CentOS releases, replace `dnf` with `yum` (`dnf config-manager` co
 
 ---
 
+<br/>
 
 ## Reference
 

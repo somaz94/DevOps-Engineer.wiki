@@ -238,6 +238,8 @@ SLI에 대한 목표값으로, "이만큼은 달성하겠다"는 내부 약속�
 
 ---
 
+<br/>
+
 ## 참고 자료
 
 - [Google SRE Book (무료 공개)](https://sre.google/sre-book/table-of-contents/)

@@ -1,5 +1,7 @@
 # 리눅스 커널 관리 & 파라미터 튜닝 (Q7-Q8)
 
+<br/>
+
 ## Q7: Linux Kernel 관리 및 보안
 
 **질문**: Linux Kernel 모듈 관리 방법과 SELinux/AppArmor의 차이점을 설명하세요.
@@ -74,6 +76,8 @@ sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.nginx
 ```
 
 ---
+
+<br/>
 
 ## Q8: 리눅스 커널 파라미터 튜닝
 
@@ -878,6 +882,8 @@ sudo sysctl --system
 - 시스템 재부팅 시에도 유지되는지 확인 (`/etc/sysctl.conf` 또는 `/etc/sysctl.d/`)
 
 ---
+
+<br/>
 
 ## 참고 자료
 

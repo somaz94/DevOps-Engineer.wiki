@@ -1,5 +1,7 @@
 # Kubernetes Advanced Scheduling
 
+<br/>
+
 ## Advanced Scheduling (Q46-Q50)
 
 <br/>
@@ -392,6 +394,8 @@ histogram_quantile(0.99, sum by (le) (rate(kubeproxy_sync_proxy_rules_duration_s
 <br/>
 
 ---
+
+<br/>
 
 ## Reference
 

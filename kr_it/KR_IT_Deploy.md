@@ -261,6 +261,8 @@ spec:
 
 ---
 
+<br/>
+
 ## 참고 자료
 
 - [OpenGitOps Principles](https://opengitops.dev/)

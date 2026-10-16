@@ -200,6 +200,8 @@ EDA의 메시지 전달 보장은 최대 1회(at-most-once)·최소 1회(at-leas
 
 ---
 
+<br/>
+
 ## 참고 자료
 
 - [The Twelve-Factor App](https://12factor.net/)
