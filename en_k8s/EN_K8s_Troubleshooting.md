@@ -1,5 +1,7 @@
 # Kubernetes Troubleshooting in Practice
 
+<br/>
+
 ## Troubleshooting (Q31-Q35)
 
 <br/>
@@ -11,13 +13,15 @@ When CPU Limits are set, they are enforced via CFS (Completely Fair Scheduler) Q
 #### Detection:
 
 ```bash
-# Check throttling via metrics
+# Per-container CPU usage (throttling itself only shows up in the metrics below)
 kubectl top pods --containers
 
-# PromQL query
-rate(container_cpu_cfs_throttled_seconds_total[5m]) /
+# PromQL query: share of CFS periods that were throttled
+rate(container_cpu_cfs_throttled_periods_total[5m]) /
 rate(container_cpu_cfs_periods_total[5m]) > 0.25
 ```
+
+`container_cpu_cfs_throttled_seconds_total` gives the cumulative time a container has spent throttled.
 
 #### Root Cause:
 
@@ -25,7 +29,7 @@ CFS enforces CPU Limits in 100ms periods. A container with `cpu: "500m"` can onl
 
 #### Solutions:
 
-**1. Remove Limits or set them high enough:**
+**1. Remove Limits or set them high enough (when Guaranteed QoS is not needed):**
 
 ```yaml
 resources:
@@ -35,7 +39,7 @@ resources:
     cpu: "2000m"   # Set much higher than requests
 ```
 
-**2. Set only Requests (no Limits):**
+**2. Set only Requests (no Limits) to keep the scheduling guarantee:**
 
 ```yaml
 resources:
@@ -44,7 +48,13 @@ resources:
   # No limits — Burstable QoS class
 ```
 
-**3. Tune JVM for Java applications:**
+**3. Disable CFS Quota on the kubelet (not recommended):**
+
+Setting the kubelet flag `--cpu-cfs-quota=false` stops CFS Quota enforcement for every Pod on that node, so CPU Limits no longer take effect there.
+
+**4. Tune JVM for Java applications:**
+
+`-XX:ActiveProcessorCount` sets the number of CPUs the JVM recognizes.
 
 ```yaml
 env:
@@ -62,7 +72,7 @@ env:
 
 ### Q32. How do you resolve DNS resolution delays caused by ndots=5?
 
-The `ndots:5` setting in a Pod's `/etc/resolv.conf` can trigger up to 6 DNS queries per lookup.
+The `ndots:5` setting in a Pod's `/etc/resolv.conf` sends an external name through every search domain before it is queried as-is, so a single lookup turns into several DNS queries.
 
 #### How It Works:
 
@@ -78,6 +88,8 @@ Querying `example.com` triggers this search order:
 2. `example.com.svc.cluster.local`
 3. `example.com.cluster.local`
 4. `example.com` (final — only resolves here)
+
+That is four queries for `example.com`, and more when the node adds search domains of its own.
 
 #### Solutions:
 
@@ -108,7 +120,7 @@ data:
     .:53 {
       autopath @kubernetes
       kubernetes cluster.local in-addr.arpa ip6.arpa {
-        pods insecure
+        pods verified   # Required by autopath
         fallthrough in-addr.arpa ip6.arpa
       }
       cache 30
@@ -119,7 +131,11 @@ data:
 
 ```bash
 # Per-node DNS cache; upstream queries go over TCP to avoid conntrack
-kubectl apply -f https://k8s.io/examples/admin/dns/nodelocaldns.yaml
+# Fill in the sample manifest's placeholders before applying (kube-proxy iptables mode shown)
+curl -LO https://raw.githubusercontent.com/kubernetes/kubernetes/master/cluster/addons/dns/nodelocaldns/nodelocaldns.yaml
+coredns=$(kubectl get svc kube-dns -n kube-system -o jsonpath='{.spec.clusterIP}')
+sed -i "s/__PILLAR__LOCAL__DNS__/169.254.20.10/g; s/__PILLAR__DNS__DOMAIN__/cluster.local/g; s/__PILLAR__DNS__SERVER__/$coredns/g" nodelocaldns.yaml
+kubectl create -f nodelocaldns.yaml
 ```
 
 #### Monitoring:
@@ -138,6 +154,8 @@ rate(coredns_dns_responses_total{rcode="SERVFAIL"}[5m])
 
 - **ErrImagePull**: First image pull failure
 - **ImagePullBackOff**: Retrying with exponential backoff after repeated failures
+
+The exact error is in the Events section of `kubectl describe pod`.
 
 #### Causes and Solutions:
 
@@ -184,7 +202,7 @@ curl --head -H "Authorization: Bearer <token>" \
   https://registry-1.docker.io/v2/ratelimitpreview/test/manifests/latest
 ```
 
-- Solution: Authenticate with Docker Hub account or set up a registry mirror
+- Solution: Authenticate with a Docker Hub account or set up a registry mirror such as Harbor
 
 **4. Network issue:**
 
@@ -244,13 +262,22 @@ systemctl status containerd
 **kubelet cannot start:**
 
 ```bash
-# Certificate issue
-ls -la /etc/kubernetes/pki/
-openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -dates
+# Certificate issue: check expiry of the kubeadm-managed certs
+kubeadm certs check-expiration
+# kubelet client cert (rotated by the kubelet itself, not renewed by kubeadm)
+openssl x509 -in /var/lib/kubelet/pki/kubelet-client-current.pem -noout -enddate
 
-# Fix: Rotate certificates
+# Fix (on every control-plane node): renew, then restart the control-plane static Pods
 kubeadm certs renew all
-systemctl restart kubelet
+for c in kube-apiserver kube-controller-manager kube-scheduler etcd; do
+  mv /etc/kubernetes/manifests/$c.yaml /tmp/ && sleep 20   # kubelet stops the Pod (fileCheckFrequency, 20s)
+  mv /tmp/$c.yaml /etc/kubernetes/manifests/ && sleep 20   # kubelet recreates it with the new cert
+done
+kubeadm certs check-expiration
+
+# Refresh kubeconfig from the renewed admin.conf
+sudo cp /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
 **Disk pressure:**
@@ -270,19 +297,23 @@ journalctl --vacuum-size=500M
 **CNI issue:**
 
 ```bash
-# Restart CNI pods
-kubectl delete pod -n kube-system -l k8s-app=calico-node
+# Inspect the CNI config on the affected node
+ls -l /etc/cni/net.d/
+cat /etc/cni/net.d/10-calico.conflist
 
-# Reinitialize CNI
-rm -rf /etc/cni/net.d/*
-systemctl restart kubelet
+# Restart only that node's CNI Pod
+kubectl -n kube-system delete pod -l k8s-app=calico-node --field-selector spec.nodeName=<node-name>
+
+# Last resort, on that node only: remove the corrupted conflist; the restarted CNI Pod rewrites it
+rm /etc/cni/net.d/10-calico.conflist
+kubectl -n kube-system delete pod -l k8s-app=calico-node --field-selector spec.nodeName=<node-name>
 ```
 
 #### Recovery Procedure:
 
 1. `systemctl restart kubelet` — attempt restart
-2. Clean up disk space (logs, images)
-3. Restart CNI Pods
+2. Clean up disk space (`crictl rmi --prune`, `journalctl --vacuum-size`, deleting only old logs)
+3. Restart the CNI Pod on that node
 4. If unrecoverable — replace the node
 
 **Pod rescheduling**: Once the default toleration for the `node.kubernetes.io/not-ready` / `unreachable` taints expires (`tolerationSeconds: 300`, 5 minutes), Pods are evicted and rescheduled to other nodes.
@@ -291,7 +322,7 @@ systemctl restart kubelet
 
 ### Q35. How do you resolve a Persistent Volume stuck in Terminating state?
 
-PV/PVC stuck in Terminating state is caused by Finalizers. Finalizers ensure cleanup work before resource deletion.
+A PV/PVC stuck in Terminating state is usually held by a Finalizer. Finalizers ensure cleanup work runs before the resource is deleted.
 
 #### Diagnosis:
 
@@ -306,6 +337,8 @@ kubectl get pv <pv-name> -o jsonpath='{.metadata.finalizers}'
 ```
 
 #### Solution:
+
+Delete any Pod still using the PVC first, then confirm that `Used By` in `kubectl describe pvc <pvc-name>` is empty. Once the Pod is gone, the `kubernetes.io/pvc-protection` finalizer is released on its own and the deletion usually completes. Patching the finalizers to null is a last resort that skips the cleanup work, so use it only after checking the actual volume state.
 
 ```bash
 # 1. Check if Pod is using the PVC
@@ -324,8 +357,10 @@ kubectl patch pv <pv-name> -p '{"metadata":{"finalizers":null}}'
 
 #### AWS EBS-specific handling:
 
+With AWS EBS, deletion can hang because the volume never actually detaches. Detach it manually in the AWS Console or with the CLI.
+
 ```bash
-# Check if volume is detached in AWS Console
+# Check the volume's attachment state
 aws ec2 describe-volumes --volume-ids <volume-id>
 
 # If still attached, force detach
@@ -362,6 +397,423 @@ When using this mode, a PVC without a Pod will remain in Pending state — this 
 <br/>
 
 ---
+
+<br/>
+
+## Pod Failure States: A Comprehensive Summary
+
+<br/>
+
+### Causes and Solutions for Pod Failure States (ImagePullBackOff, ErrImagePull, CrashLoopBackOff, CreateContainerConfigError, Pending)
+
+**Question**: Explain the causes, behavior, and troubleshooting of the main failure states that keep a Pod from running in Kubernetes: ImagePullBackOff, ErrImagePull, CrashLoopBackOff, CreateContainerConfigError, and Pending.
+
+**Answer**:
+
+#### Pod Lifecycle and Failure States
+
+After it is created, a Pod goes through the following stages:
+
+```
+Pending → ContainerCreating → Running → Succeeded/Failed
+   ↓           ↓                  ↓
+Error states can occur
+```
+
+Most failure states occur while the kubelet is starting containers.
+
+---
+
+#### 1. ImagePullBackOff / ErrImagePull
+
+**Cause**: The container image cannot be downloaded from the registry
+
+**Scenarios**:
+- The image does not exist (wrong image name/tag)
+- Private Registry authentication failure
+- The registry is unreachable because of a network problem
+- Registry rate limit exceeded (Docker Hub free account)
+
+**How it works**:
+```
+1. The kubelet asks the CRI to pull the image
+2. The CRI requests the image from the registry
+3. On failure, the status becomes ErrImagePull
+4. The kubelet retries (exponential backoff)
+5. Repeated failures switch the status to ImagePullBackOff
+6. Retry interval: 10s → 20s → 40s → 80s → 160s (max 5 minutes)
+```
+
+**Troubleshooting**:
+
+```bash
+# 1. Check Pod status
+kubectl describe pod my-pod
+# Look for the error message in the Events section:
+# "Failed to pull image "nginx:invalidtag": rpc error: code = NotFound"
+
+# 2. Check the image name/tag
+kubectl get pod my-pod -o jsonpath='{.spec.containers[*].image}'
+
+# 3. Check ImagePullSecrets (Private Registry)
+kubectl get pod my-pod -o jsonpath='{.spec.imagePullSecrets}'
+
+# 4. Check the Secret
+kubectl get secret my-registry-secret -o yaml
+
+# 5. Test pulling the image directly (on the node)
+# After SSH-ing into that node
+sudo crictl pull docker.io/library/nginx:latest
+```
+
+**Solutions**:
+
+```yaml
+# Option 1: Specify a valid image tag
+spec:
+  containers:
+  - name: app
+    image: nginx:1.21  # Use a tag that exists
+
+---
+# Option 2: Private Registry authentication (create a Secret)
+kubectl create secret docker-registry my-registry-secret \
+  --docker-server=gcr.io \
+  --docker-username=_json_key \
+  --docker-password="$(cat key.json)" \
+  --docker-email=user@example.com
+
+# Attach the Secret to the Pod
+spec:
+  imagePullSecrets:
+  - name: my-registry-secret
+  containers:
+  - name: app
+    image: gcr.io/my-project/my-app:v1.0
+
+---
+# Option 3: Adjust imagePullPolicy
+spec:
+  containers:
+  - name: app
+    image: nginx:latest
+    imagePullPolicy: IfNotPresent  # Skip the pull when the image exists locally
+    # Always (default for :latest)
+    # Never (always use the local image)
+```
+
+---
+
+#### 2. CrashLoopBackOff
+
+**Cause**: The container exits right after starting and keeps being restarted
+
+**Scenarios**:
+- Application code errors (panic, segmentation fault)
+- Configuration file errors
+- Missing required environment variables
+- Liveness Probe failures
+- Permission issues (when running as a non-root user)
+- Insufficient resources (OOMKilled)
+
+**How it works**:
+```
+1. The kubelet starts the container
+2. The container process exits with an exit code
+3. The kubelet tries to restart it (restartPolicy: Always by default)
+4. On failure, the restart delay grows (exponential backoff)
+5. Delay: 10s → 20s → 40s → 80s → 160s (max 5 minutes)
+6. The status shows CrashLoopBackOff
+```
+
+**Troubleshooting**:
+
+```bash
+# 1. Check Pod status and restart count
+kubectl get pod my-pod
+# NAME      READY   STATUS             RESTARTS   AGE
+# my-pod    0/1     CrashLoopBackOff   5          3m
+
+# 2. Check Pod events
+kubectl describe pod my-pod
+# Events:
+# Back-off restarting failed container
+
+# 3. Check logs (current container)
+kubectl logs my-pod
+
+# 4. Check logs of the previous container (before the restart)
+kubectl logs my-pod --previous
+
+# 5. Logs from all containers (multi-container Pod)
+kubectl logs my-pod --all-containers=true
+
+# 6. Check the exit code
+kubectl get pod my-pod -o jsonpath='{.status.containerStatuses[0].lastState.terminated.exitCode}'
+# Exit code meanings:
+# 0: Normal exit
+# 1: General error
+# 137: SIGKILL (OOMKilled)
+# 139: Segmentation fault
+# 143: SIGTERM
+
+# 7. Check resource usage
+kubectl top pod my-pod
+
+# 8. Check for OOMKilled
+kubectl describe pod my-pod | grep -i oom
+```
+
+**Solutions**:
+
+```yaml
+# Option 1: Set environment variables
+spec:
+  containers:
+  - name: app
+    image: myapp:v1.0
+    env:
+    - name: DATABASE_URL
+      value: "postgresql://db:5432"
+    - name: LOG_LEVEL
+      value: "debug"
+
+---
+# Option 2: Adjust resource limits (prevent OOMKilled)
+spec:
+  containers:
+  - name: app
+    image: myapp:v1.0
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "100m"
+      limits:
+        memory: "512Mi"
+        cpu: "500m"
+
+---
+# Option 3: Tune the Liveness Probe
+spec:
+  containers:
+  - name: app
+    image: myapp:v1.0
+    livenessProbe:
+      httpGet:
+        path: /healthz
+        port: 8080
+      initialDelaySeconds: 30  # Allow time for startup
+      periodSeconds: 10
+      failureThreshold: 3
+
+---
+# Option 4: Run in debug mode (command override)
+spec:
+  containers:
+  - name: app
+    image: myapp:v1.0
+    command: ["/bin/sh"]
+    args: ["-c", "sleep 3600"]  # Wait 1 hour (for debugging)
+```
+
+---
+
+#### 3. CreateContainerConfigError
+
+**Cause**: An error occurs while generating the container configuration
+
+**Scenarios**:
+- The ConfigMap or Secret does not exist
+- Wrong Volume Mount path
+- Invalid environment variable reference
+
+**How it works**:
+```
+1. The kubelet reads the Pod spec
+2. It checks the ConfigMap/Secret references
+3. If a resource is missing: CreateContainerConfigError
+4. The kubelet retries periodically (waiting for the resource to be created)
+```
+
+**Troubleshooting**:
+
+```bash
+# 1. Check Pod status
+kubectl describe pod my-pod
+# Events:
+# Error: configmap "app-config" not found
+
+# 2. Check that the ConfigMap exists
+kubectl get configmap app-config
+
+# 3. Check that the Secret exists
+kubectl get secret app-secret
+
+# 4. Check the Volume configuration
+kubectl get pod my-pod -o yaml | grep -A 10 volumes
+```
+
+**Solutions**:
+
+```yaml
+# Option 1: Create the ConfigMap first
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  app.conf: |
+    server {
+      listen 80;
+    }
+
+---
+# Option 2: Use the optional flag (the Pod runs even without it)
+spec:
+  containers:
+  - name: app
+    image: nginx
+    envFrom:
+    - configMapRef:
+        name: app-config
+        optional: true  # Start even if the ConfigMap is missing
+
+---
+# Option 3: Correct Volume Mount
+spec:
+  containers:
+  - name: app
+    image: nginx
+    volumeMounts:
+    - name: config-volume
+      mountPath: /etc/nginx/nginx.conf
+      subPath: nginx.conf  # Mount only one key of the ConfigMap
+  volumes:
+  - name: config-volume
+    configMap:
+      name: nginx-config
+```
+
+---
+
+#### 4. Pending State
+
+**Cause**: The Pod cannot be scheduled
+
+**Scenarios**:
+- Insufficient resources (nodes lack CPU/memory)
+- The PVC is not Bound
+- Node Selector/Affinity conditions are not met
+- Taints/Tolerations mismatch
+
+**Troubleshooting**:
+
+```bash
+# 1. Find why scheduling failed
+kubectl describe pod my-pod
+# Events:
+# 0/3 nodes are available: insufficient cpu.
+
+# 2. Check node resources
+kubectl top nodes
+kubectl describe nodes
+
+# 3. Check PVC status
+kubectl get pvc
+# A Pending STATUS means no PV is available
+
+# 4. Check the Node Selector
+kubectl get pod my-pod -o jsonpath='{.spec.nodeSelector}'
+```
+
+**Solutions**:
+
+```yaml
+# Option 1: Reduce resource requests
+spec:
+  containers:
+  - name: app
+    resources:
+      requests:
+        cpu: "100m"  # Reduced from 1000m to 100m
+        memory: "128Mi"
+
+---
+# Option 2: Add nodes (scale out the cluster)
+# Enable EKS autoscaling or add nodes manually
+
+---
+# Option 3: Provision a PV
+# Check the StorageClass provisioner, then wait for the PV to be created automatically
+kubectl get storageclass
+```
+
+---
+
+#### Failure State Flowchart
+
+```
+Pod creation request
+    ↓
+[Pending] ← Scheduling failure (insufficient resources, Node Selector)
+    ↓
+[ContainerCreating]
+    ↓
+Image pull → [ErrImagePull] → [ImagePullBackOff]
+    ↓
+Config generation → [CreateContainerConfigError]
+    ↓
+Container start → [CrashLoopBackOff] (Exit Code != 0)
+    ↓
+[Running]
+    ↓
+Liveness Probe failure → restart → [CrashLoopBackOff]
+```
+
+---
+
+#### General Debugging Order
+
+```bash
+# Step 1: Check Pod status
+kubectl get pod my-pod
+
+# Step 2: Check detailed events
+kubectl describe pod my-pod
+
+# Step 3: Check logs
+kubectl logs my-pod --previous
+
+# Step 4: Check the Pod YAML
+kubectl get pod my-pod -o yaml
+
+# Step 5: Check node status (when Pending)
+kubectl describe node <node-name>
+
+# Step 6: Check resource usage
+kubectl top pod my-pod
+kubectl top node
+
+# Step 7: Run a temporary debug Pod
+kubectl run debug --image=busybox -it --rm -- /bin/sh
+```
+
+#### Summary
+
+| State | Cause | Main fix |
+|------|------|----------------|
+| **ImagePullBackOff** | Image download failure | Check the image tag, add imagePullSecrets |
+| **CrashLoopBackOff** | Container exits immediately | Check logs, adjust env vars/resources |
+| **CreateContainerConfigError** | Missing ConfigMap/Secret | Create the resource first, optional flag |
+| **Pending** | Scheduling failure | Check node resources, adjust Node Selector |
+
+Understanding these failure states lets you quickly diagnose and fix Pods that will not run in Kubernetes.
+
+<br/>
+
+---
+
+<br/>
 
 ## Reference
 

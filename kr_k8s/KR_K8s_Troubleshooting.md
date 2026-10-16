@@ -1,96 +1,410 @@
 # Kubernetes 트러블슈팅 실전 (Q31-Q35)
 
+<br/>
+
 ## 트러블슈팅 실전 (Q31-Q35)
 
 <br/>
 
 ### Q31. CPU Throttling 문제와 CFS Quota 최적화는?
-- CPU Limits 설정 시 CFS(Completely Fair Scheduler) Quota로 제한되며, 실제 사용률이 낮아도 throttling이 발생할 수 있다. 
-- `container_cpu_cfs_throttled_seconds_total` 메트릭으로 감지한다. 
 
-#### 해결: 
-- ① Limits를 제거하거나 충분히 높게 설정(Guaranteed QoS 필요 없으면)
-- ② CPU Requests만 설정하여 스케줄링 보장
-- ③ `--cpu-cfs-quota=false`로 Quota 비활성화(비권장). 
-- Java 애플리케이션은 `-XX:ActiveProcessorCount`로 JVM이 인식하는 CPU 개수를 조정한다. Requests는 실제 평균 사용량, Limits는 spike 허용 범위로 설정한다.
+CPU Limits를 설정하면 CFS(Completely Fair Scheduler) Quota로 제한되며, 실제 사용률이 낮아도 throttling이 발생할 수 있다.
+
+#### 탐지:
+
+```bash
+# 컨테이너별 CPU 사용량 (throttling 자체는 아래 메트릭에서만 보인다)
+kubectl top pods --containers
+
+# PromQL 쿼리: throttling된 CFS period의 비율
+rate(container_cpu_cfs_throttled_periods_total[5m]) /
+rate(container_cpu_cfs_periods_total[5m]) > 0.25
+```
+
+컨테이너가 throttling으로 묶여 있던 누적 시간은 `container_cpu_cfs_throttled_seconds_total`로 확인한다.
+
+#### 근본 원인:
+
+CFS는 CPU Limits를 100ms 주기(period) 단위로 적용한다. `cpu: "500m"`인 컨테이너는 100ms마다 CPU를 50ms까지만 쓸 수 있다. 요청이 순간적으로 몰리는 워크로드는 이 Quota를 금방 소진하므로, 평균 사용률이 낮아도 throttling이 걸린다.
+
+#### 해결:
+
+**1. Limits를 제거하거나 충분히 높게 설정(Guaranteed QoS가 필요 없을 때):**
+
+```yaml
+resources:
+  requests:
+    cpu: "500m"
+  limits:
+    cpu: "2000m"   # requests보다 훨씬 높게 설정
+```
+
+**2. Requests만 설정해 스케줄링 보장은 유지(Limits 없음):**
+
+```yaml
+resources:
+  requests:
+    cpu: "500m"
+  # Limits 없음 — Burstable QoS 클래스
+```
+
+**3. kubelet에서 CFS Quota 비활성화(비권장):**
+
+kubelet에 `--cpu-cfs-quota=false`를 설정하면 그 노드의 모든 Pod에 CFS Quota가 적용되지 않으므로, 해당 노드에서는 CPU Limits가 효력을 잃는다.
+
+**4. Java 애플리케이션의 JVM 튜닝:**
+
+`-XX:ActiveProcessorCount`로 JVM이 인식하는 CPU 개수를 조정한다.
+
+```yaml
+env:
+- name: JAVA_OPTS
+  value: "-XX:ActiveProcessorCount=2 -XX:+UseContainerSupport"
+```
+
+#### 권장 사항:
+
+- `requests`는 실제 평균 사용량에 맞춘다
+- `limits`는 피크 사용량(spike 허용 범위)에 맞춘다
+- `Guaranteed` QoS(requests == limits)는 지연에 민감한 워크로드에만 쓴다
 
 <br/>
 
 ### Q32. DNS 해석 지연과 ndots=5 문제 해결은?
-- Pod의 /etc/resolv.conf에 ndots:5 설정으로 인해 최대 6번의 DNS 쿼리가 발생한다. 
-- example.com 조회 시 example.com.ns.svc.cluster.local → example.com.svc.cluster.local → example.com.cluster.local → example.com 순서로 조회한다(노드의 search 도메인이 있으면 그만큼 더 늘어난다). 
 
-#### 해결: 
-- ① FQDN 사용(예: api.example.com.)
-- ② dnsConfig로 ndots:2 설정
-- ③ CoreDNS autopath plugin 활성화
-- ④ NodeLocal DNSCache 사용(노드별 DNS 캐시, upstream 질의를 TCP로 전환해 conntrack 회피). 
-- `coredns_dns_request_duration_seconds` 메트릭으로 응답 시간을 모니터링한다.
+Pod의 `/etc/resolv.conf`에 `ndots:5`가 설정되어 있으면 외부 도메인도 search 도메인을 모두 거친 뒤에야 원래 이름으로 조회된다. 그래서 한 번의 조회가 여러 번의 DNS 쿼리로 늘어난다.
+
+#### 동작 방식:
+
+```
+# Pod의 /etc/resolv.conf
+nameserver 10.96.0.10
+search default.svc.cluster.local svc.cluster.local cluster.local
+options ndots:5
+```
+
+`example.com`을 조회하면 다음 순서로 찾는다.
+1. `example.com.default.svc.cluster.local`
+2. `example.com.svc.cluster.local`
+3. `example.com.cluster.local`
+4. `example.com` (마지막 — 여기서야 해석된다)
+
+`example.com` 하나에 쿼리가 네 번 나가고, 노드에 자체 search 도메인이 있으면 그만큼 더 늘어난다.
+
+#### 해결:
+
+**1. FQDN 사용(끝에 점 추가):**
+
+```python
+# 코드 예시
+requests.get("http://api.example.com./v1/users")
+```
+
+**2. Pod 단위로 ndots 낮추기:**
+
+```yaml
+spec:
+  dnsConfig:
+    options:
+    - name: ndots
+      value: "2"
+    - name: single-request-reopen   # A/AAAA 병렬 조회의 race condition 방지
+```
+
+**3. CoreDNS autopath plugin 활성화:**
+
+```yaml
+# CoreDNS ConfigMap
+data:
+  Corefile: |
+    .:53 {
+      autopath @kubernetes
+      kubernetes cluster.local in-addr.arpa ip6.arpa {
+        pods verified   # autopath에 필요
+        fallthrough in-addr.arpa ip6.arpa
+      }
+      cache 30
+    }
+```
+
+**4. NodeLocal DNSCache 배포:**
+
+```bash
+# 노드별 DNS 캐시. upstream 질의를 TCP로 보내 conntrack을 피한다
+# 샘플 manifest의 placeholder를 채운 뒤 적용한다 (kube-proxy iptables 모드 기준)
+curl -LO https://raw.githubusercontent.com/kubernetes/kubernetes/master/cluster/addons/dns/nodelocaldns/nodelocaldns.yaml
+coredns=$(kubectl get svc kube-dns -n kube-system -o jsonpath='{.spec.clusterIP}')
+sed -i "s/__PILLAR__LOCAL__DNS__/169.254.20.10/g; s/__PILLAR__DNS__DOMAIN__/cluster.local/g; s/__PILLAR__DNS__SERVER__/$coredns/g" nodelocaldns.yaml
+kubectl create -f nodelocaldns.yaml
+```
+
+#### 모니터링:
+
+```promql
+# CoreDNS 응답 시간
+histogram_quantile(0.99, rate(coredns_dns_request_duration_seconds_bucket[5m]))
+
+# DNS 에러 발생률
+rate(coredns_dns_responses_total{rcode="SERVFAIL"}[5m])
+```
 
 <br/>
 
 ### Q33. ImagePullBackOff vs ErrImagePull 차이와 Private Registry 인증 문제는?
-ErrImagePull은 첫 번째 이미지 pull 실패, ImagePullBackOff는 재시도 중 백오프 상태다. 
 
-#### 원인: 
-- ① 이미지 존재 안 함
-- ② Private Registry 인증 실패
-- ③ Rate Limit(Docker Hub)
-- ④ 네트워크 문제. 
+- **ErrImagePull**: 이미지 pull이 처음 실패한 상태
+- **ImagePullBackOff**: 실패가 반복되어 exponential backoff로 재시도 중인 상태
 
-#### 해결: 
-- ① imagePullSecrets로 Registry 인증(docker-registry Secret 생성)
-- ② ServiceAccount에 imagePullSecrets 추가하여 자동 적용
-- ③ imagePullPolicy를 IfNotPresent로 변경하여 로컬 이미지 우선 사용
-- ④ Registry Mirror 또는 Harbor 구축. 
-- kubectl describe pod로 정확한 에러를 확인한다.
+정확한 에러는 `kubectl describe pod`의 Events에서 확인한다.
+
+#### 원인과 해결:
+
+**1. 이미지가 존재하지 않음:**
+
+```bash
+kubectl describe pod <pod-name>
+# 확인: Failed to pull image "my-image:v1.0": ... not found
+```
+
+**2. Private Registry 인증 실패:**
+
+```bash
+# docker-registry Secret 생성
+kubectl create secret docker-registry regcred \
+  --docker-server=<registry-url> \
+  --docker-username=<username> \
+  --docker-password=<password> \
+  --docker-email=<email>
+```
+
+```yaml
+# Pod spec에서 참조
+spec:
+  imagePullSecrets:
+  - name: regcred
+```
+
+```yaml
+# ServiceAccount에 추가해 자동으로 적용
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default
+imagePullSecrets:
+- name: regcred
+```
+
+**3. Docker Hub Rate Limit:**
+
+```bash
+# Rate limit 상태 확인
+curl --head -H "Authorization: Bearer <token>" \
+  https://registry-1.docker.io/v2/ratelimitpreview/test/manifests/latest
+```
+
+- 해결: Docker Hub 계정으로 인증하거나 Harbor 같은 Registry Mirror를 구축한다
+
+**4. 네트워크 문제:**
+
+```bash
+# Pod 안에서 DNS 해석 확인
+kubectl run debug --image=busybox --rm -it -- nslookup <registry-url>
+
+# 노드 네트워크 연결 확인
+kubectl debug node/<node-name> -it --image=ubuntu
+```
+
+**5. 로컬 이미지 사용(IfNotPresent):**
+
+```yaml
+spec:
+  containers:
+  - name: app
+    image: my-app:v1.0
+    imagePullPolicy: IfNotPresent   # 로컬 캐시가 있으면 사용
+```
 
 <br/>
 
 ### Q34. Node NotReady 상태의 원인 분석과 복구 절차는?
 
-#### Node NotReady 원인: 
-- ① kubelet 중지/crash
-- ② 네트워크 파티션
-- ③ 디스크/메모리 부족
-- ④ CNI 문제. 
+#### 주요 원인:
 
-#### 진단: 
-- ① kubectl describe node로 Condition 확인(DiskPressure, MemoryPressure, PIDPressure) → 
-- ② 노드 SSH 접속 후 systemctl status kubelet → 
-- ③ journalctl -u kubelet로 로그 확인 → 
-- ④ df -h, free -m로 리소스 확인. 
+1. kubelet 중지/crash
+2. 네트워크 파티션
+3. 디스크/메모리 부족
+4. CNI plugin 문제
+5. 인증서 만료
 
-#### 복구: 
-- ① systemctl restart kubelet
-- ② 디스크 정리(`crictl rmi --prune`, `journalctl --vacuum-size`, 오래된 로그만 선별 삭제)
-- ③ CNI Pod 재시작
-- ④ 복구 안 되면 노드 교체. 
-- Pod는 `node.kubernetes.io/not-ready`·`unreachable` taint의 기본 toleration(`tolerationSeconds: 300`, 5분)이 지나면 축출되어 다른 노드로 재스케줄된다.
+#### 진단 절차:
+
+```bash
+# 1단계: Node Condition 확인
+kubectl describe node <node-name>
+# 확인 항목: DiskPressure, MemoryPressure, PIDPressure, NetworkUnavailable
+
+# 2단계: 노드에 SSH 접속 후 kubelet 확인
+systemctl status kubelet
+journalctl -u kubelet -f --since "10 minutes ago"
+
+# 3단계: 리소스 사용량 확인
+df -h        # 디스크 사용량
+free -m      # 메모리 사용량
+df -i        # inode 사용량 (놓치기 쉽다)
+
+# 4단계: CNI 확인
+kubectl get pods -n kube-system | grep -E "calico|flannel|cilium"
+systemctl status containerd
+```
+
+#### 자주 보이는 에러 패턴과 해결:
+
+**kubelet이 시작되지 않을 때:**
+
+```bash
+# 인증서 문제: kubeadm이 관리하는 인증서의 만료일 확인
+kubeadm certs check-expiration
+# kubelet 클라이언트 인증서 (kubeadm이 갱신하지 않고 kubelet이 직접 rotation)
+openssl x509 -in /var/lib/kubelet/pki/kubelet-client-current.pem -noout -enddate
+
+# 해결 (모든 control-plane 노드에서 실행): 갱신한 뒤 control-plane static Pod를 재시작
+kubeadm certs renew all
+for c in kube-apiserver kube-controller-manager kube-scheduler etcd; do
+  mv /etc/kubernetes/manifests/$c.yaml /tmp/ && sleep 20   # kubelet이 Pod를 종료 (fileCheckFrequency, 20초)
+  mv /tmp/$c.yaml /etc/kubernetes/manifests/ && sleep 20   # kubelet이 새 인증서로 Pod를 다시 생성
+done
+kubeadm certs check-expiration
+
+# 갱신된 admin.conf로 kubeconfig 교체
+sudo cp /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+```
+
+**디스크 압박(Disk pressure):**
+
+```bash
+# 컨테이너 이미지 정리
+crictl rmi --prune
+
+# 사용하지 않는 Docker 이미지 삭제 (Docker 런타임 노드 전용, containerd 노드는 위의 crictl 사용)
+docker system prune -af
+
+# 로그 파일 정리
+find /var/log -name "*.log" -mtime +7 -delete
+journalctl --vacuum-size=500M
+```
+
+**CNI 문제:**
+
+```bash
+# 문제 노드의 CNI 설정 확인
+ls -l /etc/cni/net.d/
+cat /etc/cni/net.d/10-calico.conflist
+
+# 해당 노드의 CNI Pod만 재시작
+kubectl -n kube-system delete pod -l k8s-app=calico-node --field-selector spec.nodeName=<node-name>
+
+# 최후 수단(해당 노드에서만): 손상된 conflist를 지우면 재시작된 CNI Pod가 다시 생성한다
+rm /etc/cni/net.d/10-calico.conflist
+kubectl -n kube-system delete pod -l k8s-app=calico-node --field-selector spec.nodeName=<node-name>
+```
+
+#### 복구 절차:
+
+1. `systemctl restart kubelet`으로 재시작을 시도한다
+2. 디스크 공간을 정리한다(`crictl rmi --prune`, `journalctl --vacuum-size`, 오래된 로그만 선별 삭제)
+3. 해당 노드의 CNI Pod를 재시작한다
+4. 그래도 복구되지 않으면 노드를 교체한다
+
+**Pod 재스케줄링**: `node.kubernetes.io/not-ready`·`unreachable` taint의 기본 toleration(`tolerationSeconds: 300`, 5분)이 지나면 Pod가 축출되어 다른 노드로 재스케줄된다.
 
 <br/>
 
 ### Q35. Persistent Volume이 Terminating 상태에서 멈춘 경우 해결 방법은?
-PV/PVC가 Terminating 상태에서 멈추는 것은 대개 Finalizer 때문이다. Finalizer는 리소스 삭제 전 정리 작업을 보장한다. 
 
-#### 해결: 
-- ① 사용 중인 Pod가 있으면 먼저 삭제하고, `kubectl describe pvc <pvc-name>`의 `Used By`가 비었는지 확인한다. Pod가 사라지면 `kubernetes.io/pvc-protection` finalizer가 스스로 풀려 대개 삭제가 끝난다.
-- ② 그래도 남으면 최후 수단으로 finalizer를 null로 patch한다. 정리 작업을 건너뛰는 것이므로 실제 볼륨 상태를 확인한 뒤에만 쓴다.
-  - `kubectl patch pvc <pvc-name> -p '{"metadata":{"finalizers":null}}'`
-  - `kubectl patch pv <pv-name> -p '{"metadata":{"finalizers":null}}'`
+PV/PVC가 Terminating 상태에서 멈추는 것은 대개 Finalizer 때문이다. Finalizer는 리소스 삭제 전 정리 작업을 보장한다.
 
-AWS EBS의 경우 Volume이 실제로 detach되지 않아 멈출 수 있으므로, AWS Console에서 수동 detach한다. 
+#### 진단:
 
-Reclaim Policy가 Retain이면 PVC 삭제 후 PV가 Released 상태로 남으므로 수동 정리가 필요하다. 
+```bash
+# PVC finalizer 확인
+kubectl get pvc <pvc-name> -o jsonpath='{.metadata.finalizers}'
+# 출력: ["kubernetes.io/pvc-protection"]
 
-`volumeBindingMode: WaitForFirstConsumer`에서는 Pod 없이 PVC만 만들면 PVC가 Pending 상태로 남는다(정상 동작).
+# PV finalizer 확인
+kubectl get pv <pv-name> -o jsonpath='{.metadata.finalizers}'
+# 출력: ["kubernetes.io/pv-protection"]
+```
+
+#### 해결:
+
+PVC를 사용 중인 Pod가 있으면 먼저 삭제하고, `kubectl describe pvc <pvc-name>`의 `Used By`가 비었는지 확인한다. Pod가 사라지면 `kubernetes.io/pvc-protection` finalizer가 스스로 풀려 대개 삭제가 끝난다. finalizer를 null로 patch하는 것은 정리 작업을 건너뛰는 최후 수단이므로, 실제 볼륨 상태를 확인한 뒤에만 쓴다.
+
+```bash
+# 1. PVC를 사용 중인 Pod 확인
+kubectl get pods --all-namespaces -o json | \
+  jq '.items[] | select(.spec.volumes[]?.persistentVolumeClaim.claimName=="<pvc-name>") | .metadata.name'
+
+# 2. Pod가 있으면 먼저 삭제
+kubectl delete pod <pod-name>
+
+# 3. 최후 수단(Pod가 사라진 뒤에도 멈춰 있을 때만): PVC finalizer 제거
+kubectl patch pvc <pvc-name> -p '{"metadata":{"finalizers":null}}'
+
+# 4. 최후 수단: PV finalizer 제거
+kubectl patch pv <pv-name> -p '{"metadata":{"finalizers":null}}'
+```
+
+#### AWS EBS 관련 처리:
+
+AWS EBS는 볼륨이 실제로 detach되지 않아 삭제가 멈출 수 있다. 이때는 AWS Console이나 CLI로 직접 detach한다.
+
+```bash
+# 볼륨의 attach 상태 확인
+aws ec2 describe-volumes --volume-ids <volume-id>
+
+# 아직 attach되어 있으면 강제 detach
+aws ec2 detach-volume --volume-id <volume-id> --force
+```
+
+#### Reclaim Policy 고려사항:
+
+| Policy | PVC 삭제 후 동작 |
+|---|---|
+| Delete | PV와 실제 스토리지가 자동으로 삭제된다 |
+| Retain | PV가 Released 상태로 남는다 — 수동 정리 필요 |
+| Recycle | (Deprecated) 데이터를 지우고 다시 쓸 수 있게 만든다 |
+
+```bash
+# Retain 정책의 PV 재사용
+kubectl patch pv <pv-name> -p '{"spec":{"claimRef":null}}'
+```
+
+#### WaitForFirstConsumer:
+
+```yaml
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: standard
+volumeBindingMode: WaitForFirstConsumer  # Pod가 스케줄될 때까지 PVC는 Pending
+```
+
+이 모드에서는 Pod 없이 PVC만 만들면 PVC가 Pending 상태로 남는다(정상 동작).
 
 > **💡 용어 설명**: 
 > - 트러블슈팅 관련 용어: CPU Throttling, CFS Quota, ndots, CoreDNS, ImagePullBackOff, Node NotReady, Finalizer 등
 > - 상세한 설명은 **[주요 용어 통합 정리 > 문제 해결](KR_쿠버네티스#문제-해결)** 섹션을 참고하세요.
+
+<br/>
+
 ---
 
+<br/>
+
 ## Pod 장애 상태 종합 정리
+
+<br/>
 
 ### Pod 장애 상태(ImagePullBackOff, ErrImagePull, CrashLoopBackOff, CreateContainerConfigError, Pending)의 원인과 해결 방법
 
@@ -497,7 +811,11 @@ kubectl run debug --image=busybox -it --rm -- /bin/sh
 
 이러한 장애 상태들을 이해하면 Kubernetes에서 Pod가 실행되지 않는 문제를 빠르게 진단하고 해결할 수 있다.
 
+<br/>
+
 ---
+
+<br/>
 
 ## 참고
 
