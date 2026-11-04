@@ -369,7 +369,7 @@ t=60   grace 만료 → SIGKILL
 
 ### Q53. (실전) blue-green Argo Rollout이 앱은 정상인데 배포마다 ELB 503을 냈다 — 원인과 해결은?
 
-> 한 줄 답: **503은 앱이 아니라 ALB가 직접 낸 것이었다(ELB 5xx > 0 인데 Target 5xx = 0). blue-green의 all-at-once active 타깃그룹 스왑이 순간적으로 healthy 타깃 0을 만들었기 때문이다. stepless canary(`maxSurge:1` / `maxUnavailable:0`, trafficRouting 없음)로 바꾸면 ready가 desired 밑으로 안 내려가 active TG가 절대 0-healthy가 되지 않는다 → 503 레이스 소멸.** (Q51·Q52가 개별 파드 교체를 안전하게 만든다면, Q53은 *교체의 연속(sequence)*이 타깃그룹을 비우지 않게 만든다.)
+> 한 줄 답: **503은 앱이 아니라 ALB가 직접 낸 것이었다(ELB 5xx > 0 인데 Target 5xx = 0). blue-green의 all-at-once active 타깃그룹 스왑이 순간적으로 요청을 받을 타깃이 없는 구간을 만들었기 때문이다. stepless canary(`maxSurge:1` / `maxUnavailable:0`, trafficRouting 없음)로 바꾸면 업데이트 중 ready가 desired 밑으로 안 내려가고, Pod Readiness Gate와 함께 쓰면 active TG에 healthy 타깃이 남는다 → 503 레이스 소멸.** (Q51·Q52가 개별 파드 교체를 안전하게 만든다면, Q53은 *교체의 연속(sequence)*이 타깃그룹을 비우지 않게 만든다.)
 
 **① 장애를 국소화하는 신호 (ALB vs 앱)**
 
@@ -379,11 +379,11 @@ t=60   grace 만료 → SIGKILL
 | `HTTPCode_Target_5XX_Count` | 0 | **백엔드 파드는** 5xx를 낸 적 없음 |
 | `RequestCount` | ~200/min, 평탄 | 과부하 아님 — 정상 트래픽 |
 
-ELB 5xx > 0 인데 Target 5xx = 0이면, 그 순간 ALB가 **라우팅할 healthy 타깃이 없었다**는 뜻 — 앱이 낸 5xx가 아니다. 게다가 **비결정적**이었다(한 배포는 22×503, 다음은 0×) → 정적 오설정이 아니라 **레이스**의 지문.
+ELB 503 > 0 인데 Target 5xx = 0이면, 그 순간 ALB가 **요청을 넘길 타깃이 없었다**는 뜻 — 앱이 낸 5xx가 아니다. 대상이 모두 unhealthy이면 ALB는 fail open으로 전부에 보내므로 이 경우가 아니고, ELB 502·504는 타깃 쪽 원인일 수 있다. 게다가 **비결정적**이었다(한 배포는 22×503, 다음은 0×) → 정적 오설정이 아니라 **레이스**의 지문.
 
 **② blue-green이 0-healthy로 레이스하는 이유**
 
-blue-green은 옛 ReplicaSet(blue)을 active TG에 두고, 새 것(green)을 *preview* TG에서 띄운다. 승격 시 active Service selector를 blue → green으로 **한 번에** 뒤집는다. 그런데 green은 이제 *active* TG에서 등록 + health check를 처음부터 다시 통과해야 한다. blue가 green의 active TG 등록 **전에** 빠지면, active TG는 순간 비어 → ALB가 직접 503.
+blue-green은 옛 ReplicaSet(blue)을 active TG에 두고, 새 것(green)을 *preview* TG에서 띄운다. 승격 시 active Service selector를 blue → green으로 **한 번에** 뒤집는다. 그런데 green은 이제 *active* TG에서 등록 + health check를 처음부터 다시 통과해야 한다. blue의 등록 해제가 시작될 때까지 green이 첫 health check를 **통과하지 못하면**, active TG에는 요청을 받을 타깃이 없어(draining + initial) → ALB가 직접 503.
 
 ```
 [blue ×2 active] → 승격(selector flip) → ⚠️ blue 빠짐, green 아직 여기 등록 안 됨
@@ -415,7 +415,7 @@ strategy:
     maxUnavailable: 0  # ready가 desired 밑으로 절대 안 내려가게
 ```
 
-`maxUnavailable: 0` + 단일 active TG = 타깃그룹이 **절대 0-healthy가 안 됨**. `maxSurge: 1`로 add-before-remove, 한 번에 한 파드씩. `steps`·`trafficRouting` 없음.
+`maxUnavailable: 0` + 단일 active TG + Pod Readiness Gate = 업데이트 중 새 타깃이 healthy가 되기 전에 **구 타깃이 빠지지 않음**. `maxSurge: 1`로 add-before-remove, 한 번에 한 파드씩. `steps`·`trafficRouting` 없음.
 
 ```
 [old ×2] ready=2 → [old ×2][new ×1] ready=2 → [old ×1][new ×1] ready=2

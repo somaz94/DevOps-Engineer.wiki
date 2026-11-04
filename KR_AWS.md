@@ -28,7 +28,7 @@ DevOps 엔지니어를 위한 AWS 핵심 개념 정리. 상세 내용은 각 링
 
 ### 로드밸런서 동작
 
-- **Target Group**: 로드밸런서가 트래픽을 보내는 대상 묶음 — `target-type: ip`면 Pod IP가 직접 등록되고, 정상 대상이 0이면 ALB 자신이 503을 반환
+- **Target Group**: 로드밸런서가 트래픽을 보내는 대상 묶음 — `target-type: ip`면 Pod IP가 직접 등록되고, 등록된 대상이 없으면 ALB 자신이 503을 반환하며, 모두 unhealthy이면 fail open으로 그 대상 전부에 보냄
 - **Deregistration Delay**: 대상 등록 해제 시 기존 연결이 끝나기를 기다리는 시간 (기본 300초) — 이 시간 동안 새 요청은 그 대상으로 가지 않음
 
 ### 네트워크 보안

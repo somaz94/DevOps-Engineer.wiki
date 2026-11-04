@@ -370,7 +370,7 @@ t=60   grace expires → SIGKILL
 
 ### Q53. (Real case) A blue-green Argo Rollout threw ELB 503s on every deploy while the app was healthy — what caused it and how did you fix it?
 
-> One-line answer: **The 503s came from the ALB itself (ELB 5xx > 0 while Target 5xx = 0), because blue-green's all-at-once active-target-group swap momentarily left the group with 0 healthy targets. Switching to a stepless canary (`maxSurge:1` / `maxUnavailable:0`, no trafficRouting) keeps ready ≥ desired, so the active TG is never 0-healthy — the 503 race is gone.** (Q51/Q52 make an individual pod swap safe; Q53 makes the *sequence* of swaps never empty the target group.)
+> One-line answer: **The 503s came from the ALB itself (ELB 5xx > 0 while Target 5xx = 0), because blue-green's all-at-once active-target-group swap momentarily left the group with no target able to take a request. Switching to a stepless canary (`maxSurge:1` / `maxUnavailable:0`, no trafficRouting) keeps ready ≥ desired during an update, and with the Pod Readiness Gate keeps a healthy target in the active TG — the 503 race is gone.** (Q51/Q52 make an individual pod swap safe; Q53 makes the *sequence* of swaps never empty the target group.)
 
 **① The signal that localizes the fault (ALB vs app)**
 
@@ -380,11 +380,11 @@ t=60   grace expires → SIGKILL
 | `HTTPCode_Target_5XX_Count` | 0 | **No backend pod** ever returned a 5xx |
 | `RequestCount` | ~200/min, flat | Not overload — normal traffic |
 
-ELB 5xx > 0 while Target 5xx = 0 means the ALB had **no healthy target** to route to at that instant — not a 5xx the app produced. It was also **non-deterministic** (one deploy 22×503, the next 0×) → the fingerprint of a **race**, not a static misconfiguration.
+ELB 503 > 0 while Target 5xx = 0 means the ALB had **no target it could route to** at that instant — not a 5xx the app produced. With all targets unhealthy the ALB fails open to all of them instead, and ELB 502 or 504 can come from the target. It was also **non-deterministic** (one deploy 22×503, the next 0×) → the fingerprint of a **race**, not a static misconfiguration.
 
 **② Why blue-green races to 0 healthy targets**
 
-Blue-green keeps the old ReplicaSet (blue) on the active TG while the new one (green) comes up in a *preview* TG. On promotion it flips the active Service selector blue → green **all-at-once**. But green must now register + pass health checks in the *active* TG all over again. If blue drains out **before** green finishes registering there, the active TG is momentarily empty → the ALB emits 503 directly.
+Blue-green keeps the old ReplicaSet (blue) on the active TG while the new one (green) comes up in a *preview* TG. On promotion it flips the active Service selector blue → green **all-at-once**. But green must now register + pass health checks in the *active* TG all over again. If blue is deregistered **before** green has passed its first health check there, the active TG has no target able to take a request (`draining` + `initial`) → the ALB emits 503 directly.
 
 ```
 [blue ×2 active] → promote (selector flip) → ⚠️ blue drained, green not yet
@@ -416,7 +416,7 @@ strategy:
     maxUnavailable: 0  # never let ready drop below desired
 ```
 
-`maxUnavailable: 0` + a single active TG = the group is **never 0-healthy**. `maxSurge: 1` makes it add-before-remove, one pod at a time. No `steps`, no `trafficRouting`.
+`maxUnavailable: 0` + a single active TG + the Pod Readiness Gate = **an old target is not removed** before the new one is healthy during an update. `maxSurge: 1` makes it add-before-remove, one pod at a time. No `steps`, no `trafficRouting`.
 
 ```
 [old ×2] ready=2 → [old ×2][new ×1] ready=2 → [old ×1][new ×1] ready=2
