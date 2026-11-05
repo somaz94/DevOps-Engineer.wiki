@@ -84,7 +84,7 @@ Essential IT terms for DevOps engineers. Click each link for full details.
 ### Architecture
 
 - **Monolith vs Microservices**: A single deployment unit vs a set of small, independently deployable services
-- **Serverless / FaaS**: Run per-event without managing servers (Lambda, Cloud Functions)
+- **Serverless / FaaS**: Run per-event without managing servers (Lambda, Cloud Run functions)
 - **12-Factor App**: Twelve design principles for cloud-native apps
 - **API Gateway**: Single client entry point — unified routing, auth, and rate limiting
 - **Service Mesh**: Infrastructure layer for service-to-service communication (Istio, Linkerd)

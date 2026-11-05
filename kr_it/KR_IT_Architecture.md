@@ -82,7 +82,7 @@
 
 #### 예시
 
-AWS Lambda, Google Cloud Functions, Azure Functions, Knative(Kubernetes 기반 오픈 서버리스).
+AWS Lambda, Google Cloud Run functions, Azure Functions, Knative(Kubernetes 기반 오픈 서버리스).
 
 ---
 

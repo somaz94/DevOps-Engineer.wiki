@@ -82,7 +82,7 @@ A model that provides backend functionality — authentication, DB, storage, pus
 
 #### Examples
 
-AWS Lambda, Google Cloud Functions, Azure Functions, Knative (open serverless on Kubernetes).
+AWS Lambda, Google Cloud Run functions, Azure Functions, Knative (open serverless on Kubernetes).
 
 ---
 

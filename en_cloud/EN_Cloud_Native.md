@@ -47,7 +47,7 @@ The major serverless computing providers include:
 
 - AWS Lambda
 - Azure Functions
-- Google Cloud Functions
+- Google Cloud Run functions
 - IBM Cloud Functions
 
 #### Example

@@ -89,7 +89,7 @@ DevOps 엔지니어를 위한 필수 IT 용어 모음. 상세 내용은 각 링�
 ### 아키텍처
 
 - **Monolith vs Microservices**: 단일 배포 단위 vs 독립 배포되는 작은 서비스들
-- **Serverless / FaaS**: 서버 관리 없이 이벤트 단위로 실행 (Lambda, Cloud Functions)
+- **Serverless / FaaS**: 서버 관리 없이 이벤트 단위로 실행 (Lambda, Cloud Run functions)
 - **12-Factor App**: 클라우드 네이티브 앱의 12가지 설계 원칙
 - **API Gateway**: 클라이언트의 단일 진입점 — 라우팅·인증·속도 제한 통합
 - **Service Mesh**: 서비스 간 통신 인프라 레이어 (Istio, Linkerd)
