@@ -149,7 +149,7 @@ GitOps uses Git as the Single Source of Truth to manage infrastructure declarati
 
 ### Q8 & Q9: Clean Architecture and 3-Tier Architecture
 
-Clean Architecture layers (inner → outer): Entities → Use Cases → Interface Adapters → Frameworks & Drivers. Business logic stays independent of UI, DB, and frameworks. Traditional 3-Tier: Presentation → Application → Data. Modern frameworks (Spring Boot, Django) embed the app server, blurring layer boundaries.
+Clean Architecture layers (inner → outer): Entities → Use Cases → Interface Adapters → Frameworks & Drivers. Business logic stays independent of UI, DB, and frameworks. Traditional 3-Tier: Presentation → Application → Data. Modern frameworks such as Spring Boot embed the app server, blurring layer boundaries.
 
 → [Details](EN_CS_Architecture)
 

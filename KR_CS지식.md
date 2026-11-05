@@ -149,7 +149,7 @@ GitOps는 Git을 단일 진실 공급원으로 사용하여 인프라를 선언�
 
 ### Q8 & Q9: 클린 아키텍처와 3-Tier 아키텍처
 
-클린 아키텍처는 계층을 Entities → Use Cases → Interface Adapters → Frameworks & Drivers 순으로 구성하여 비즈니스 로직을 UI·DB·프레임워크와 독립적으로 유지한다. 전통적 3-Tier는 Presentation → Application → Data로 구성되며, Spring Boot·Django 같은 현대 프레임워크는 앱 서버를 내장하여 WAS 경계가 흐려졌다.
+클린 아키텍처는 계층을 Entities → Use Cases → Interface Adapters → Frameworks & Drivers 순으로 구성하여 비즈니스 로직을 UI·DB·프레임워크와 독립적으로 유지한다. 전통적 3-Tier는 Presentation → Application → Data로 구성되며, Spring Boot 같은 현대 프레임워크는 앱 서버를 내장하여 WAS 경계가 흐려졌다.
 
 → [상세 보기](KR_CS_Architecture)
 

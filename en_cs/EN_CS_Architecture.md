@@ -43,7 +43,6 @@ Proposed by Robert C. Martin ("Uncle Bob"). Designed so that business logic work
 |-----------|-------------|
 | **Independence** | Business logic does not depend on UI, DB, or frameworks |
 | **Testability** | Business logic can be tested alone, without external elements |
-| **Readability** | Code structure with clear responsibilities per layer |
 
 ### Layer Structure
 
@@ -71,7 +70,7 @@ Proposed by Robert C. Martin ("Uncle Bob"). Designed so that business logic work
 | Aspect | Traditional 3-Tier | Modern Web Development |
 |--------|-------------------|----------------------|
 | **Layer Separation** | Clear layer boundaries | Blurred boundaries — layers tend to merge |
-| **Web Server** | Serves static content only | Serves both static and dynamic content |
+| **Web Server** | Mainly serves static content | Serves both static and dynamic content |
 | **App Server (WAS)** | Handles all business logic | Embedded in frameworks |
 | **Scalability** | Add intermediary layers | Microservices, container-based horizontal scaling |
 | **Example Technologies** | Apache + WebLogic + Oracle | Node.js, Spring Boot, Django |

@@ -90,11 +90,11 @@ AWS Lambda, Google Cloud Run functions, Azure Functions, Knative (open serverles
 
 > One-line answer: **Twelve design principles for SaaS/cloud-native apps (codebase, dependencies, config, backing services, build/release/run separation, stateless processes, port binding, concurrency, disposability, dev/prod parity, logs, admin processes) that improve portability and scalability.**
 
-**The Twelve-Factor App** is a methodology of twelve principles for building SaaS and cloud-native applications, codified by Heroku engineers. It is a set of principles for building apps suited to portability, declarative configuration, deployment automation, and horizontal scaling, and is effectively the baseline assumption of modern container and Kubernetes environments.
+**The Twelve-Factor App** is a methodology of twelve principles for building SaaS and cloud-native applications, codified by Heroku engineers. It is a set of principles for building apps suited to portability, declarative configuration, deployment automation, and horizontal scaling.
 
 | # | Factor | Explanation |
 |---|---|---|
-| I | **Codebase** | One version-controlled codebase, deployed to many environments. One app = one repository. |
+| I | **Codebase** | One version-controlled codebase, deployed to many environments. One codebase per app. |
 | II | **Dependencies** | Explicitly declare and isolate dependencies. Never rely implicitly on system-wide packages. |
 | III | **Config** | Store config that varies between environments (credentials, endpoints) in environment variables, not in code. |
 | IV | **Backing services** | Treat external services like DB, cache, and queue as attached resources, swappable without code changes. |
