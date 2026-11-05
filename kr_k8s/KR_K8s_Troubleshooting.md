@@ -152,8 +152,8 @@ rate(coredns_dns_responses_total{rcode="SERVFAIL"}[5m])
 
 ### Q33. ImagePullBackOff vs ErrImagePull 차이와 Private Registry 인증 문제는?
 
-- **ErrImagePull**: 이미지 pull이 처음 실패한 상태
-- **ImagePullBackOff**: 실패가 반복되어 exponential backoff로 재시도 중인 상태
+- **ErrImagePull**: 방금 시도한 이미지 pull이 실패한 상태
+- **ImagePullBackOff**: pull이 실패한 뒤 다음 시도를 기다리는 상태(대기 시간은 10초에서 300초까지 늘어난다)
 
 정확한 에러는 `kubectl describe pod`의 Events에서 확인한다.
 
@@ -555,7 +555,7 @@ kubectl get pod my-pod -o jsonpath='{.status.containerStatuses[0].lastState.term
 # Exit Code 의미:
 # 0: 정상 종료
 # 1: 일반 에러
-# 137: SIGKILL (OOMKilled)
+# 137: SIGKILL (OOM이면 reason이 OOMKilled. Error이면 유예 시간 초과 등 다른 원인을 먼저 본다)
 # 139: Segmentation Fault
 # 143: SIGTERM
 
@@ -626,7 +626,7 @@ spec:
 
 **발생 시나리오**:
 - ConfigMap이나 Secret이 존재하지 않음
-- Volume Mount 경로 오류
+- Volume Mount의 `subPath`를 준비하지 못함
 - 잘못된 환경 변수 참조
 
 **동작 방식**:
