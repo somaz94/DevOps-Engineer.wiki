@@ -48,7 +48,6 @@
 - AWS Lambda
 - Azure Functions
 - Google Cloud Run functions
-- IBM Cloud Functions
 
 #### 예시
 
