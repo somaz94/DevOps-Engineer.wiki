@@ -8,7 +8,9 @@
 
 전통적인 보안은 방화벽으로 둘러싼 경계(perimeter) 안쪽을 "신뢰 구역"으로 간주하는 **castle-and-moat(성과 해자)** 모델이었다. 그러나 클라우드·원격 근무·마이크로서비스의 확산으로 "내부/외부" 경계가 모호해지면서, 경계를 한 번 뚫은 공격자가 내부를 자유롭게 횡적 이동(lateral movement)하는 문제가 커졌다. 제로트러스트는 이 경계 자체를 신뢰하지 않는 방식으로 이 문제에 대응한다.
 
-#### 핵심 원칙 (NIST SP 800-207)
+#### 핵심 원칙
+
+아래 세 원칙은 Microsoft가 Zero Trust를 설명할 때 쓰는 표현이다. NIST SP 800-207은 이 셋 대신 일곱 가지 tenet으로 원칙을 적는다.
 
 - **명시적 검증 (Verify Explicitly)**: 사용자 신원, 디바이스 상태, 위치, 요청 컨텍스트 등 가능한 모든 신호를 근거로 매 요청을 인증·인가한다.
 - **최소 권한 접근 (Least-Privilege Access)**: 필요한 만큼만, 필요한 시간 동안만(JIT/JEA) 접근을 허용한다.
@@ -296,6 +298,7 @@ Kubernetes 외부의 시크릿 저장소(Vault, AWS Secrets Manager, GCP Secret 
 ## 참고 자료
 
 - [NIST SP 800-207 Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+- [Microsoft: What is Zero Trust?](https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview)
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [SLSA Framework](https://slsa.dev/)
 - [HashiCorp Vault 공식 문서](https://developer.hashicorp.com/vault/docs)

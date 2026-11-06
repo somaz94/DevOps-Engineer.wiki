@@ -59,12 +59,11 @@ CMD ["python", "./app.py"]
 
 #### Docker Compose
 
-Docker Compose is a tool for defining and running multi-container Docker applications. You can configure your application's services, networks, and volumes using the docker-compose.yml file.
+Docker Compose is a tool for defining and running multi-container Docker applications. You can configure your application's services, networks, and volumes using a `compose.yaml` file (formerly `docker-compose.yml`).
 
-##### Example docker-compose.yml
+##### Example compose.yaml
 
 ```yaml
-version: "3"
 services:
   web:
     image: "webapp:latest"

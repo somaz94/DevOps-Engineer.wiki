@@ -8,7 +8,9 @@
 
 Traditional security followed the **castle-and-moat** model, treating everything inside the firewall perimeter as a "trusted zone." But with the spread of cloud, remote work, and microservices, the "inside/outside" boundary blurred, and a single breached perimeter let attackers move laterally through the internal network freely. Zero Trust responds by refusing to trust that perimeter at all.
 
-#### Core Principles (NIST SP 800-207)
+#### Core Principles
+
+The three principles below are how Microsoft frames Zero Trust. NIST SP 800-207 does not use these three; it states its principles as seven tenets.
 
 - **Verify Explicitly**: Authenticate and authorize every request based on all available signals — user identity, device posture, location, request context, and more.
 - **Least-Privilege Access**: Grant only the access needed, only for as long as needed (JIT/JEA).
@@ -296,6 +298,7 @@ A list, published periodically by **OWASP (Open Worldwide Application Security P
 ## Reference
 
 - [NIST SP 800-207 Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+- [Microsoft: What is Zero Trust?](https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview)
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [SLSA Framework](https://slsa.dev/)
 - [HashiCorp Vault Official Docs](https://developer.hashicorp.com/vault/docs)

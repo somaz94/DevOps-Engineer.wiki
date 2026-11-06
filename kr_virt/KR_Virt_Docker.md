@@ -59,12 +59,11 @@ CMD ["python", "./app.py"]
 
 #### Docker Compose
 
-Docker Compose는 여러 컨테이너를 정의하고 실행하기 위한 도구다. `docker-compose.yml` 파일을 사용하여 애플리케이션의 서비스, 네트워크 및 볼륨을 구성할 수 있다.
+Docker Compose는 여러 컨테이너를 정의하고 실행하기 위한 도구다. `compose.yaml` 파일(예전 이름은 `docker-compose.yml`)을 사용하여 애플리케이션의 서비스, 네트워크 및 볼륨을 구성할 수 있다.
 
 ##### Docker Compose 예시
 
 ```yaml
-version: "3"
 services:
   web:
     image: "webapp:latest"
