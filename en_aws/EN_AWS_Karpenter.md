@@ -76,7 +76,7 @@
 | Spare nodes | may persist forever | actively reclaimed |
 
 - `WhenEmpty` is passive (only clears nodes that happen to be empty); `WhenEmptyOrUnderutilized` is active (merges away unneeded nodes) → the right answer for "keep nodes optimal."
-- Tame its "occasional relocation" with `consolidateAfter: 5m` (consolidate only after 5 min of underutilization). Live workloads minimize disruption with `replica 2 + PDB minAvailable:1`.
+- Tame its "occasional relocation" with `consolidateAfter: 5m` (a node becomes a consolidation candidate only after 5 minutes with no pod added or removed). Live workloads minimize disruption with `replica 2 + PDB minAvailable:1`.
 
 ---
 

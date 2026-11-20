@@ -76,7 +76,7 @@
 | 잉여 노드 | 영구 잔존 가능 | 적극 회수 |
 
 - `WhenEmpty`는 소극적(우연히 빈 노드만 치움), `WhenEmptyOrUnderutilized`는 적극적(불필요 노드를 합쳐 없앰) → "최적 노드 유지"에 권장되는 선택.
-- 단점인 "가끔 재배치"는 `consolidateAfter: 5m`(저활용 5분 지속 시에만 통합)으로 churn 억제. 라이브 워크로드는 `replica 2 + PDB minAvailable:1` 조합으로 중단을 최소화.
+- 단점인 "가끔 재배치"는 `consolidateAfter: 5m`(노드에 Pod가 추가·제거되지 않은 채 5분이 지나야 통합 후보가 됨)으로 churn 억제. 라이브 워크로드는 `replica 2 + PDB minAvailable:1` 조합으로 중단을 최소화.
 
 ---
 
